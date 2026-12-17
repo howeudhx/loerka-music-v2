@@ -664,4 +664,45 @@ class WordSyncTest {
         // The settle hands over without a step: past the rise, the lift is the fall.
         assertEquals(line.wordFall(1, 3_400), line.wordLift(1, 3_400), 0.001f)
     }
+
+    @Test
+    fun `thai words on one line are set solid with no space between them`() {
+        val lrc = EnhancedLrc.parse(
+            "[00:01.00]<00:01.00>สวัสดี <00:01.50>ครับ <00:02.00>ผม",
+        ).sung().single()
+        assertEquals("สวัสดีครับผม", lrc.text)
+        assertEquals(listOf("สวัสดี", "ครับ", "ผม"), lrc.words.map { it.text })
+
+        val plus = LyricsPlus.parse(
+            LyricsPlus.Response(
+                type = "Word",
+                lyrics = listOf(
+                    LyricsPlus.Line(
+                        time = 1_000,
+                        duration = 1_500,
+                        text = "สวัสดีครับผม",
+                        syllabus = listOf(
+                            LyricsPlus.Syllable(time = 1_000, duration = 500, text = "สวัสดี "),
+                            LyricsPlus.Syllable(time = 1_500, duration = 500, text = "ครับ "),
+                            LyricsPlus.Syllable(time = 2_000, duration = 500, text = "ผม"),
+                        ),
+                    ),
+                ),
+            ),
+        ).sung().single()
+        assertEquals("สวัสดีครับผม", plus.text)
+
+        val ttml = TtmlLyrics.parse(
+            """
+            <tt><body><div>
+              <p begin="1.0" end="2.5">
+                <span begin="1.0" end="1.5">สวัสดี</span>
+                <span begin="1.5" end="2.0">ครับ</span>
+                <span begin="2.0" end="2.5">ผม</span>
+              </p>
+            </div></body></tt>
+            """.trimIndent(),
+        ).sung().single()
+        assertEquals("สวัสดีครับผม", ttml.text)
+    }
 }

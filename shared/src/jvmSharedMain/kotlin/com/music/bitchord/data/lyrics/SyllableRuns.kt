@@ -71,9 +71,32 @@ internal fun wordsFromRuns(runs: List<TimedRun>, spacingIsExplicit: Boolean = fa
 }
 
 /** Scripts written without spaces between words. */
-private fun Char.isUnspacedScript(): Boolean =
+internal fun Char.isUnspacedScript(): Boolean =
     this in '\u3400'..'\u9FFF' || // Han
         this in '\u3040'..'\u30FF' || // hiragana and katakana
         this in '\u3000'..'\u303F' || // CJK punctuation
         this in '\uFF00'..'\uFFEF' || // full-width forms
         this in '\u0E00'..'\u0E7F' // Thai
+
+/**
+ * The line text a player shows, rebuilt from timed words. Word-timed sources
+ * keep every syllable its own word for the karaoke sweep, and a naive
+ * `joinToString(" ")` then wrote a space between every Thai word — Thai is a
+ * script without inter-word spaces, so the line read as a word list. A space
+ * goes in only where either neighbour is a spaced script; Thai, Han and
+ * kana neighbours are set solid.
+ */
+internal fun List<LyricWord>.displayLineText(): String {
+    val words = this
+    return buildString {
+        words.forEachIndexed { index, word ->
+            if (index > 0) {
+                val previous = words[index - 1]
+                val spaced = previous.text.lastOrNull()?.isUnspacedScript() != true ||
+                    word.text.firstOrNull()?.isUnspacedScript() != true
+                if (spaced) append(' ')
+            }
+            append(word.text)
+        }
+    }
+}
