@@ -13,6 +13,7 @@ import android.widget.Toast
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -1766,6 +1767,15 @@ fun SettingsScreen(
                     )
                 }
             }
+            val glassOptimizeTitle = stringResource(R.string.glass_idle_optimize)
+            row(glassOptimizeTitle, "liquid", "glass", "optimize", "beta", "render", "performance") {
+                val glassOptimize by AppSettings.glassIdleOptimize.collectAsStateWithLifecycle()
+                GlassOptimizeCheckRow(
+                    title = glassOptimizeTitle,
+                    checked = glassOptimize,
+                    onCheckedChange = AppSettings::setGlassIdleOptimize,
+                )
+            }
         }
 
         if (shows(SettingsCategory.LOCAL_MUSIC)) SearchableSettingsGroup(search, header = stringResource(R.string.local_music)) {
@@ -3172,6 +3182,66 @@ internal fun Badge(text: String) {
             .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f))
             .padding(horizontal = 6.dp, vertical = 2.dp),
     )
+}
+
+/**
+ * A small check box beside its label, filled with a light-to-deeper yellow
+ * gradient when on, for the beta Liquid glass toggle.
+ */
+@Composable
+internal fun GlassOptimizeCheckRow(
+    title: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    val checkboxShape = RoundedCornerShape(5.dp)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onCheckedChange(!checked) }
+            .padding(start = ROW_INSET, end = ROW_INSET, top = 10.dp, bottom = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(20.dp)
+                .then(
+                    if (checked) {
+                        Modifier.background(
+                            androidx.compose.ui.graphics.Brush.linearGradient(
+                                listOf(
+                                    Color(0xFFFFFDE7),
+                                    Color(0xFFFFF59D),
+                                    Color(0xFFFFD54F),
+                                    Color(0xFFFFB300),
+                                ),
+                            ),
+                            checkboxShape,
+                        )
+                    } else {
+                        Modifier
+                            .background(Color(0xFFFFF59D).copy(alpha = 0.12f), checkboxShape)
+                            .border(1.5.dp, Color(0xFFFFE082), checkboxShape)
+                    },
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (checked) {
+                Icon(
+                    imageVector = SfIcons.Check,
+                    contentDescription = null,
+                    tint = Color(0xFF6D4C00),
+                    modifier = Modifier.size(14.dp),
+                )
+            }
+        }
+        Spacer(Modifier.width(10.dp))
+        Text(
+            text = title,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onBackground,
+        )
+    }
 }
 
 @Composable

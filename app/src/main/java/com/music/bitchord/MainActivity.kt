@@ -465,6 +465,20 @@ internal fun inPageOrder(shown: List<String>, page: List<String>): Boolean {
 
 
 class MainActivity : AppCompatActivity() {
+    /**
+     * Any finger on the window wakes the Liquid Glass surfaces: with the idle
+     * freeze on, a touch is the signal that puts them back on the live
+     * renderer before the gesture has moved anything.
+     */
+    override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
+        if (ev.actionMasked == android.view.MotionEvent.ACTION_DOWN ||
+            ev.actionMasked == android.view.MotionEvent.ACTION_MOVE
+        ) {
+            com.music.bitchord.ui.perf.GlassActivity.noteTouch()
+        }
+        return super.dispatchTouchEvent(ev)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()

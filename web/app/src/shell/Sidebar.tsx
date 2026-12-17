@@ -155,7 +155,13 @@ function SidebarSearch({ onNavigate }: { onNavigate: () => void }) {
         onNavigate();
       }}
     >
-      <Search size={15} strokeWidth={2.4} className="pointer-events-none absolute left-2.5 text-secondary" aria-hidden="true" />
+      <button
+        type="submit"
+        aria-label="Search"
+        className="absolute left-1.5 grid size-6 place-items-center rounded-full text-secondary hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+      >
+        <Search size={15} strokeWidth={2.4} aria-hidden="true" />
+      </button>
       <input
         type="text"
         enterKeyHint="search"

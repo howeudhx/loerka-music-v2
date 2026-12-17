@@ -62,7 +62,9 @@ fun Modifier.drawPlainBackdrop(
     onDrawBehind: (DrawScope.() -> Unit)? = null,
     onDrawBackdrop: DrawScope.(drawBackdrop: DrawScope.() -> Unit) -> Unit = DefaultOnDrawBackdrop,
     onDrawSurface: (DrawScope.() -> Unit)? = null,
-    onDrawFront: (DrawScope.() -> Unit)? = null
+    onDrawFront: (DrawScope.() -> Unit)? = null,
+    // Vendored addition: idle freeze for the glass composite (see GlassIdleFreeze).
+    freeze: GlassIdleFreeze? = null
 ): Modifier {
     val shapeProvider = ShapeProvider(shape)
     return this
@@ -84,7 +86,8 @@ fun Modifier.drawPlainBackdrop(
                 onDrawBackdrop = onDrawBackdrop,
                 onDrawSurface = onDrawSurface,
                 onDrawFront = onDrawFront,
-                backdropScale = 1f
+                backdropScale = 1f,
+                freeze = freeze
             )
         )
 }
@@ -107,7 +110,9 @@ fun Modifier.drawBackdrop(
     // processes far fewer pixels. Pixel-sized effect parameters (blur radius, lens
     // refraction) must be pre-multiplied by the same factor by the caller; the blur
     // hides the upscaling. 1f keeps the original full resolution behavior.
-    backdropScale: Float = 1f
+    backdropScale: Float = 1f,
+    // Vendored addition: idle freeze for the glass composite (see GlassIdleFreeze).
+    freeze: GlassIdleFreeze? = null
 ): Modifier {
     val shapeProvider = ShapeProvider(shape)
     return this
@@ -159,7 +164,8 @@ fun Modifier.drawBackdrop(
                 onDrawBackdrop = onDrawBackdrop,
                 onDrawSurface = onDrawSurface,
                 onDrawFront = onDrawFront,
-                backdropScale = backdropScale.coerceIn(0.05f, 1f)
+                backdropScale = backdropScale.coerceIn(0.05f, 1f),
+                freeze = freeze
             )
         )
 }
@@ -174,7 +180,8 @@ private class DrawBackdropElement(
     val onDrawBackdrop: DrawScope.(drawBackdrop: DrawScope.() -> Unit) -> Unit,
     val onDrawSurface: (DrawScope.() -> Unit)?,
     val onDrawFront: (DrawScope.() -> Unit)?,
-    val backdropScale: Float
+    val backdropScale: Float,
+    val freeze: GlassIdleFreeze?
 ) : ModifierNodeElement<DrawBackdropNode>() {
 
     override fun create(): DrawBackdropNode {
@@ -188,7 +195,8 @@ private class DrawBackdropElement(
             onDrawBackdrop = onDrawBackdrop,
             onDrawSurface = onDrawSurface,
             onDrawFront = onDrawFront,
-            backdropScale = backdropScale
+            backdropScale = backdropScale,
+            freeze = freeze
         )
     }
 
@@ -206,6 +214,7 @@ private class DrawBackdropElement(
         node.onDrawSurface = onDrawSurface
         node.onDrawFront = onDrawFront
         node.backdropScale = backdropScale
+        node.swapFreeze(freeze)
         node.invalidateDrawCache()
     }
 
@@ -236,6 +245,7 @@ private class DrawBackdropElement(
         if (onDrawSurface != other.onDrawSurface) return false
         if (onDrawFront != other.onDrawFront) return false
         if (backdropScale != other.backdropScale) return false
+        if (freeze != other.freeze) return false
 
         return true
     }
@@ -251,6 +261,7 @@ private class DrawBackdropElement(
         result = 31 * result + (onDrawSurface?.hashCode() ?: 0)
         result = 31 * result + (onDrawFront?.hashCode() ?: 0)
         result = 31 * result + backdropScale.hashCode()
+        result = 31 * result + (freeze?.hashCode() ?: 0)
         return result
     }
 }
@@ -265,7 +276,8 @@ private class DrawBackdropNode(
     var onDrawBackdrop: DrawScope.(drawBackdrop: DrawScope.() -> Unit) -> Unit,
     var onDrawSurface: (DrawScope.() -> Unit)?,
     var onDrawFront: (DrawScope.() -> Unit)?,
-    var backdropScale: Float
+    var backdropScale: Float,
+    var freeze: GlassIdleFreeze?
 ) : LayoutModifierNode, DrawModifierNode, GlobalPositionAwareModifierNode, ObserverModifierNode, Modifier.Node() {
 
     private val effectScope =
@@ -370,8 +382,36 @@ private class DrawBackdropNode(
     }
 
     override fun ContentDrawScope.draw() {
+        val frozen = freeze?.takeIf { it.frozen }
+        val frame = frozen?.frame
+        if (frozen != null && frame != null &&
+            frame.width == size.width.toInt() && frame.height == size.height.toInt()
+        ) {
+            // Idle freeze: paint the last glass composite (behind, backdrop
+            // layer with its blur and lens, surface tint) instead of sampling
+            // the backdrop and re-running the effect passes. Content and front
+            // decorations still draw live on top.
+            drawImage(frame)
+            drawContent()
+            onDrawFront?.invoke(this)
+            return
+        }
+
         if (effectScope.update(this, backdropScale)) {
             updateEffects()
+        }
+
+        val capture = freeze?.takeIf { it.captureRequested }
+        if (capture != null) {
+            val layer = capture.captureLayer
+            if (layer != null) {
+                recordLayer(this@DrawBackdropNode, layer) {
+                    onDrawBehind?.invoke(this)
+                    drawBackdropLayer()
+                    onDrawSurface?.invoke(this)
+                }
+                capture.recorded.set(true)
+            }
         }
 
         onDrawBehind?.invoke(this)
@@ -426,6 +466,7 @@ private class DrawBackdropNode(
     override fun onAttach() {
         val graphicsContext = requireGraphicsContext()
         graphicsLayer = graphicsContext.createGraphicsLayer()
+        freeze?.captureLayer = graphicsContext.createGraphicsLayer()
 
         observeEffects()
     }
@@ -436,9 +477,24 @@ private class DrawBackdropNode(
             graphicsContext.releaseGraphicsLayer(layer)
             graphicsLayer = null
         }
+        freeze?.captureLayer?.let { layer ->
+            graphicsContext.releaseGraphicsLayer(layer)
+            freeze?.captureLayer = null
+        }
 
         effectScope.reset()
         layoutCoordinates = null
         exportedBackdrop?.layerCoordinates = null
+    }
+
+    /** Moves the idle-freeze layer over when the composable hands over a new holder. */
+    fun swapFreeze(next: GlassIdleFreeze?) {
+        if (freeze === next) return
+        freeze?.captureLayer?.let { layer ->
+            requireGraphicsContext().releaseGraphicsLayer(layer)
+        }
+        freeze?.captureLayer = null
+        freeze = next
+        freeze?.captureLayer = requireGraphicsContext().createGraphicsLayer()
     }
 }

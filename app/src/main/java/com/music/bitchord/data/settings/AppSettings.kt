@@ -613,6 +613,14 @@ object AppSettings {
     val glassPerformance = MutableStateFlow(false)
 
     /**
+     * "Liquid glass extension optimize (Beta)": while nobody is touching the
+     * screen the glass surfaces hold a still frame of their last render and
+     * stop re-running the blur and lens passes; the first touch or scroll puts
+     * them back on the live renderer. Off by default — it is a beta.
+     */
+    val glassIdleOptimize = MutableStateFlow(false)
+
+    /**
      * Blurs what scrolls under the status bar and the top controls, easing out
      * just below them, instead of fading it to the page colour. A Liquid Glass
      * option, honoured only while [liquidGlass] is on. Off by default: it costs
@@ -1251,6 +1259,7 @@ object AppSettings {
         liquidGlass.value = prefs.getBoolean(KEY_LIQUID_GLASS, glassDefaultOn)
         searchLiquidGlass.value = prefs.getBoolean(KEY_SEARCH_LIQUID_GLASS, false)
         glassPerformance.value = prefs.getBoolean(KEY_GLASS_PERFORMANCE, glassDefaultOn)
+        glassIdleOptimize.value = prefs.getBoolean(KEY_GLASS_IDLE_OPTIMIZE, false)
         progressiveBlur.value = prefs.getBoolean(KEY_PROGRESSIVE_BLUR, glassDefaultOn)
         lyricsBlur.value = prefs.getBoolean(KEY_LYRICS_BLUR, true)
         scrollMotionBlur.value = prefs.getBoolean(KEY_SCROLL_MOTION_BLUR, true)
@@ -1817,6 +1826,11 @@ object AppSettings {
     fun setGlassPerformance(value: Boolean) {
         glassPerformance.value = value
         prefs.edit().putBoolean(KEY_GLASS_PERFORMANCE, value).apply()
+    }
+
+    fun setGlassIdleOptimize(value: Boolean) {
+        glassIdleOptimize.value = value
+        prefs.edit().putBoolean(KEY_GLASS_IDLE_OPTIMIZE, value).apply()
     }
 
     fun setProgressiveBlur(value: Boolean) {
@@ -2789,6 +2803,7 @@ object AppSettings {
     private const val KEY_LYRICS_THAI_SPACING = "lyrics_thai_spacing"
     private const val KEY_LYRICS_LATIN_SPACING = "lyrics_latin_spacing"
     private const val KEY_GLASS_PERFORMANCE = "glass_performance"
+    private const val KEY_GLASS_IDLE_OPTIMIZE = "glass_idle_optimize"
     private const val KEY_PROGRESSIVE_BLUR = "progressive_blur"
     private const val KEY_LYRICS_BLUR = "lyrics_blur"
     private const val KEY_SCROLL_MOTION_BLUR = "scroll_motion_blur"

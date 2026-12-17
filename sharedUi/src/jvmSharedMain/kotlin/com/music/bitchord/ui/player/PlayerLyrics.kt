@@ -261,9 +261,9 @@ private val GLOW_ROOM_VERTICAL = 2.dp
 
 // Lyric line spacing: 0 (tight, the Thai default) to 1 (the original spacing,
 // the English default). Both endpoints are adjustable in Settings.
-private const val TIGHT_SYNCED_LINE_HEIGHT = 30f
+private const val TIGHT_SYNCED_LINE_HEIGHT = 26f
 private const val STANDARD_SYNCED_LINE_HEIGHT = 38f
-private const val TIGHT_UNSYNCED_LINE_HEIGHT = 26f
+private const val TIGHT_UNSYNCED_LINE_HEIGHT = 22f
 private const val STANDARD_UNSYNCED_LINE_HEIGHT = 35f
 private val TIGHT_ROW_ROOM = 0.dp
 private val STANDARD_ROW_ROOM = GLOW_ROOM
@@ -2655,19 +2655,23 @@ internal fun LyricsPanel(
                         }
                     }
                     .blur(blur, BlurredEdgeTreatment.Unbounded)
-                    .clip(RoundedCornerShape(10.dp))
                     // The chosen lines are marked on the row itself rather
                     // than with a mark beside it: a lane down the side would
                     // have to be reserved for every line whether or not
                     // anybody was picking, and this panel is words from edge
                     // to edge. Everything else dims a little instead, so what
                     // is picked is read against what isn't.
+                    //
+                    // Rounded through the background rather than a clip on the
+                    // row: a tight Thai line box is shorter than its tone and
+                    // vowel marks, and clipping to the box cut them off.
                     .background(
                         when {
                             index in picked -> Color.White.copy(alpha = 0.2f)
                             picking -> Color.White.copy(alpha = 0.04f)
                             else -> Color.Transparent
                         },
+                        RoundedCornerShape(10.dp),
                     )
                     .then(
                         if (index in picked) {

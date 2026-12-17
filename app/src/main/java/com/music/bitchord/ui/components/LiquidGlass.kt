@@ -17,21 +17,30 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntSize
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.ui.components.backdrop.Backdrop
+import com.music.bitchord.ui.components.backdrop.GlassIdleFreeze
 import com.music.bitchord.ui.components.backdrop.backdrops.LayerBackdrop
 import com.music.bitchord.ui.components.backdrop.drawBackdrop
+import com.music.bitchord.ui.perf.FeedClock
+import com.music.bitchord.ui.perf.GlassActivity
 import com.music.bitchord.ui.components.backdrop.effects.blur
 import com.music.bitchord.ui.components.backdrop.effects.colorControls
 import com.music.bitchord.ui.components.backdrop.effects.lens
@@ -254,6 +263,51 @@ fun Modifier.liquidGlass(
 ): Modifier {
     if (!isGlassSupported()) return this
     val glassPerformance by AppSettings.glassPerformance.collectAsStateWithLifecycle()
+    val idleOptimize by AppSettings.glassIdleOptimize.collectAsStateWithLifecycle()
+    val touchActive by GlassActivity.state
+    val feedMoving by FeedClock.state
+    val liveGlass = !idleOptimize || touchActive || feedMoving
+    val freeze = remember { GlassIdleFreeze() }
+    var glassSize by remember { mutableStateOf(IntSize.Zero) }
+    LaunchedEffect(liveGlass, glassSize) {
+        if (liveGlass) {
+            // Live again: the first touch or scroll frame renders normally.
+            freeze.frozen = false
+            freeze.frame = null
+            freeze.captureRequested = false
+            return@LaunchedEffect
+        }
+        val held = freeze.frame
+        if (held != null && held.width == glassSize.width && held.height == glassSize.height) {
+            freeze.frozen = true
+            return@LaunchedEffect
+        }
+        // Hold the glass still while one live frame is recorded and rasterized;
+        // until the bitmap is in place the node keeps drawing live.
+        freeze.frame = null
+        freeze.recorded.set(false)
+        freeze.captureRequested = true
+        freeze.frozen = true
+        var waited = 0
+        while (!freeze.recorded.get() && waited < 4) {
+            withFrameNanos { }
+            waited++
+        }
+        val captured = if (freeze.recorded.get()) {
+            runCatching { freeze.captureLayer?.toImageBitmap() }.getOrNull()
+        } else {
+            null
+        }
+        freeze.captureRequested = false
+        if (captured != null &&
+            captured.width == glassSize.width && captured.height == glassSize.height
+        ) {
+            freeze.frame = captured
+        } else {
+            // Nothing to show as a still: stay live rather than freezing blank.
+            freeze.frozen = false
+        }
+    }
     val backdrop = LocalAppBackdrop.current
     val exportedBackdrop = LocalGlassExport.current
     val density = LocalDensity.current
@@ -271,27 +325,30 @@ fun Modifier.liquidGlass(
     val reveal = LocalGlassReveal.current
     val shown = Modifier.graphicsLayer { alpha = reveal() }
 
-    return shown.drawBackdrop(
-        backdrop = backdrop,
-        shape = { shape },
-        effects = {
-            colorControls(saturation = 1f + 0.5f * VIBRANCY)
-            blur(blurPx)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                lens(
-                    refractionHeight = lensHeightPx,
-                    refractionAmount = lensAmountPx,
-                    depthEffect = !glassPerformance,
-                    chromaticAberration = !glassPerformance,
-                )
-            }
-        },
-        highlight = { Highlight.Default },
-        shadow = { Shadow.Default },
-        onDrawSurface = {
-            drawRect(color = surfaceTintColor, size = size)
-        },
-        exportedBackdrop = exportedBackdrop,
-        backdropScale = resolutionScale,
-    )
+    return shown
+        .onSizeChanged { glassSize = it }
+        .drawBackdrop(
+            backdrop = backdrop,
+            shape = { shape },
+            effects = {
+                colorControls(saturation = 1f + 0.5f * VIBRANCY)
+                blur(blurPx)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    lens(
+                        refractionHeight = lensHeightPx,
+                        refractionAmount = lensAmountPx,
+                        depthEffect = !glassPerformance,
+                        chromaticAberration = !glassPerformance,
+                    )
+                }
+            },
+            highlight = { Highlight.Default },
+            shadow = { Shadow.Default },
+            onDrawSurface = {
+                drawRect(color = surfaceTintColor, size = size)
+            },
+            exportedBackdrop = exportedBackdrop,
+            backdropScale = resolutionScale,
+            freeze = freeze,
+        )
 }

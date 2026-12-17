@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.TileMode
@@ -21,36 +22,69 @@ import com.music.bitchord.ui.perf.LocalDetailLevel
 import com.music.bitchord.ui.player.PlayerSettings
 import kotlin.math.abs
 import kotlin.math.exp
+import kotlinx.coroutines.flow.collectLatest
 
 // A vertical smear, along the axis the list moves, not a frosted-glass blur:
 // the radius grows with how fast the list is travelling, so a slow drag stays
-// sharp and only a real fling picks up the slight trailing smear that reads
-// as smoother motion. The ceiling is deliberately low — 3 dp at 100 %, 60 %
-// by default — because anything more turns text into a blur instead of
-// smoothing it.
-private const val BLUR_START_PX_PER_S = 700f
-private const val BLUR_FULL_PX_PER_S = 4200f
-private const val BLUR_SMOOTHING_SECONDS = 0.07f
-private const val BLUR_STEP_COUNT = 6
-private val BLUR_MAX_DP = 3.dp
+// sharp and a real scroll picks up a clear trailing smear. The ceiling is
+// generous on purpose — 18 dp at 100 %, so about 7 dp at the 40 % default on a
+// 60 Hz screen — because a smear too faint to see helps nothing.
+private const val BLUR_START_PX_PER_S = 120f
+private const val BLUR_FULL_PX_PER_S = 2400f
+private const val BLUR_SMOOTHING_SECONDS = 0.05f
+private const val BLUR_STEP_COUNT = 8
+private val BLUR_MAX_DP = 18.dp
 
-/** Motion blur on a browse list while it scrolls; strength lives in Performance settings. */
+/**
+ * Motion blur on a browse list while it scrolls; strength lives in Performance settings.
+ *
+ * The speed is measured frame by frame from how far the items that stayed on
+ * screen moved. Reading only the first item's index and offset jumped by a
+ * whole item every time one scrolled out, which spiked the blur at every
+ * boundary and made the list look like it stuttered.
+ */
 @Composable
 fun Modifier.scrollMotionBlur(state: LazyListState): Modifier = scrollMotionBlurBy(
-    scrollOffset = { state.firstVisibleItemIndex.toLong() * 100_000L + state.firstVisibleItemScrollOffset },
+    visibleItems = {
+        state.layoutInfo.visibleItemsInfo.map { ItemOffset(it.index, it.offset) }
+    },
     isScrolling = { state.isScrollInProgress },
 )
 
 /** Motion blur on a grid while it scrolls; strength lives in Performance settings. */
 @Composable
 fun Modifier.scrollMotionBlur(state: LazyGridState): Modifier = scrollMotionBlurBy(
-    scrollOffset = { state.firstVisibleItemIndex.toLong() * 100_000L + state.firstVisibleItemScrollOffset },
+    visibleItems = {
+        state.layoutInfo.visibleItemsInfo.map { ItemOffset(it.index, it.offset.y) }
+    },
     isScrolling = { state.isScrollInProgress },
 )
 
+private class ItemOffset(val index: Int, val offset: Int)
+
+/**
+ * Pixels the list moved between two frames, from an item both frames can see.
+ * An item that scrolled out changes the first visible index, which says
+ * nothing about distance; an item still on screen moved by exactly the scroll
+ * distance, across item boundaries and all.
+ */
+private fun frameScrollDelta(previous: List<ItemOffset>, current: List<ItemOffset>): Int {
+    if (previous.isEmpty() || current.isEmpty()) return 0
+    var previousIndex = 0
+    for (item in current) {
+        while (previousIndex < previous.size && previous[previousIndex].index < item.index) {
+            previousIndex++
+        }
+        if (previousIndex < previous.size && previous[previousIndex].index == item.index) {
+            return item.offset - previous[previousIndex].offset
+        }
+    }
+    return 0
+}
+
 @Composable
 private fun Modifier.scrollMotionBlurBy(
-    scrollOffset: () -> Long,
+    visibleItems: () -> List<ItemOffset>,
     isScrolling: () -> Boolean,
 ): Modifier {
     val enabled by PlayerSettings.scrollMotionBlur.collectAsStateWithLifecycle()
@@ -72,48 +106,55 @@ private fun Modifier.scrollMotionBlurBy(
         }
     }
     val speed = remember { mutableFloatStateOf(0f) }
-    val latestOffset = rememberUpdatedState(scrollOffset)
+    val lastStep = remember { intArrayOf(-1) }
+    val latestVisibleItems = rememberUpdatedState(visibleItems)
     val latestScrolling = rememberUpdatedState(isScrolling)
     LaunchedEffect(allowed) {
         if (!allowed) {
             speed.floatValue = 0f
             return@LaunchedEffect
         }
-        var lastOffset = latestOffset.value()
-        var lastNanos = 0L
-        var smoothed = 0f
-        snapshotFlow { latestOffset.value() to latestScrolling.value() }.collect { (offset, scrolling) ->
-            val now = System.nanoTime()
+        snapshotFlow { latestScrolling.value.invoke() }.collectLatest { scrolling ->
+            // The frame the list stops is the frame the blur goes, so nothing
+            // is left smeared behind a list sitting still.
             if (!scrolling) {
-                smoothed = 0f
                 speed.floatValue = 0f
-                lastNanos = 0L
-                lastOffset = offset
-            } else {
-                if (lastNanos != 0L) {
-                    val dt = ((now - lastNanos) / 1_000_000_000f).coerceIn(0.001f, 0.2f)
-                    val instant = abs(offset - lastOffset) / dt
-                    val blend = 1f - exp(-dt / BLUR_SMOOTHING_SECONDS)
-                    smoothed += (instant - smoothed) * blend
-                    speed.floatValue = smoothed
+                return@collectLatest
+            }
+            var previous = latestVisibleItems.value()
+            var lastNanos = 0L
+            var smoothed = 0f
+            while (true) {
+                withFrameNanos { now ->
+                    val current = latestVisibleItems.value()
+                    if (lastNanos != 0L) {
+                        val dt = ((now - lastNanos) / 1_000_000_000f).coerceIn(0.001f, 0.05f)
+                        val instant = abs(frameScrollDelta(previous, current)) / dt
+                        val blend = 1f - exp(-dt / BLUR_SMOOTHING_SECONDS)
+                        smoothed += (instant - smoothed) * blend
+                        speed.floatValue = smoothed
+                    }
+                    previous = current
+                    lastNanos = now
                 }
-                lastOffset = offset
-                lastNanos = now
             }
         }
     }
     return graphicsLayer {
         if (!allowed) {
             renderEffect = null
+            lastStep[0] = -1
             return@graphicsLayer
         }
         val fraction = ((speed.floatValue - BLUR_START_PX_PER_S) /
             (BLUR_FULL_PX_PER_S - BLUR_START_PX_PER_S)).coerceIn(0f, 1f)
         val eased = fraction * fraction * (3f - 2f * fraction)
-        renderEffect = if (eased <= 0.01f) {
-            null
-        } else {
-            effects[(eased * BLUR_STEP_COUNT).toInt().coerceIn(0, BLUR_STEP_COUNT - 1)]
+        val step = if (eased <= 0.01f) -1 else {
+            (eased * BLUR_STEP_COUNT).toInt().coerceIn(0, BLUR_STEP_COUNT - 1)
+        }
+        if (step != lastStep[0]) {
+            lastStep[0] = step
+            renderEffect = if (step < 0) null else effects[step]
         }
     }
 }
