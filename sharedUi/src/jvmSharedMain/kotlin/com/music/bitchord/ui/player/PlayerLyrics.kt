@@ -261,12 +261,12 @@ private val GLOW_ROOM_VERTICAL = 2.dp
 
 // Lyric line spacing: 0 (tight, the Thai default) to 1 (the original spacing,
 // the English default). Both endpoints are adjustable in Settings.
-private const val TIGHT_SYNCED_LINE_HEIGHT = 26f
-private const val STANDARD_SYNCED_LINE_HEIGHT = 38f
-private const val TIGHT_UNSYNCED_LINE_HEIGHT = 22f
-private const val STANDARD_UNSYNCED_LINE_HEIGHT = 35f
+private const val TIGHT_SYNCED_LINE_HEIGHT = 21f
+private const val STANDARD_SYNCED_LINE_HEIGHT = 29f
+private const val TIGHT_UNSYNCED_LINE_HEIGHT = 18f
+private const val STANDARD_UNSYNCED_LINE_HEIGHT = 25f
 private val TIGHT_ROW_ROOM = 0.dp
-private val STANDARD_ROW_ROOM = GLOW_ROOM
+private val STANDARD_ROW_ROOM = 3.dp
 
 private fun isThaiText(text: String): Boolean = text.any { it in '\u0E00'..'\u0E7F' }
 
@@ -3010,7 +3010,7 @@ private fun PanelVoice(
             onTextLayout = { layout = it },
             modifier = modifier.lyricParticles(layout, translationProgress, room).padding(
                 horizontal = room,
-                vertical = if (room > 0.dp) GLOW_ROOM_VERTICAL else 0.dp,
+                vertical = if (room > 0.dp) verticalRoom else 0.dp,
             ),
         )
     }
