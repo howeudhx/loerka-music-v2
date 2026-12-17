@@ -261,6 +261,8 @@ private val GLOW_ROOM_VERTICAL = 2.dp
 
 // Lyric line spacing: 0 (tight, the Thai default) to 1 (the original spacing,
 // the English default). Both endpoints are adjustable in Settings.
+// Both ends were tightened so lines sit closer: line height only, never the
+// spacing between words on a line.
 private const val TIGHT_SYNCED_LINE_HEIGHT = 21f
 private const val STANDARD_SYNCED_LINE_HEIGHT = 29f
 private const val TIGHT_UNSYNCED_LINE_HEIGHT = 18f

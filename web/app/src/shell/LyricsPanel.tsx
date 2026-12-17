@@ -83,7 +83,7 @@ const FAR_LINES =
  */
 const FULL_SIZE =
   ':host([data-full]) .lyrics-container { --lyplus-font-size-base: var(--bitchord-lyric-size, 34px);' +
-  ' --am-lyrics-line-height: 1.2; --am-lyrics-line-spacing: calc(var(--bitchord-lyric-size, 34px) * 0.7);' +
+  ' --am-lyrics-line-height: 1.1; --am-lyrics-line-spacing: calc(var(--bitchord-lyric-size, 34px) * 0.35);' +
   ' --lyrics-scroll-padding-top: 30%; --am-lyrics-inline-padding: 0px; }';
 
 /**
