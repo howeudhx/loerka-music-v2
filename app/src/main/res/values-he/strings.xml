@@ -1453,7 +1453,11 @@
     <string name="find_your_mood">מצא את מצב הרוח שלך</string>
     <string name="progressive_blur">טשטוש הדרגתי</string>
     <string name="glass_performance">ביצועים טובים יותר לזכוכית</string>
-    <string name="glass_idle_optimize">Liquid glass extension optimize (Beta)</string>
+    <string name="glass_idle_optimize">Liquid Glass Extension Optimize</string>
+    <string name="glass_optimize_beta">Beta</string>
+    <string name="glass_optimize_subtitle">משתמש בתמונת רנדור שמורה במטמון כשהמסך אינו פעיל</string>
+    <string name="glass_optimize_active">פעיל · תמונת מטמון במנוחה</string>
+    <string name="glass_optimize_accept">קבל והפעל</string>
     <string name="remove_from_history">הסרה מההיסטוריה</string>
     <string name="remove_from_history_failed">לא ניתן להסיר מההיסטוריה</string>
     <string name="addon_blocked_title">לא ניתן לנגן את השיר הזה</string>

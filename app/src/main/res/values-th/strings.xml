@@ -1434,7 +1434,11 @@
     <string name="find_your_mood">ค้นหาอารมณ์ของคุณ</string>
     <string name="progressive_blur">เบลอแบบไล่ระดับ</string>
     <string name="glass_performance">ประสิทธิภาพกระจกที่ดีขึ้น</string>
-    <string name="glass_idle_optimize">Liquid glass extension optimize (Beta)</string>
+    <string name="glass_idle_optimize">Liquid Glass Extension Optimize</string>
+    <string name="glass_optimize_beta">Beta</string>
+    <string name="glass_optimize_subtitle">ใช้ภาพ Render Snapshot ที่แคชไว้เมื่อหน้าจอหยุดนิ่ง</string>
+    <string name="glass_optimize_active">กำลังทำงาน · ใช้ Snapshot เมื่อหยุดนิ่ง</string>
+    <string name="glass_optimize_accept">ยอมรับและเปิดใช้งาน</string>
     <string name="remove_from_history">นำออกจากประวัติ</string>
     <string name="remove_from_history_failed">นำออกจากประวัติไม่ได้</string>
     <string name="addon_blocked_title">เล่นเพลงนี้ไม่ได้</string>

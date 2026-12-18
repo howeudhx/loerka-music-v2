@@ -23,8 +23,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -36,8 +39,14 @@ import androidx.compose.ui.unit.IntSize
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.ui.components.backdrop.Backdrop
-import com.music.bitchord.ui.components.backdrop.GlassIdleFreeze
+import com.music.bitchord.ui.components.backdrop.GlassSnapshotIdentity
+import com.music.bitchord.ui.components.backdrop.GlassSnapshotMemory
+import com.music.bitchord.ui.components.backdrop.GlassSnapshotPolicy
+import com.music.bitchord.ui.components.backdrop.GlassSnapshotSignature
+import com.music.bitchord.ui.components.backdrop.GlassSnapshotState
+import com.music.bitchord.ui.components.backdrop.GlassUiRevision
 import com.music.bitchord.ui.components.backdrop.backdrops.LayerBackdrop
+import com.music.bitchord.ui.components.backdrop.glassSnapshotKey
 import com.music.bitchord.ui.components.backdrop.drawBackdrop
 import com.music.bitchord.ui.perf.FeedClock
 import com.music.bitchord.ui.perf.GlassActivity
@@ -267,47 +276,8 @@ fun Modifier.liquidGlass(
     val touchActive by GlassActivity.state
     val feedMoving by FeedClock.state
     val liveGlass = !idleOptimize || touchActive || feedMoving
-    val freeze = remember { GlassIdleFreeze() }
+    val freeze = remember { GlassSnapshotState() }
     var glassSize by remember { mutableStateOf(IntSize.Zero) }
-    LaunchedEffect(liveGlass, glassSize) {
-        if (liveGlass) {
-            // Live again: the first touch or scroll frame renders normally.
-            freeze.frozen = false
-            freeze.frame = null
-            freeze.captureRequested = false
-            return@LaunchedEffect
-        }
-        val held = freeze.frame
-        if (held != null && held.width == glassSize.width && held.height == glassSize.height) {
-            freeze.frozen = true
-            return@LaunchedEffect
-        }
-        // Hold the glass still while one live frame is recorded and rasterized;
-        // until the bitmap is in place the node keeps drawing live.
-        freeze.frame = null
-        freeze.recorded.set(false)
-        freeze.captureRequested = true
-        freeze.frozen = true
-        var waited = 0
-        while (!freeze.recorded.get() && waited < 4) {
-            withFrameNanos { }
-            waited++
-        }
-        val captured = if (freeze.recorded.get()) {
-            runCatching { freeze.captureLayer?.toImageBitmap() }.getOrNull()
-        } else {
-            null
-        }
-        freeze.captureRequested = false
-        if (captured != null &&
-            captured.width == glassSize.width && captured.height == glassSize.height
-        ) {
-            freeze.frame = captured
-        } else {
-            // Nothing to show as a still: stay live rather than freezing blank.
-            freeze.frozen = false
-        }
-    }
     val backdrop = LocalAppBackdrop.current
     val exportedBackdrop = LocalGlassExport.current
     val density = LocalDensity.current
@@ -323,6 +293,116 @@ fun Modifier.liquidGlass(
     }
     val surfaceTintColor = surfaceTint ?: themeTint.copy(alpha = SURFACE_OPACITY)
     val reveal = LocalGlassReveal.current
+    val identity = remember(
+        freeze.surfaceId,
+        shape,
+        surfaceTintColor,
+        blurPx,
+        lensHeightPx,
+        lensAmountPx,
+        resolutionScale,
+        glassPerformance,
+    ) {
+        GlassSnapshotIdentity(
+            surfaceId = freeze.surfaceId,
+            shapeHash = shape.hashCode(),
+            tint = surfaceTintColor.value.toLong(),
+            blurPx = blurPx,
+            lensHeightPx = lensHeightPx,
+            lensAmountPx = lensAmountPx,
+            resolutionScale = resolutionScale,
+            depthEffect = !glassPerformance,
+            chromaticAberration = !glassPerformance,
+        )
+    }
+
+    LaunchedEffect(freeze, idleOptimize, liveGlass, identity) {
+        if (!idleOptimize) {
+            freeze.reset()
+            return@LaunchedEffect
+        }
+        if (liveGlass) {
+            // Touch or scroll: the first live frame renders normally, and any
+            // snapshot is dropped so old glass can never sit under the live UI.
+            freeze.onInteractive()
+            return@LaunchedEffect
+        }
+        val backdropLayer = backdrop as? LayerBackdrop
+        snapshotFlow {
+            GlassSnapshotSignature(
+                width = glassSize.width,
+                height = glassSize.height,
+                backdropRevision = backdropLayer?.revision ?: 0L,
+                uiRevision = GlassUiRevision.revision,
+                reveal = reveal(),
+            )
+        }.collectLatest { signature ->
+            val key = glassSnapshotKey(
+                identity = identity,
+                size = IntSize(signature.width, signature.height),
+                backdropRevision = signature.backdropRevision,
+                uiRevision = signature.uiRevision,
+            )
+            if (key == null || signature.reveal < GlassSnapshotPolicy.REVEAL_COMPLETE) {
+                freeze.beginRestoring()
+                return@collectLatest
+            }
+            // Quiet window: any backdrop, layout, UI or reveal change cancels
+            // this collection and starts over with the new signature.
+            delay(GlassSnapshotPolicy.SETTLE_MS)
+            val cached = GlassSnapshotMemory.get(key)
+            if (cached != null) {
+                freeze.showSnapshot(key, cached)
+                return@collectLatest
+            }
+            if (!GlassSnapshotPolicy.canCapture(
+                    optimizeOn = idleOptimize,
+                    interactive = false,
+                    revealComplete = true,
+                    settled = true,
+                    sizeValid = key.widthPx > 0 && key.heightPx > 0,
+                )
+            ) {
+                freeze.beginRestoring()
+                return@collectLatest
+            }
+            // Draw live while one frame is recorded and rasterized; until the
+            // bitmap is in place the node keeps rendering the live glass.
+            freeze.beginRestoring()
+            freeze.recorded.set(false)
+            freeze.captureKey = null
+            freeze.captureRequested = true
+            var waited = 0
+            while (!freeze.recorded.get() && waited < 4) {
+                withFrameNanos { }
+                waited++
+            }
+            freeze.captureRequested = false
+            val capturedKey = freeze.captureKey
+            val captured = if (freeze.recorded.get() && capturedKey == key) {
+                runCatching { freeze.captureLayer?.toImageBitmap() }.getOrNull()
+            } else {
+                null
+            }
+            // Confirm nothing moved while the frame was rasterized.
+            val currentKey = glassSnapshotKey(
+                identity = identity,
+                size = glassSize,
+                backdropRevision = backdropLayer?.revision ?: 0L,
+                uiRevision = GlassUiRevision.revision,
+            )
+            if (captured != null && currentKey == key &&
+                GlassSnapshotPolicy.isValidSnapshot(key, capturedKey, captured.width, captured.height)
+            ) {
+                GlassSnapshotMemory.put(key, captured)
+                freeze.showSnapshot(key, captured)
+            } else {
+                // No clean frame: stay live, never hold a blank or stale one.
+                freeze.stayLive()
+            }
+        }
+    }
+
     val shown = Modifier.graphicsLayer { alpha = reveal() }
 
     return shown
@@ -350,5 +430,6 @@ fun Modifier.liquidGlass(
             exportedBackdrop = exportedBackdrop,
             backdropScale = resolutionScale,
             freeze = freeze,
+            snapshotIdentity = identity,
         )
 }

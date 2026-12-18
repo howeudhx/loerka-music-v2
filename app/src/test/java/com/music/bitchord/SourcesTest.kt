@@ -18,6 +18,8 @@ import com.music.bitchord.data.sources.SourceStream
 import com.music.bitchord.data.sources.StreamFormat
 import com.music.bitchord.data.sources.StreamRequest
 import com.music.bitchord.data.sources.TrackMatcher
+import com.music.bitchord.ui.screens.highlightedPhrases
+import com.music.bitchord.ui.screens.plainText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
@@ -2093,5 +2095,83 @@ class SourcesTest {
         assertFalse(AppSettings.scrollMotionBlurDefaultForRate(144))
         // An unknown rate keeps the old default, on.
         assertTrue(AppSettings.scrollMotionBlurDefaultForRate(0))
+    }
+
+    @Test
+    fun `optimize notice keeps the full text and highlights key phrases`() {
+        val root = java.io.File(".").canonicalFile
+        val file = java.io.File(root, "app/src/main/assets/legal/liquid_glass_optimize_notice.txt")
+            .takeIf { it.exists() }
+            ?: java.io.File(root, "src/main/assets/legal/liquid_glass_optimize_notice.txt")
+        assertTrue("notice asset missing", file.exists())
+        val notice = com.music.bitchord.ui.screens.parseOptimizeNotice(file.readText())
+        assertEquals("LIQUID GLASS EXTENSION OPTIMIZE (BETA) — A DECLARATION OF LIMITATIONS", notice.title)
+        assertEquals(6, notice.paragraphs.size)
+        val plain = notice.paragraphs.joinToString("\n\n") { it.plainText() }
+        assertFalse(plain.contains("=="))
+        assertTrue(plain.startsWith("การเปิดใช้งาน Liquid Glass Extension Optimize (Beta)"))
+        assertTrue(plain.endsWith("โดยปราศจากการแลกเปลี่ยน"))
+        val phrases = notice.highlightedPhrases()
+        assertEquals(9, phrases.size)
+        for (phrase in phrases) {
+            assertTrue("empty highlight", phrase.isNotBlank())
+            assertTrue("highlight missing from text: $phrase", plain.contains(phrase))
+        }
+        var hasRisk = false
+        var hasTrial = false
+        for (phrase in phrases) {
+            if (phrase.contains("ยอมรับความเสี่ยงโดยสมัครใจ")) hasRisk = true
+            if (phrase.contains("เปิดให้ใช้งานสำหรับผู้ที่สมัครใจทดลองเท่านั้น")) hasTrial = true
+        }
+        assertTrue(hasRisk)
+        assertTrue(hasTrial)
+        val highlightedSegments = notice.paragraphs.flatMap { it.segments }.filter { it.highlighted }
+        assertTrue(highlightedSegments.all { it.emphasized })
+    }
+
+    @Test
+    fun `glass snapshot policy moves between live, snapshot and restoring`() {
+        val policy = com.music.bitchord.ui.components.backdrop.GlassSnapshotPolicy
+        val live = com.music.bitchord.ui.components.backdrop.GlassRenderState.LIVE_RENDER
+        val snapshot = com.music.bitchord.ui.components.backdrop.GlassRenderState.SNAPSHOT_MODE
+        val restoring = com.music.bitchord.ui.components.backdrop.GlassRenderState.RESTORING
+        // Off means live, whatever else is true.
+        assertEquals(live, policy.nextState(optimizeOn = false, interactive = false, current = snapshot, hasValidSnapshot = true))
+        // Idle with a valid snapshot shows the snapshot; without one it restores.
+        assertEquals(snapshot, policy.nextState(optimizeOn = true, interactive = false, current = restoring, hasValidSnapshot = true))
+        assertEquals(restoring, policy.nextState(optimizeOn = true, interactive = false, current = live, hasValidSnapshot = false))
+        // A touch or scroll leaves the snapshot immediately for live render.
+        assertEquals(restoring, policy.nextState(optimizeOn = true, interactive = true, current = snapshot, hasValidSnapshot = true))
+        assertEquals(live, policy.nextState(optimizeOn = true, interactive = true, current = live, hasValidSnapshot = true))
+        assertTrue(policy.canCapture(optimizeOn = true, interactive = false, revealComplete = true, settled = true, sizeValid = true))
+        assertFalse(policy.canCapture(optimizeOn = true, interactive = true, revealComplete = true, settled = true, sizeValid = true))
+        assertFalse(policy.canCapture(optimizeOn = false, interactive = false, revealComplete = true, settled = true, sizeValid = true))
+
+        val identity = com.music.bitchord.ui.components.backdrop.GlassSnapshotIdentity(
+            surfaceId = 1, shapeHash = 7, tint = 0L, blurPx = 20f, lensHeightPx = 0f,
+            lensAmountPx = 0f, resolutionScale = 1f, depthEffect = false, chromaticAberration = false,
+        )
+        val key = com.music.bitchord.ui.components.backdrop.glassSnapshotKey(
+            identity, androidx.compose.ui.unit.IntSize(100, 40), backdropRevision = 3L, uiRevision = 5L,
+        )!!
+        assertTrue(policy.isValidSnapshot(key, key, 100, 40))
+        assertFalse(policy.isValidSnapshot(key, key, 101, 40))
+        assertFalse(
+            policy.isValidSnapshot(
+                key,
+                key.copy(uiRevision = 6L),
+                100,
+                40,
+            ),
+        )
+
+        val cache = com.music.bitchord.ui.components.backdrop.GlassSnapshotCache<String>(maxEntries = 2, maxBytes = 100L)
+        assertTrue(cache.put(key, "a", 60L))
+        assertTrue(cache.put(key.copy(backdropRevision = 4L), "b", 60L))
+        // Adding a second entry beyond the byte budget evicts the oldest one.
+        assertEquals(1, cache.size)
+        assertNull(cache.get(key))
+        assertEquals("b", cache.get(key.copy(backdropRevision = 4L)))
+        assertFalse(cache.put(key.copy(backdropRevision = 9L), "too-big", 101L))
     }
 }

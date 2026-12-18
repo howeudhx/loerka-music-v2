@@ -1421,7 +1421,11 @@
     <string name="find_your_mood">寻找你的心情</string>
     <string name="progressive_blur">渐进模糊</string>
     <string name="glass_performance">提升玻璃性能</string>
-    <string name="glass_idle_optimize">Liquid glass extension optimize (Beta)</string>
+    <string name="glass_idle_optimize">Liquid Glass Extension Optimize</string>
+    <string name="glass_optimize_beta">Beta</string>
+    <string name="glass_optimize_subtitle">屏幕静止时使用缓存的渲染快照</string>
+    <string name="glass_optimize_active">已启用 · 静止时使用快照</string>
+    <string name="glass_optimize_accept">接受并启用</string>
     <string name="remove_from_history">从历史记录中移除</string>
     <string name="remove_from_history_failed">无法从历史记录中移除</string>
     <string name="addon_blocked_title">无法播放这首歌</string>

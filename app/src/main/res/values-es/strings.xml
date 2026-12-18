@@ -1416,7 +1416,11 @@
     <string name="find_your_mood">Encuentra tu estado de ánimo</string>
     <string name="progressive_blur">Desenfoque progresivo</string>
     <string name="glass_performance">Mejor rendimiento del cristal</string>
-    <string name="glass_idle_optimize">Liquid glass extension optimize (Beta)</string>
+    <string name="glass_idle_optimize">Liquid Glass Extension Optimize</string>
+    <string name="glass_optimize_beta">Beta</string>
+    <string name="glass_optimize_subtitle">Usa una captura de render en caché cuando la pantalla está inactiva</string>
+    <string name="glass_optimize_active">Activo · captura en caché al estar inactivo</string>
+    <string name="glass_optimize_accept">Aceptar y activar</string>
     <string name="remove_from_history">Quitar del historial</string>
     <string name="remove_from_history_failed">No se pudo quitar del historial</string>
     <string name="addon_blocked_title">No se puede reproducir esta canción</string>

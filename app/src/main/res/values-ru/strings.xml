@@ -1476,7 +1476,11 @@
     <string name="find_your_mood">Найдите своё настроение</string>
     <string name="progressive_blur">Плавное размытие</string>
     <string name="glass_performance">Производительность стекла</string>
-    <string name="glass_idle_optimize">Liquid glass extension optimize (Beta)</string>
+    <string name="glass_idle_optimize">Liquid Glass Extension Optimize</string>
+    <string name="glass_optimize_beta">Beta</string>
+    <string name="glass_optimize_subtitle">Использует кэшированный снимок рендера, когда экран неподвижен</string>
+    <string name="glass_optimize_active">Активно · снимок при бездействии</string>
+    <string name="glass_optimize_accept">Принять и включить</string>
     <string name="remove_from_history">Удалить из истории</string>
     <string name="remove_from_history_failed">Не удалось удалить из истории</string>
     <string name="addon_blocked_title">Не удаётся воспроизвести этот трек</string>

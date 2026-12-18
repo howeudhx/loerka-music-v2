@@ -63,8 +63,9 @@ fun Modifier.drawPlainBackdrop(
     onDrawBackdrop: DrawScope.(drawBackdrop: DrawScope.() -> Unit) -> Unit = DefaultOnDrawBackdrop,
     onDrawSurface: (DrawScope.() -> Unit)? = null,
     onDrawFront: (DrawScope.() -> Unit)? = null,
-    // Vendored addition: idle freeze for the glass composite (see GlassIdleFreeze).
-    freeze: GlassIdleFreeze? = null
+    // Vendored addition: cached render snapshot for the glass composite (see GlassSnapshot.kt).
+    freeze: GlassSnapshotState? = null,
+    snapshotIdentity: GlassSnapshotIdentity? = null
 ): Modifier {
     val shapeProvider = ShapeProvider(shape)
     return this
@@ -87,7 +88,8 @@ fun Modifier.drawPlainBackdrop(
                 onDrawSurface = onDrawSurface,
                 onDrawFront = onDrawFront,
                 backdropScale = 1f,
-                freeze = freeze
+                freeze = freeze,
+                snapshotIdentity = snapshotIdentity
             )
         )
 }
@@ -111,8 +113,9 @@ fun Modifier.drawBackdrop(
     // refraction) must be pre-multiplied by the same factor by the caller; the blur
     // hides the upscaling. 1f keeps the original full resolution behavior.
     backdropScale: Float = 1f,
-    // Vendored addition: idle freeze for the glass composite (see GlassIdleFreeze).
-    freeze: GlassIdleFreeze? = null
+    // Vendored addition: cached render snapshot for the glass composite (see GlassSnapshot.kt).
+    freeze: GlassSnapshotState? = null,
+    snapshotIdentity: GlassSnapshotIdentity? = null
 ): Modifier {
     val shapeProvider = ShapeProvider(shape)
     return this
@@ -165,7 +168,8 @@ fun Modifier.drawBackdrop(
                 onDrawSurface = onDrawSurface,
                 onDrawFront = onDrawFront,
                 backdropScale = backdropScale.coerceIn(0.05f, 1f),
-                freeze = freeze
+                freeze = freeze,
+                snapshotIdentity = snapshotIdentity
             )
         )
 }
@@ -181,7 +185,8 @@ private class DrawBackdropElement(
     val onDrawSurface: (DrawScope.() -> Unit)?,
     val onDrawFront: (DrawScope.() -> Unit)?,
     val backdropScale: Float,
-    val freeze: GlassIdleFreeze?
+    val freeze: GlassSnapshotState?,
+    val snapshotIdentity: GlassSnapshotIdentity?
 ) : ModifierNodeElement<DrawBackdropNode>() {
 
     override fun create(): DrawBackdropNode {
@@ -196,7 +201,8 @@ private class DrawBackdropElement(
             onDrawSurface = onDrawSurface,
             onDrawFront = onDrawFront,
             backdropScale = backdropScale,
-            freeze = freeze
+            freeze = freeze,
+            snapshotIdentity = snapshotIdentity
         )
     }
 
@@ -214,6 +220,7 @@ private class DrawBackdropElement(
         node.onDrawSurface = onDrawSurface
         node.onDrawFront = onDrawFront
         node.backdropScale = backdropScale
+        node.snapshotIdentity = snapshotIdentity
         node.swapFreeze(freeze)
         node.invalidateDrawCache()
     }
@@ -246,6 +253,7 @@ private class DrawBackdropElement(
         if (onDrawFront != other.onDrawFront) return false
         if (backdropScale != other.backdropScale) return false
         if (freeze != other.freeze) return false
+        if (snapshotIdentity != other.snapshotIdentity) return false
 
         return true
     }
@@ -262,6 +270,7 @@ private class DrawBackdropElement(
         result = 31 * result + (onDrawFront?.hashCode() ?: 0)
         result = 31 * result + backdropScale.hashCode()
         result = 31 * result + (freeze?.hashCode() ?: 0)
+        result = 31 * result + (snapshotIdentity?.hashCode() ?: 0)
         return result
     }
 }
@@ -277,7 +286,8 @@ private class DrawBackdropNode(
     var onDrawSurface: (DrawScope.() -> Unit)?,
     var onDrawFront: (DrawScope.() -> Unit)?,
     var backdropScale: Float,
-    var freeze: GlassIdleFreeze?
+    var freeze: GlassSnapshotState?,
+    var snapshotIdentity: GlassSnapshotIdentity?
 ) : LayoutModifierNode, DrawModifierNode, GlobalPositionAwareModifierNode, ObserverModifierNode, Modifier.Node() {
 
     private val effectScope =
@@ -381,19 +391,39 @@ private class DrawBackdropNode(
         }
     }
 
+    private fun snapshotKeyFor(size: IntSize): GlassSnapshotKey? {
+        val identity = snapshotIdentity ?: return null
+        val backdropRevision = (backdrop as? LayerBackdrop)?.revision ?: 0L
+        return glassSnapshotKey(identity, size, backdropRevision, GlassUiRevision.revision)
+    }
+
     override fun ContentDrawScope.draw() {
-        val frozen = freeze?.takeIf { it.frozen }
-        val frame = frozen?.frame
-        if (frozen != null && frame != null &&
-            frame.width == size.width.toInt() && frame.height == size.height.toInt()
+        val snapshot = freeze
+        val key = snapshot?.let { snapshotKeyFor(IntSize(size.width.toInt(), size.height.toInt())) }
+        val frame = snapshot?.frame
+        if (snapshot != null && key != null &&
+            snapshot.state == GlassRenderState.SNAPSHOT_MODE &&
+            frame != null && snapshot.frameKey == key &&
+            frame.width == key.widthPx && frame.height == key.heightPx
         ) {
-            // Idle freeze: paint the last glass composite (behind, backdrop
+            // Snapshot mode: paint the cached glass composite (behind, backdrop
             // layer with its blur and lens, surface tint) instead of sampling
-            // the backdrop and re-running the effect passes. Content and front
-            // decorations still draw live on top.
+            // the backdrop and re-running the effect passes. Real-time content
+            // and front decorations still draw live on top. A frame whose key
+            // no longer matches the live surface is never painted: the draw
+            // falls through to the live renderer in the same frame.
             drawImage(frame)
             drawContent()
             onDrawFront?.invoke(this)
+            val exported = exportedBackdrop?.graphicsLayer
+            if (exported != null && snapshot.exportedKey != key) {
+                recordLayer(this@DrawBackdropNode, exported) {
+                    drawImage(frame)
+                    onDrawSurface?.invoke(this)
+                    onDrawFront?.invoke(this)
+                }
+                snapshot.exportedKey = key
+            }
             return
         }
 
@@ -401,7 +431,7 @@ private class DrawBackdropNode(
             updateEffects()
         }
 
-        val capture = freeze?.takeIf { it.captureRequested }
+        val capture = snapshot?.takeIf { it.captureRequested && key != null }
         if (capture != null) {
             val layer = capture.captureLayer
             if (layer != null) {
@@ -410,6 +440,7 @@ private class DrawBackdropNode(
                     drawBackdropLayer()
                     onDrawSurface?.invoke(this)
                 }
+                capture.captureKey = key
                 capture.recorded.set(true)
             }
         }
@@ -428,6 +459,7 @@ private class DrawBackdropNode(
                 onDrawFront?.invoke(this)
             }
         }
+        snapshot?.exportedKey = null
     }
 
     override fun onGloballyPositioned(coordinates: LayoutCoordinates) {
@@ -487,8 +519,8 @@ private class DrawBackdropNode(
         exportedBackdrop?.layerCoordinates = null
     }
 
-    /** Moves the idle-freeze layer over when the composable hands over a new holder. */
-    fun swapFreeze(next: GlassIdleFreeze?) {
+    /** Moves the snapshot capture layer over when the composable hands over a new holder. */
+    fun swapFreeze(next: GlassSnapshotState?) {
         if (freeze === next) return
         freeze?.captureLayer?.let { layer ->
             requireGraphicsContext().releaseGraphicsLayer(layer)

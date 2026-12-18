@@ -1445,7 +1445,11 @@
     <string name="find_your_mood">Trouvez votre humeur</string>
     <string name="progressive_blur">Flou progressif</string>
     <string name="glass_performance">Meilleures performances du verre</string>
-    <string name="glass_idle_optimize">Liquid glass extension optimize (Beta)</string>
+    <string name="glass_idle_optimize">Liquid Glass Extension Optimize</string>
+    <string name="glass_optimize_beta">Beta</string>
+    <string name="glass_optimize_subtitle">Utilise un instantané de rendu en cache lorsque l\'écran est inactif</string>
+    <string name="glass_optimize_active">Actif · instantané en cache au repos</string>
+    <string name="glass_optimize_accept">Accepter et activer</string>
     <string name="remove_from_history">Retirer de l\'historique</string>
     <string name="remove_from_history_failed">Impossible de retirer de l\'historique</string>
     <string name="addon_blocked_title">Impossible de lire ce titre</string>

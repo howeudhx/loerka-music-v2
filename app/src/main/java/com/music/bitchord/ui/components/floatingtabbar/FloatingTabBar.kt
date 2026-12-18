@@ -95,6 +95,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import com.music.bitchord.ui.components.backdrop.GlassUiRevision
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -224,6 +225,13 @@ fun FloatingTabBar(
     content: FloatingTabBarScope.() -> Unit
 ) {
     val scope = remember(contentKey) { FloatingTabBarScopeImpl().apply { content() } }
+
+    // Folding between expanded and inline changes the bar's content without
+    // necessarily changing its bounds; a cached glass snapshot from one shape
+    // must never be shown in the other.
+    LaunchedEffect(scrollConnection.isInline) {
+        GlassUiRevision.bump()
+    }
 
     val isAccessoryShared = inlineAccessory != null && expandedAccessory != null
 

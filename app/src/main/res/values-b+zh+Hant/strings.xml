@@ -1349,7 +1349,11 @@
     <string name="app_icon_default">預設</string>
     <string name="progressive_blur">漸進模糊</string>
     <string name="glass_performance">提升玻璃效能</string>
-    <string name="glass_idle_optimize">Liquid glass extension optimize (Beta)</string>
+    <string name="glass_idle_optimize">Liquid Glass Extension Optimize</string>
+    <string name="glass_optimize_beta">Beta</string>
+    <string name="glass_optimize_subtitle">螢幕靜止時使用快取的渲染快照</string>
+    <string name="glass_optimize_active">已啟用 · 靜止時使用快照</string>
+    <string name="glass_optimize_accept">接受並啟用</string>
     <string name="artist_signatures">演出者簽名</string>
     <string name="artist_signatures_subtitle">當 Apple Music 沒有標題標誌時顯示手寫簽名</string>
     <string name="artist_signatures_url">簽名 API URL</string>

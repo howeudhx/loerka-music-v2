@@ -1267,7 +1267,11 @@
     <string name="direct_source_stream_in_party">함께 듣기 파티 중에는 꺼집니다</string>
     <string name="progressive_blur">점진적 흐림</string>
     <string name="glass_performance">유리 효과 성능 향상</string>
-    <string name="glass_idle_optimize">Liquid glass extension optimize (Beta)</string>
+    <string name="glass_idle_optimize">Liquid Glass Extension Optimize</string>
+    <string name="glass_optimize_beta">Beta</string>
+    <string name="glass_optimize_subtitle">화면이 멈춰 있을 때 캐시된 렌더 스냅샷 사용</string>
+    <string name="glass_optimize_active">활성 · 멈춤 시 스냅샷</string>
+    <string name="glass_optimize_accept">동의하고 켜기</string>
     <string name="opened_file">열린 파일</string>
     <string name="sleep_timer_custom">사용자 지정</string>
     <string name="start_sleep_timer">타이머 시작</string>

@@ -12,6 +12,7 @@ package com.music.bitchord.ui.components.backdrop.backdrops
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -49,6 +50,13 @@ class LayerBackdrop internal constructor(
     override val isCoordinatesDependent: Boolean = true
 
     internal var layerCoordinates: LayoutCoordinates? by mutableStateOf(null)
+
+    /**
+     * Bumped every time this layer's content is re-recorded. A glass snapshot
+     * of this backdrop is only valid for the revision it was captured at.
+     */
+    var revision by mutableLongStateOf(0L)
+        internal set
 
     private var inverseLayerScope: InverseLayerScope? = null
 

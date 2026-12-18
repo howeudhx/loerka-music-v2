@@ -1401,7 +1401,11 @@
     <string name="find_your_mood">Ruh Halini Bul</string>
     <string name="progressive_blur">Kademeli bulanıklık</string>
     <string name="glass_performance">Cam için daha iyi performans</string>
-    <string name="glass_idle_optimize">Liquid glass extension optimize (Beta)</string>
+    <string name="glass_idle_optimize">Liquid Glass Extension Optimize</string>
+    <string name="glass_optimize_beta">Beta</string>
+    <string name="glass_optimize_subtitle">Ekran hareketsizken önbelleğe alınmış render anlık görüntüsünü kullanır</string>
+    <string name="glass_optimize_active">Etkin · hareketsizken anlık görüntü</string>
+    <string name="glass_optimize_accept">Kabul et ve etkinleştir</string>
     <string name="remove_from_history">Geçmişten kaldır</string>
     <string name="remove_from_history_failed">Geçmişten kaldırılamadı</string>
     <string name="addon_blocked_title">Bu şarkı çalınamıyor</string>

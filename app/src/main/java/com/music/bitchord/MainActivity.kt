@@ -178,6 +178,8 @@ import com.music.bitchord.ui.components.AccountProfileSelector
 import com.music.bitchord.ui.components.DacVolumeHud
 import com.music.bitchord.ui.components.DacVolumeKeys
 import com.music.bitchord.ui.components.GlassAlertHost
+import com.music.bitchord.ui.components.backdrop.GlassSnapshotMemory
+import com.music.bitchord.ui.components.backdrop.GlassUiRevision
 import com.music.bitchord.ui.components.Motion
 import com.music.bitchord.ui.components.LocalPlayingBarsMotion
 import com.music.bitchord.ui.components.handleDacVolumeKey
@@ -579,6 +581,11 @@ class MainActivity : AppCompatActivity() {
                     AppSettings.applyMeasuredRefreshRate(it)
                 }
             }
+            // Cached glass snapshots are memory-only and never worth keeping
+            // while the app is not on screen.
+            LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+                GlassSnapshotMemory.clear()
+            }
             val darkTheme = when (theme) {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
                 ThemeMode.LIGHT -> false
@@ -830,6 +837,17 @@ private fun BitChordApp(
      * permanent pane.
      */
     var showNowPlaying by remember { mutableStateOf(false) }
+    // Cached glass snapshots belong to the UI state they were captured in:
+    // switching Optimize off clears the cache, and any significant UI change
+    // bumps the revision so no surface can reuse an old frame.
+    val glassIdleOptimize by AppSettings.glassIdleOptimize.collectAsStateWithLifecycle()
+    LaunchedEffect(glassIdleOptimize) {
+        if (!glassIdleOptimize) GlassSnapshotMemory.clear()
+        GlassUiRevision.bump()
+    }
+    LaunchedEffect(showNowPlaying, selectedTab, darkTheme) {
+        GlassUiRevision.bump()
+    }
     // The DAC's own volume while direct USB output owns it; the full player
     // has its own bar for that, so the HUD stays out of its way.
     androidx.compose.runtime.SideEffect { VolumeHud.suppressed = showNowPlaying }
@@ -1110,6 +1128,9 @@ private fun BitChordApp(
     val topDetail = detailStack.lastOrNull()
     /** The release page on screen, or null when a route or a tab is. */
     val detail = topDetail?.takeIf { visibleEntry == null }
+    LaunchedEffect(route, detail?.browseId) {
+        GlassUiRevision.bump()
+    }
     // The reorder list lives on its playlist's page; leaving that page by any
     // route — Back, a tab, another page over it — puts the list away with it.
     LaunchedEffect(detail?.browseId) {
@@ -1348,6 +1369,9 @@ private fun BitChordApp(
     }
     val controller = rememberMediaController()
     val player = rememberPlayerState(controller)
+    LaunchedEffect(player.song?.videoId, player.song?.thumbnailUrl) {
+        GlassUiRevision.bump()
+    }
     val queueUndo by QueueScreenUndo.notice.collectAsStateWithLifecycle()
     // A music video's picture follows this controller's clock — see [MusicVideoEngine].
     DisposableEffect(controller) {
