@@ -35,31 +35,6 @@ private const val BLUR_SMOOTHING_SECONDS = 0.05f
 private const val BLUR_STEP_COUNT = 8
 private val BLUR_MAX_DP = 18.dp
 
-/**
- * Motion blur on a browse list while it scrolls; strength lives in Performance settings.
- *
- * The speed is measured frame by frame from how far the items that stayed on
- * screen moved. Reading only the first item's index and offset jumped by a
- * whole item every time one scrolled out, which spiked the blur at every
- * boundary and made the list look like it stuttered.
- */
-@Composable
-fun Modifier.scrollMotionBlur(state: LazyListState): Modifier = scrollMotionBlurBy(
-    visibleItems = {
-        state.layoutInfo.visibleItemsInfo.map { ItemOffset(it.index, it.offset) }
-    },
-    isScrolling = { state.isScrollInProgress },
-)
-
-/** Motion blur on a grid while it scrolls; strength lives in Performance settings. */
-@Composable
-fun Modifier.scrollMotionBlur(state: LazyGridState): Modifier = scrollMotionBlurBy(
-    visibleItems = {
-        state.layoutInfo.visibleItemsInfo.map { ItemOffset(it.index, it.offset.y) }
-    },
-    isScrolling = { state.isScrollInProgress },
-)
-
 private class ItemOffset(val index: Int, val offset: Int)
 
 /**
@@ -80,6 +55,24 @@ private fun frameScrollDelta(previous: List<ItemOffset>, current: List<ItemOffse
         }
     }
     return 0
+}
+
+/**
+ * Motion blur on a browse list while it scrolls; strength lives in Performance settings.
+ *
+ * One shared speed meter per list: a single frame loop feeds one smoothed
+ * speed, and every row's layer just reads it. The meter used to live in each
+ * row — N rows each mapping the whole visible window into a fresh list every
+ * frame — which put N allocations and N frame callbacks on exactly the frames
+ * a scroll had already made busiest, and that was the stutter both with the
+ * blur on and, from the layer-per-row, with it off.
+ */
+private class ScrollSpeedMeter {
+    val speed = mutableFloatStateOf(0f)
+
+    fun stop() {
+        speed.floatValue = 0f
+    }
 }
 
 @Composable
@@ -105,20 +98,20 @@ private fun Modifier.scrollMotionBlurBy(
             BlurEffect(0f, radius, TileMode.Decal)
         }
     }
-    val speed = remember { mutableFloatStateOf(0f) }
+    val meter = remember { ScrollSpeedMeter() }
     val lastStep = remember { intArrayOf(-1) }
     val latestVisibleItems = rememberUpdatedState(visibleItems)
     val latestScrolling = rememberUpdatedState(isScrolling)
     LaunchedEffect(allowed) {
         if (!allowed) {
-            speed.floatValue = 0f
+            meter.stop()
             return@LaunchedEffect
         }
         snapshotFlow { latestScrolling.value.invoke() }.collectLatest { scrolling ->
             // The frame the list stops is the frame the blur goes, so nothing
             // is left smeared behind a list sitting still.
             if (!scrolling) {
-                speed.floatValue = 0f
+                meter.stop()
                 return@collectLatest
             }
             var previous = latestVisibleItems.value()
@@ -132,7 +125,7 @@ private fun Modifier.scrollMotionBlurBy(
                         val instant = abs(frameScrollDelta(previous, current)) / dt
                         val blend = 1f - exp(-dt / BLUR_SMOOTHING_SECONDS)
                         smoothed += (instant - smoothed) * blend
-                        speed.floatValue = smoothed
+                        meter.speed.floatValue = smoothed
                     }
                     previous = current
                     lastNanos = now
@@ -140,21 +133,40 @@ private fun Modifier.scrollMotionBlurBy(
             }
         }
     }
+    // With the blur off there is no layer worth keeping: a graphicsLayer on
+    // every row is one more layer the frame walks for nothing, and it was the
+    // whole off-state cost. The early return skips it.
+    if (!allowed) return this
     return graphicsLayer {
-        if (!allowed) {
-            renderEffect = null
-            lastStep[0] = -1
-            return@graphicsLayer
-        }
-        val fraction = ((speed.floatValue - BLUR_START_PX_PER_S) /
+        val fraction = ((meter.speed.floatValue - BLUR_START_PX_PER_S) /
             (BLUR_FULL_PX_PER_S - BLUR_START_PX_PER_S)).coerceIn(0f, 1f)
         val eased = fraction * fraction * (3f - 2f * fraction)
         val step = if (eased <= 0.01f) -1 else {
             (eased * BLUR_STEP_COUNT).toInt().coerceIn(0, BLUR_STEP_COUNT - 1)
         }
+        // Only a step change touches the layer; a faster speed inside the same
+        // band must not invalidate it.
         if (step != lastStep[0]) {
             lastStep[0] = step
             renderEffect = if (step < 0) null else effects[step]
         }
     }
 }
+
+/** Motion blur on a browse list while it scrolls; strength lives in Performance settings. */
+@Composable
+fun Modifier.scrollMotionBlur(state: LazyListState): Modifier = scrollMotionBlurBy(
+    visibleItems = {
+        state.layoutInfo.visibleItemsInfo.map { ItemOffset(it.index, it.offset) }
+    },
+    isScrolling = { state.isScrollInProgress },
+)
+
+/** Motion blur on a grid while it scrolls; strength lives in Performance settings. */
+@Composable
+fun Modifier.scrollMotionBlur(state: LazyGridState): Modifier = scrollMotionBlurBy(
+    visibleItems = {
+        state.layoutInfo.visibleItemsInfo.map { ItemOffset(it.index, it.offset.y) }
+    },
+    isScrolling = { state.isScrollInProgress },
+)

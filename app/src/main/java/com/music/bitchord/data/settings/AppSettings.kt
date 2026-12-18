@@ -634,8 +634,11 @@ object AppSettings {
      */
     val lyricsBlur = MutableStateFlow(true)
 
-    /** Scroll motion blur on browse lists; on by default. */
+    /** Scroll motion blur on browse lists; follows the display rate until touched. */
     val scrollMotionBlur = MutableStateFlow(true)
+
+    /** Whether the user has moved the scroll motion blur switch themselves. */
+    @Volatile private var scrollMotionBlurUserSet = false
 
     /**
      * Scroll motion blur strength, 10..100 percent of the full radius. Follows
@@ -1254,7 +1257,14 @@ object AppSettings {
         glassIdleOptimize.value = prefs.getBoolean(KEY_GLASS_IDLE_OPTIMIZE, false)
         progressiveBlur.value = prefs.getBoolean(KEY_PROGRESSIVE_BLUR, glassDefaultOn)
         lyricsBlur.value = prefs.getBoolean(KEY_LYRICS_BLUR, true)
-        scrollMotionBlur.value = prefs.getBoolean(KEY_SCROLL_MOTION_BLUR, true)
+        scrollMotionBlurUserSet = prefs.getBoolean(KEY_SCROLL_MOTION_BLUR_USER_SET, false)
+        // The stored value wins when the user has touched the switch; otherwise
+        // the measured display rate decides the default (on at 60Hz, off above
+        // 90Hz), and a stored rate the user never set keeps following it.
+        val storedBlur = prefs.getBoolean(KEY_SCROLL_MOTION_BLUR, true)
+        scrollMotionBlur.value =
+            if (scrollMotionBlurUserSet) storedBlur
+            else scrollMotionBlurDefaultForRate(prefs.getInt(KEY_MEASURED_REFRESH_RATE, 0))
         scrollMotionBlurStrength.value = prefs.getInt(
             KEY_SCROLL_MOTION_BLUR_STRENGTH,
             DEFAULT_SCROLL_MOTION_BLUR_STRENGTH,
@@ -1886,6 +1896,8 @@ object AppSettings {
     }
 
     fun setScrollMotionBlur(value: Boolean) {
+        scrollMotionBlurUserSet = true
+        prefs.edit().putBoolean(KEY_SCROLL_MOTION_BLUR_USER_SET, true).apply()
         scrollMotionBlur.value = value
         prefs.edit().putBoolean(KEY_SCROLL_MOTION_BLUR, value).apply()
     }
@@ -1912,9 +1924,26 @@ object AppSettings {
         }
     }
 
+    /**
+     * Whether scroll motion blur should be on for a measured display rate:
+     * 60Hz panels get it on (their frames move far between samples, so the
+     * blur hides the strobing), panels above 90Hz get it off (the rate itself
+     * already reads smooth, and the blur costs frames there). Unknown rates
+     * keep it on, the old default.
+     */
+    fun scrollMotionBlurDefaultForRate(refreshRateHz: Int): Boolean =
+        refreshRateHz <= 90
+
     /** Re-derives the strength from the live display rate; not persisted. */
     fun applyMeasuredRefreshRate(refreshRateHz: Float) {
         scrollMotionBlurStrength.value = motionBlurStrengthForRefreshRate(refreshRateHz)
+        // The rate also decides the on/off default while the user has not
+        // touched the switch: remember it so the next launch follows it too.
+        val rateHz = refreshRateHz.toInt()
+        if (rateHz > 0 && !scrollMotionBlurUserSet) {
+            prefs.edit().putInt(KEY_MEASURED_REFRESH_RATE, rateHz).apply()
+            scrollMotionBlur.value = scrollMotionBlurDefaultForRate(rateHz)
+        }
     }
 
     fun setLyricsLineCount(value: Int) {
@@ -2784,6 +2813,8 @@ object AppSettings {
     private const val KEY_LYRICS_BLUR = "lyrics_blur"
     private const val KEY_SCROLL_MOTION_BLUR = "scroll_motion_blur"
     private const val KEY_SCROLL_MOTION_BLUR_STRENGTH = "scroll_motion_blur_strength"
+    private const val KEY_SCROLL_MOTION_BLUR_USER_SET = "scroll_motion_blur_user_set"
+    private const val KEY_MEASURED_REFRESH_RATE = "measured_refresh_rate_hz"
     private const val KEY_LYRICS_LINE_COUNT = "lyrics_line_count"
     private const val MIN_SCROLL_MOTION_BLUR_STRENGTH = 10
     private const val MAX_SCROLL_MOTION_BLUR_STRENGTH = 100

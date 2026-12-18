@@ -2080,4 +2080,18 @@ class SourcesTest {
         assertEquals(40, AppSettings.motionBlurStrengthForRefreshRate(null))
         assertEquals(40, AppSettings.motionBlurStrengthForRefreshRate(0f))
     }
+
+    /**
+     * The on/off default follows the panel too: 60Hz reads smoother blurred,
+     * above 90Hz the rate alone is smooth and the blur only costs frames.
+     */
+    @Test
+    fun `motion blur default is on at 60Hz and off above 90Hz`() {
+        assertTrue(AppSettings.scrollMotionBlurDefaultForRate(60))
+        assertTrue(AppSettings.scrollMotionBlurDefaultForRate(90))
+        assertFalse(AppSettings.scrollMotionBlurDefaultForRate(120))
+        assertFalse(AppSettings.scrollMotionBlurDefaultForRate(144))
+        // An unknown rate keeps the old default, on.
+        assertTrue(AppSettings.scrollMotionBlurDefaultForRate(0))
+    }
 }
