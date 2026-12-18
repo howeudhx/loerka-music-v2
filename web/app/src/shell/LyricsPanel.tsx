@@ -80,11 +80,13 @@ const FAR_LINES =
  * by breakpoint, replaces all three of am-lyrics' container tiers, and the
  * current line sits a third of the way down. Scoped to `data-full`, so the
  * side panel keeps the library's own sizes. Line height and block gap are the
- * 1.6.20 values; only Thai blocks get the tighter gap between lyric blocks.
+ * 1.6.20 values; only Thai blocks get a taller line box (Thai marks collided on
+ * wrapped lines at 1.2) and a tighter gap between lyric blocks.
  */
 const THAI_BLOCK = 'bitchord-thai-block';
 const BLOCK_GAP_ORIGINAL = 0.7;
-const BLOCK_GAP_THAI = 0.15;
+const BLOCK_GAP_THAI = -0.2;
+const THAI_LINE_HEIGHT = 1.5;
 const THAI_SCRIPT = /[\u0E00-\u0E7F]/;
 
 /**
@@ -104,6 +106,7 @@ const FULL_SIZE =
   ` --am-lyrics-line-height: 1.2; --am-lyrics-line-spacing: calc(var(--bitchord-lyric-size, 34px) * ${BLOCK_GAP_ORIGINAL});` +
   ' --lyrics-scroll-padding-top: 30%; --am-lyrics-inline-padding: 0px; }' +
   `:host([data-full]) .lyrics-container .lyrics-line.${THAI_BLOCK} {` +
+  ` --am-lyrics-line-height: ${THAI_LINE_HEIGHT};` +
   ` --am-lyrics-line-spacing: calc(var(--bitchord-lyric-size, 34px) * ${BLOCK_GAP_THAI}); }`;
 
 /**

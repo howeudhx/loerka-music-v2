@@ -258,12 +258,13 @@ private val GLOW_RADIUS = 6.dp
  */
 private val GLOW_ROOM = 10.dp
 
-// Thai lines keep the tight block gap; every other script uses the original
+// Thai lines get enough line height for marks on stacked Thai rows (21sp on
+// 34sp text made wrapped rows collide); every other script uses the original
 // 1.6.20 line height and glow inset. Line height only — never the spacing
 // between words on a line.
-private const val THAI_SYNCED_LINE_HEIGHT = 21f
+private const val THAI_SYNCED_LINE_HEIGHT = 48f
 private const val ORIGINAL_SYNCED_LINE_HEIGHT = 38f
-private const val THAI_UNSYNCED_LINE_HEIGHT = 18f
+private const val THAI_UNSYNCED_LINE_HEIGHT = 43f
 private const val ORIGINAL_UNSYNCED_LINE_HEIGHT = 35f
 
 private fun isThaiText(text: String): Boolean = text.any { it in '\u0E00'..'\u0E7F' }
