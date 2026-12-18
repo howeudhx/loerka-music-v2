@@ -82,7 +82,7 @@ class ThermalGuardPolicyTest {
     @Test
     fun `the heat notice shows every sentence of the copy that was asked for`() {
         assertEquals(
-            "สภาวะความร้อนของอุปกรณ์อยู่ในระดับที่ต้องจับตามอง",
+            "สภาพความร้อนของอุปกรณ์อยู่ในระดับที่ต้องจับตามอง",
             ThermalNoticeCopy.THERMAL_HEAD,
         )
         val body = ThermalNoticeCopy.THERMAL_BODY
@@ -113,7 +113,7 @@ class ThermalGuardPolicyTest {
         val trades = ThermalNoticeCopy.THERMAL_TRADES
         assertEquals(3, trades.size)
         assertEquals(
-            listOf("หยุดภาพเคลื่อนไหว", "หน้าผู้เล่นสีเดียว", "ปิดเบลอพื้นหลัง"),
+            listOf("หยุดภาพเคลื่อนไหว", "หน้าผู้เล่นสีเดียว", "ปิดเบลอและ motion"),
             trades.map { it.title },
         )
         assertTrue(trades.all { it.effect.isNotBlank() })

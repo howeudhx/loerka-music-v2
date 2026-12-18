@@ -80,7 +80,7 @@ import kotlinx.coroutines.withContext
  */
 object ThermalNoticeCopy {
 
-    const val THERMAL_HEAD = "สภาวะความร้อนของอุปกรณ์อยู่ในระดับที่ต้องจับตามอง"
+    const val THERMAL_HEAD = "สภาพความร้อนของอุปกรณ์อยู่ในระดับที่ต้องจับตามอง"
 
     const val THERMAL_BODY =
         "เมื่อสภาวะแวดล้อมของอุปกรณ์เข้าสู่ช่วงที่ไม่เอื้อต่อการทำงานอย่างต่อเนื่อง " +
@@ -141,7 +141,7 @@ object ThermalNoticeCopy {
     val THERMAL_TRADES = listOf(
         Trade("หยุดภาพเคลื่อนไหว", "คลิปปกหยุดเล่น ภาพปกกลายเป็นภาพนิ่ง"),
         Trade("หน้าผู้เล่นสีเดียว", "พื้นหลังผู้เล่นนิ่งเป็นสีเดียว ไม่วาด effect ทุกเฟรม"),
-        Trade("ปิดเบลอพื้นหลัง", "ฉากหลังไม่ถูกเบลอ ลดงานวาดต่อเฟรม"),
+        Trade("ปิดเบลอและ motion", "ฉากหลังไม่ถูกเบลอ และ motion blur หยุดลง"),
     )
 
     val BATTERY_TRADES = listOf(
