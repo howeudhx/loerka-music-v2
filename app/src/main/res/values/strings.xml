@@ -1644,9 +1644,4 @@
     <string name="beta_settings">BETA</string>
     <string name="search_liquid_glass">Liquid glass on Search</string>
     <string name="search_liquid_glass_subtitle">Separate from the main Liquid glass switch. Off by default.</string>
-    <string name="lyrics_spacing_thai">Thai lyric spacing</string>
-    <string name="lyrics_spacing_thai_subtitle">Tight by default; 100% is the original spacing.</string>
-    <string name="lyrics_spacing_english">English lyric spacing</string>
-    <string name="lyrics_spacing_english_subtitle">Original spacing by default; lower brings lines closer.</string>
-    <string name="lyrics_spacing_value">%1$d%%</string>
 </resources>

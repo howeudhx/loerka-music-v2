@@ -1671,9 +1671,4 @@
     <string name="beta_settings">BETA</string>
     <string name="search_liquid_glass">Liquid glass ở Tìm kiếm</string>
     <string name="search_liquid_glass_subtitle">Tách biệt với công tắc Liquid glass chính. Mặc định tắt.</string>
-    <string name="lyrics_spacing_thai">Khoảng cách lời tiếng Thái</string>
-    <string name="lyrics_spacing_thai_subtitle">Mặc định là sát nhau; 100% là khoảng cách gốc.</string>
-    <string name="lyrics_spacing_english">Khoảng cách lời tiếng Anh</string>
-    <string name="lyrics_spacing_english_subtitle">Mặc định là khoảng cách gốc; thấp hơn sẽ đưa các dòng lại gần nhau.</string>
-    <string name="lyrics_spacing_value">%1$d%%</string>
 </resources>

@@ -1804,9 +1804,4 @@
     <string name="beta_settings">BETA</string>
     <string name="search_liquid_glass">Liquid glass в Поиске</string>
     <string name="search_liquid_glass_subtitle">Отдельно от основного переключателя Liquid glass. По умолчанию выключено.</string>
-    <string name="lyrics_spacing_thai">Интервал строк тайского текста</string>
-    <string name="lyrics_spacing_thai_subtitle">По умолчанию плотный; 100% — исходный интервал.</string>
-    <string name="lyrics_spacing_english">Интервал строк английского текста</string>
-    <string name="lyrics_spacing_english_subtitle">По умолчанию исходный интервал; меньшее значение сближает строки.</string>
-    <string name="lyrics_spacing_value">%1$d%%</string>
 </resources>

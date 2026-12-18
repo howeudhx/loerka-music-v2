@@ -1744,9 +1744,4 @@
     <string name="beta_settings">BETA</string>
     <string name="search_liquid_glass">Liquid glass ในหน้าค้นหา</string>
     <string name="search_liquid_glass_subtitle">แยกจากสวิตช์ Liquid glass หลัก ค่าเริ่มต้นคือปิด</string>
-    <string name="lyrics_spacing_thai">ระยะห่างเนื้อเพลงไทย</string>
-    <string name="lyrics_spacing_thai_subtitle">ค่าเริ่มต้นแบบชิด 100% คือระยะห่างเดิม</string>
-    <string name="lyrics_spacing_english">ระยะห่างเนื้อเพลงอังกฤษ</string>
-    <string name="lyrics_spacing_english_subtitle">ค่าเริ่มต้นคือระยะห่างเดิม ลดลงเพื่อให้บรรทัดชิดขึ้น</string>
-    <string name="lyrics_spacing_value">%1$d%%</string>
 </resources>

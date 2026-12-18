@@ -257,32 +257,25 @@ private val GLOW_RADIUS = 6.dp
  * padding and row spacing.
  */
 private val GLOW_ROOM = 10.dp
-private val GLOW_ROOM_VERTICAL = 2.dp
 
-// Lyric line spacing: 0 (tight, the Thai default) to 1 (the original spacing,
-// the English default). Both endpoints are adjustable in Settings.
-// Both ends were tightened so lines sit closer: line height only, never the
-// spacing between words on a line.
-private const val TIGHT_SYNCED_LINE_HEIGHT = 21f
-private const val STANDARD_SYNCED_LINE_HEIGHT = 29f
-private const val TIGHT_UNSYNCED_LINE_HEIGHT = 18f
-private const val STANDARD_UNSYNCED_LINE_HEIGHT = 25f
-private val TIGHT_ROW_ROOM = 0.dp
-private val STANDARD_ROW_ROOM = 3.dp
+// Thai lines keep the tight block gap; every other script uses the original
+// 1.6.20 line height and glow inset. Line height only — never the spacing
+// between words on a line.
+private const val THAI_SYNCED_LINE_HEIGHT = 21f
+private const val ORIGINAL_SYNCED_LINE_HEIGHT = 38f
+private const val THAI_UNSYNCED_LINE_HEIGHT = 18f
+private const val ORIGINAL_UNSYNCED_LINE_HEIGHT = 35f
 
 private fun isThaiText(text: String): Boolean = text.any { it in '\u0E00'..'\u0E7F' }
 
-private fun lyricSpacingFor(text: String, thai: Float, latin: Float): Float =
-    (if (isThaiText(text)) thai else latin).coerceIn(0f, 1f)
+private fun lyricLineHeightFor(thai: Boolean, synced: Boolean): androidx.compose.ui.unit.TextUnit =
+    (if (thai) {
+        if (synced) THAI_SYNCED_LINE_HEIGHT else THAI_UNSYNCED_LINE_HEIGHT
+    } else {
+        if (synced) ORIGINAL_SYNCED_LINE_HEIGHT else ORIGINAL_UNSYNCED_LINE_HEIGHT
+    }).sp
 
-private fun lyricLineHeightFor(spacing: Float, synced: Boolean): androidx.compose.ui.unit.TextUnit {
-    val tight = if (synced) TIGHT_SYNCED_LINE_HEIGHT else TIGHT_UNSYNCED_LINE_HEIGHT
-    val standard = if (synced) STANDARD_SYNCED_LINE_HEIGHT else STANDARD_UNSYNCED_LINE_HEIGHT
-    return (tight + (standard - tight) * spacing).sp
-}
-
-private fun lyricRowRoomFor(spacing: Float): Dp =
-    TIGHT_ROW_ROOM + (STANDARD_ROW_ROOM - TIGHT_ROW_ROOM) * spacing
+private fun lyricRowRoomFor(thai: Boolean): Dp = if (thai) 0.dp else GLOW_ROOM
 
 /** Applies group alpha while leaving [outset] available for draw overflow. */
 private fun Modifier.alphaLayerWithOutset(alpha: () -> Float, outset: Dp): Modifier = drawWithCache {
@@ -964,7 +957,7 @@ private fun SweptLyricLine(
     glowAlpha: Float = 0f,
     glowRadius: Dp = GLOW_RADIUS,
     glowRoom: Dp = 0.dp,
-    verticalRoom: Dp = GLOW_ROOM_VERTICAL,
+    verticalRoom: Dp = GLOW_ROOM,
     glowLayerOutset: Dp = 0.dp,
     feather: Boolean = false,
     rise: Boolean = true,
@@ -1981,8 +1974,6 @@ internal fun LyricsPanel(
 ) {
     val panelPlaying = isPlaying && active
     val visibleLyricLines by PlayerSettings.lyricsLineCount.collectAsStateWithLifecycle()
-    val thaiLyricSpacing by PlayerSettings.lyricsThaiSpacing.collectAsStateWithLifecycle()
-    val latinLyricSpacing by PlayerSettings.lyricsLatinSpacing.collectAsStateWithLifecycle()
     val clock = rememberLyricClock(trackKey, playhead, isPlaying, active)
     val subReveal = rememberSubLyricsReveal(subLines, trackKey)
 
@@ -2522,19 +2513,19 @@ internal fun LyricsPanel(
                 }
             } else {
                 val alignEnd = duet && line.alignment == LyricAlignment.End
-                val spacing = lyricSpacingFor(line.text, thaiLyricSpacing, latinLyricSpacing)
-                val rowRoom = lyricRowRoomFor(spacing)
+                val thai = isThaiText(line.text)
+                val rowRoom = lyricRowRoomFor(thai)
                 val style = if (isSynced) {
                     MaterialTheme.typography.headlineLarge.copy(
                         fontSize = 34.sp,
-                        lineHeight = lyricLineHeightFor(spacing, synced = true),
+                        lineHeight = lyricLineHeightFor(thai, synced = true),
                         fontWeight = FontWeight.ExtraBold,
                         textAlign = if (alignEnd) TextAlign.End else TextAlign.Start,
                     )
                 } else {
                     MaterialTheme.typography.headlineMedium.copy(
                         fontSize = 30.sp,
-                        lineHeight = lyricLineHeightFor(spacing, synced = false),
+                        lineHeight = lyricLineHeightFor(thai, synced = false),
                         fontWeight = FontWeight.ExtraBold,
                         textAlign = if (alignEnd) TextAlign.End else TextAlign.Start,
                     )
@@ -2915,7 +2906,7 @@ private fun PanelVoice(
     picking: Boolean = false,
     glowAlpha: Float,
     room: Dp,
-    verticalRoom: Dp = GLOW_ROOM_VERTICAL,
+    verticalRoom: Dp = GLOW_ROOM,
     /** Whether this line is one of the right-hand voice's; see [LyricAlignment]. */
     alignEnd: Boolean,
     /** When true, alignment is driven by lane (duet) not text direction. */

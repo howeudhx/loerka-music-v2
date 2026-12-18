@@ -1732,9 +1732,4 @@
     <string name="beta_settings">BETA</string>
     <string name="search_liquid_glass">検索での Liquid glass</string>
     <string name="search_liquid_glass_subtitle">メインの Liquid glass スイッチとは別です。既定ではオフです。</string>
-    <string name="lyrics_spacing_thai">タイ語歌詞の行間</string>
-    <string name="lyrics_spacing_thai_subtitle">既定は詰めた表示、100% で元の行間です。</string>
-    <string name="lyrics_spacing_english">英語歌詞の行間</string>
-    <string name="lyrics_spacing_english_subtitle">既定は元の行間、下げると行が近づきます。</string>
-    <string name="lyrics_spacing_value">%1$d%%</string>
 </resources>

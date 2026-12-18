@@ -1770,9 +1770,4 @@
     <string name="beta_settings">BETA</string>
     <string name="search_liquid_glass">Liquid glass בחיפוש</string>
     <string name="search_liquid_glass_subtitle">נפרד ממתג ה-Liquid glass הראשי. כבוי כברירת מחדל.</string>
-    <string name="lyrics_spacing_thai">מרווח מילות שיר בתאית</string>
-    <string name="lyrics_spacing_thai_subtitle">צמוד כברירת מחדל; 100% הוא המרווח המקורי.</string>
-    <string name="lyrics_spacing_english">מרווח מילות שיר באנגלית</string>
-    <string name="lyrics_spacing_english_subtitle">המרווח המקורי כברירת מחדל; ערך נמוך מקרב את השורות.</string>
-    <string name="lyrics_spacing_value">%1$d%%</string>
 </resources>

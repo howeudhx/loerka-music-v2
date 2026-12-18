@@ -1731,9 +1731,4 @@
     <string name="beta_settings">BETA</string>
     <string name="search_liquid_glass">Liquid glass di Pencarian</string>
     <string name="search_liquid_glass_subtitle">Terpisah dari sakelar Liquid glass utama. Nonaktif secara bawaan.</string>
-    <string name="lyrics_spacing_thai">Jarak lirik bahasa Thai</string>
-    <string name="lyrics_spacing_thai_subtitle">Rapat secara bawaan; 100% adalah jarak asli.</string>
-    <string name="lyrics_spacing_english">Jarak lirik bahasa Inggris</string>
-    <string name="lyrics_spacing_english_subtitle">Jarak asli secara bawaan; lebih rendah merapatkan baris.</string>
-    <string name="lyrics_spacing_value">%1$d%%</string>
 </resources>

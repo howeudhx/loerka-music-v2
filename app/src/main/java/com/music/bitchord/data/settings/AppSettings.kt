@@ -648,14 +648,6 @@ object AppSettings {
     val lyricsLineCount = MutableStateFlow(7)
 
     /**
-     * Lyric line spacing for Thai and non-Thai (English/Latin) lines, 0..1.
-     * 0 is the tight layout and 1 is the original spacing. Thai defaults to
-     * tight; English defaults to the original spacing.
-     */
-    val lyricsThaiSpacing = MutableStateFlow(0f)
-    val lyricsLatinSpacing = MutableStateFlow(1f)
-
-    /**
      * The face Thai text in the player and lyrics is set in, and the face Latin
      * text is — kept apart because one family cannot cover both well: the app's
      * own face has no Thai, and the platform's Thai fallback has no real bold,
@@ -1270,8 +1262,6 @@ object AppSettings {
             .coerceIn(MIN_SCROLL_MOTION_BLUR_STRENGTH, MAX_SCROLL_MOTION_BLUR_STRENGTH)
         lyricsLineCount.value = prefs.getInt(KEY_LYRICS_LINE_COUNT, DEFAULT_LYRICS_LINE_COUNT)
             .coerceIn(MIN_LYRICS_LINE_COUNT, MAX_LYRICS_LINE_COUNT)
-        lyricsThaiSpacing.value = prefs.getFloat(KEY_LYRICS_THAI_SPACING, 0f).coerceIn(0f, 1f)
-        lyricsLatinSpacing.value = prefs.getFloat(KEY_LYRICS_LATIN_SPACING, 1f).coerceIn(0f, 1f)
         thaiFont.value = prefs.getString(KEY_THAI_FONT, PlayerFontId.NOTO_SANS_THAI)
             ?: PlayerFontId.NOTO_SANS_THAI
         latinFont.value = prefs.getString(KEY_LATIN_FONT, PlayerFontId.THEME)
@@ -1936,18 +1926,6 @@ object AppSettings {
     fun setSearchLiquidGlass(value: Boolean) {
         searchLiquidGlass.value = value
         prefs.edit().putBoolean(KEY_SEARCH_LIQUID_GLASS, value).apply()
-    }
-
-    fun setLyricsThaiSpacing(value: Float) {
-        val clamped = value.coerceIn(0f, 1f)
-        lyricsThaiSpacing.value = clamped
-        prefs.edit().putFloat(KEY_LYRICS_THAI_SPACING, clamped).apply()
-    }
-
-    fun setLyricsLatinSpacing(value: Float) {
-        val clamped = value.coerceIn(0f, 1f)
-        lyricsLatinSpacing.value = clamped
-        prefs.edit().putFloat(KEY_LYRICS_LATIN_SPACING, clamped).apply()
     }
 
     fun setThaiFont(value: String) {
@@ -2800,8 +2778,6 @@ object AppSettings {
     private const val KEY_DISABLE_BLEND_EFFECTS = "disable_blend_effects"
     private const val KEY_LIQUID_GLASS = "liquid_glass"
     private const val KEY_SEARCH_LIQUID_GLASS = "search_liquid_glass"
-    private const val KEY_LYRICS_THAI_SPACING = "lyrics_thai_spacing"
-    private const val KEY_LYRICS_LATIN_SPACING = "lyrics_latin_spacing"
     private const val KEY_GLASS_PERFORMANCE = "glass_performance"
     private const val KEY_GLASS_IDLE_OPTIMIZE = "glass_idle_optimize"
     private const val KEY_PROGRESSIVE_BLUR = "progressive_blur"

@@ -1812,9 +1812,4 @@
     <string name="beta_settings">BETA</string>
     <string name="search_liquid_glass">Liquid glass w Wyszukiwaniu</string>
     <string name="search_liquid_glass_subtitle">Niezależne od głównego przełącznika Liquid glass. Domyślnie wyłączone.</string>
-    <string name="lyrics_spacing_thai">Odstęp tekstu piosenki po tajsku</string>
-    <string name="lyrics_spacing_thai_subtitle">Domyślnie ciasny; 100% to pierwotny odstęp.</string>
-    <string name="lyrics_spacing_english">Odstęp tekstu piosenki po angielsku</string>
-    <string name="lyrics_spacing_english_subtitle">Domyślnie pierwotny odstęp; niższa wartość zbliża wiersze.</string>
-    <string name="lyrics_spacing_value">%1$d%%</string>
 </resources>

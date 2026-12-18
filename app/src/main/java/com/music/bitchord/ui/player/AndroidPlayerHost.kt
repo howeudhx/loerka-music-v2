@@ -95,8 +95,6 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
         override val scrollMotionBlur get() = AppSettings.scrollMotionBlur
         override val scrollMotionBlurStrength get() = AppSettings.scrollMotionBlurStrength
         override val lyricsLineCount get() = AppSettings.lyricsLineCount
-        override val lyricsThaiSpacing get() = AppSettings.lyricsThaiSpacing
-        override val lyricsLatinSpacing get() = AppSettings.lyricsLatinSpacing
         override val thaiFont get() = AppSettings.thaiFont
         override val latinFont get() = AppSettings.latinFont
         override val uploadedFonts get() = AppSettings.uploadedFonts

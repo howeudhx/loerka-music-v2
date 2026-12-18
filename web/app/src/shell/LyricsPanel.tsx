@@ -79,12 +79,32 @@ const FAR_LINES =
  * The full-screen player's sizing (report §7): its line size, set on the host
  * by breakpoint, replaces all three of am-lyrics' container tiers, and the
  * current line sits a third of the way down. Scoped to `data-full`, so the
- * side panel keeps the library's own sizes.
+ * side panel keeps the library's own sizes. Line height and block gap are the
+ * 1.6.20 values; only Thai blocks get the tighter gap between lyric blocks.
  */
+const THAI_BLOCK = 'bitchord-thai-block';
+const BLOCK_GAP_ORIGINAL = 0.7;
+const BLOCK_GAP_THAI = 0.15;
+const THAI_SCRIPT = /[\u0E00-\u0E7F]/;
+
+/**
+ * Tags each lyric block by the script of its sung line, so the block gap CSS
+ * can follow it. Translations, romanisation and background vocals sit in their
+ * own containers and are not what the block is sung in.
+ */
+function markLyricBlocks(root: ShadowRoot) {
+  root.querySelectorAll<HTMLElement>('.lyrics-line:not(.lyrics-gap)').forEach((line) => {
+    const vocal = line.querySelector('.main-vocal-container') ?? line;
+    line.classList.toggle(THAI_BLOCK, THAI_SCRIPT.test(vocal.textContent ?? ''));
+  });
+}
+
 const FULL_SIZE =
   ':host([data-full]) .lyrics-container { --lyplus-font-size-base: var(--bitchord-lyric-size, 34px);' +
-  ' --am-lyrics-line-height: 1.1; --am-lyrics-line-spacing: calc(var(--bitchord-lyric-size, 34px) * 0.35);' +
-  ' --lyrics-scroll-padding-top: 30%; --am-lyrics-inline-padding: 0px; }';
+  ` --am-lyrics-line-height: 1.2; --am-lyrics-line-spacing: calc(var(--bitchord-lyric-size, 34px) * ${BLOCK_GAP_ORIGINAL});` +
+  ' --lyrics-scroll-padding-top: 30%; --am-lyrics-inline-padding: 0px; }' +
+  `:host([data-full]) .lyrics-container .lyrics-line.${THAI_BLOCK} {` +
+  ` --am-lyrics-line-spacing: calc(var(--bitchord-lyric-size, 34px) * ${BLOCK_GAP_THAI}); }`;
 
 /**
  * am-lyrics, exactly as it is, fed our TTML and a steered clock (prompt §10.2).
@@ -127,6 +147,10 @@ function LyricsView({ ttml, full }: { ttml: string; full: boolean }) {
       const sheet = new CSSStyleSheet();
       sheet.replaceSync(HIDE_FOOTER + FAR_LINES + FULL_SIZE);
       root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet];
+      markLyricBlocks(root);
+      const blocks = new MutationObserver(() => markLyricBlocks(root));
+      blocks.observe(root, { childList: true, subtree: true, characterData: true });
+      unmounted.signal.addEventListener('abort', () => blocks.disconnect(), { once: true });
       // The full-screen column fades its top edge, but am-lyrics' toolbar
       // (romanize, translate, download) sits at the top of the same scroller
       // until the lines push it away. The fade grows with the scroll instead,

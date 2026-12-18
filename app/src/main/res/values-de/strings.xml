@@ -1760,9 +1760,4 @@
     <string name="beta_settings">BETA</string>
     <string name="search_liquid_glass">Liquid Glass auf der Suchseite</string>
     <string name="search_liquid_glass_subtitle">Unabhängig vom allgemeinen Liquid-Glass-Schalter. Standardmäßig aus.</string>
-    <string name="lyrics_spacing_thai">Zeilenabstand für thailändische Liedtexte</string>
-    <string name="lyrics_spacing_thai_subtitle">Standardmäßig eng; 100 % entspricht dem ursprünglichen Abstand.</string>
-    <string name="lyrics_spacing_english">Zeilenabstand für englische Liedtexte</string>
-    <string name="lyrics_spacing_english_subtitle">Standardmäßig der ursprüngliche Abstand; niedriger rückt die Zeilen zusammen.</string>
-    <string name="lyrics_spacing_value">%1$d%%</string>
 </resources>

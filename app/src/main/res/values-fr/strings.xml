@@ -1766,9 +1766,4 @@
     <string name="beta_settings">BETA</string>
     <string name="search_liquid_glass">Liquid glass sur Recherche</string>
     <string name="search_liquid_glass_subtitle">Indépendant de l\'interrupteur Liquid glass principal. Désactivé par défaut.</string>
-    <string name="lyrics_spacing_thai">Espacement des paroles en thaï</string>
-    <string name="lyrics_spacing_thai_subtitle">Resserré par défaut ; 100 % correspond à l\'espacement d\'origine.</string>
-    <string name="lyrics_spacing_english">Espacement des paroles en anglais</string>
-    <string name="lyrics_spacing_english_subtitle">Espacement d\'origine par défaut ; plus bas rapproche les lignes.</string>
-    <string name="lyrics_spacing_value">%1$d%%</string>
 </resources>

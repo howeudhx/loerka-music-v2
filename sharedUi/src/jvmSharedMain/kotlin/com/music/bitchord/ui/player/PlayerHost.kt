@@ -302,10 +302,6 @@ interface PlayerSettingsSource {
     val scrollMotionBlurStrength: StateFlow<Int>
     /** How many lyric lines the panel shows at once (2..30, default 7; 30 shows all lines). */
     val lyricsLineCount: StateFlow<Int>
-    /** Thai lyric line spacing: 0 is tight, 1 is the original spacing. */
-    val lyricsThaiSpacing: StateFlow<Float>
-    /** Non-Thai (English/Latin) lyric line spacing: 0 is tight, 1 is the original spacing. */
-    val lyricsLatinSpacing: StateFlow<Float>
     /** The Thai face the player and lyrics are set in; see [PlayerFontId]. */
     val thaiFont: StateFlow<String>
     /** The face Latin text is set in; [PlayerFontId.THEME] leaves it to the app. */

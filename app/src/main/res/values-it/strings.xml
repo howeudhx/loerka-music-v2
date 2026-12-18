@@ -1704,9 +1704,4 @@
     <string name="beta_settings">BETA</string>
     <string name="search_liquid_glass">Liquid glass in Cerca</string>
     <string name="search_liquid_glass_subtitle">Separato dall\'interruttore Liquid glass principale. Disattivato per impostazione predefinita.</string>
-    <string name="lyrics_spacing_thai">Spaziatura testi in thailandese</string>
-    <string name="lyrics_spacing_thai_subtitle">Compatta per impostazione predefinita; 100% è la spaziatura originale.</string>
-    <string name="lyrics_spacing_english">Spaziatura testi in inglese</string>
-    <string name="lyrics_spacing_english_subtitle">Spaziatura originale per impostazione predefinita; valori più bassi avvicinano le righe.</string>
-    <string name="lyrics_spacing_value">%1$d%%</string>
 </resources>

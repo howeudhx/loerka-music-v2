@@ -1731,9 +1731,4 @@
     <string name="beta_settings">BETA</string>
     <string name="search_liquid_glass">搜尋頁面的 Liquid glass</string>
     <string name="search_liquid_glass_subtitle">獨立於主 Liquid glass 開關。預設為關閉。</string>
-    <string name="lyrics_spacing_thai">泰語歌詞行距</string>
-    <string name="lyrics_spacing_thai_subtitle">預設緊湊；100% 為原始行距。</string>
-    <string name="lyrics_spacing_english">英語歌詞行距</string>
-    <string name="lyrics_spacing_english_subtitle">預設為原始行距；數值越小行距越緊。</string>
-    <string name="lyrics_spacing_value">%1$d%%</string>
 </resources>

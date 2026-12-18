@@ -1760,9 +1760,4 @@
     <string name="beta_settings">BETA</string>
     <string name="search_liquid_glass">खोज में Liquid glass</string>
     <string name="search_liquid_glass_subtitle">मुख्य Liquid glass स्विच से अलग। डिफ़ॉल्ट रूप से बंद।</string>
-    <string name="lyrics_spacing_thai">थाई गीत पंक्ति अंतर</string>
-    <string name="lyrics_spacing_thai_subtitle">डिफ़ॉल्ट रूप से सघन; 100% मूल अंतर है।</string>
-    <string name="lyrics_spacing_english">अंग्रेज़ी गीत पंक्ति अंतर</string>
-    <string name="lyrics_spacing_english_subtitle">डिफ़ॉल्ट रूप से मूल अंतर; कम करने पर पंक्तियाँ पास आती हैं।</string>
-    <string name="lyrics_spacing_value">%1$d%%</string>
 </resources>

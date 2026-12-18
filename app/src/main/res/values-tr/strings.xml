@@ -1717,9 +1717,4 @@
     <string name="beta_settings">BETA</string>
     <string name="search_liquid_glass">Aramada Liquid glass</string>
     <string name="search_liquid_glass_subtitle">Ana Liquid glass anahtarından ayrıdır. Varsayılan olarak kapalıdır.</string>
-    <string name="lyrics_spacing_thai">Tayca şarkı sözü satır aralığı</string>
-    <string name="lyrics_spacing_thai_subtitle">Varsayılan olarak sık; %100 özgün aralıktır.</string>
-    <string name="lyrics_spacing_english">İngilizce şarkı sözü satır aralığı</string>
-    <string name="lyrics_spacing_english_subtitle">Varsayılan olarak özgün aralık; düşük değer satırları yakınlaştırır.</string>
-    <string name="lyrics_spacing_value">%1$d%%</string>
 </resources>

@@ -1607,9 +1607,4 @@
     <string name="beta_settings">BETA</string>
     <string name="search_liquid_glass">검색의 Liquid glass</string>
     <string name="search_liquid_glass_subtitle">기본 Liquid glass 스위치와 별개입니다. 기본값은 꺼짐입니다.</string>
-    <string name="lyrics_spacing_thai">태국어 가사 줄 간격</string>
-    <string name="lyrics_spacing_thai_subtitle">기본은 좁게 표시되며 100%는 원래 간격입니다.</string>
-    <string name="lyrics_spacing_english">영어 가사 줄 간격</string>
-    <string name="lyrics_spacing_english_subtitle">기본은 원래 간격이며 낮추면 줄이 가까워집니다.</string>
-    <string name="lyrics_spacing_value">%1$d%%</string>
 </resources>

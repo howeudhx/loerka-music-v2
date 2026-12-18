@@ -267,8 +267,6 @@ fun SettingsScreen(
     val liquidGlassSupported = isGlassSupported()
     val searchLiquidGlass by AppSettings.searchLiquidGlass.collectAsStateWithLifecycle()
     val lyricsBlur by AppSettings.lyricsBlur.collectAsStateWithLifecycle()
-    val lyricsThaiSpacing by AppSettings.lyricsThaiSpacing.collectAsStateWithLifecycle()
-    val lyricsLatinSpacing by AppSettings.lyricsLatinSpacing.collectAsStateWithLifecycle()
     val scrollMotionBlur by AppSettings.scrollMotionBlur.collectAsStateWithLifecycle()
     val scrollMotionBlurStrength by AppSettings.scrollMotionBlurStrength.collectAsStateWithLifecycle()
     val lyricsLineCount by AppSettings.lyricsLineCount.collectAsStateWithLifecycle()
@@ -1045,38 +1043,6 @@ fun SettingsScreen(
                     )
                 }
             }
-            val playbackThaiSpacingTitle = stringResource(R.string.lyrics_spacing_thai)
-            row(playbackThaiSpacingTitle, "lyrics", "spacing", "thai", "ระยะห่าง") {
-                SliderRow(
-                    icon = SfIcons.Notes,
-                    title = playbackThaiSpacingTitle,
-                    subtitle = stringResource(R.string.lyrics_spacing_thai_subtitle),
-                    value = stringResource(
-                        R.string.lyrics_spacing_value,
-                        (lyricsThaiSpacing * 100).roundToInt(),
-                    ),
-                    sliderValue = lyricsThaiSpacing,
-                    onSliderValue = AppSettings::setLyricsThaiSpacing,
-                    valueRange = 0f..1f,
-                    steps = 9,
-                )
-            }
-            val playbackEnglishSpacingTitle = stringResource(R.string.lyrics_spacing_english)
-            row(playbackEnglishSpacingTitle, "lyrics", "spacing", "english") {
-                SliderRow(
-                    icon = SfIcons.Notes,
-                    title = playbackEnglishSpacingTitle,
-                    subtitle = stringResource(R.string.lyrics_spacing_english_subtitle),
-                    value = stringResource(
-                        R.string.lyrics_spacing_value,
-                        (lyricsLatinSpacing * 100).roundToInt(),
-                    ),
-                    sliderValue = lyricsLatinSpacing,
-                    onSliderValue = AppSettings::setLyricsLatinSpacing,
-                    valueRange = 0f..1f,
-                    steps = 9,
-                )
-            }
         }
 
         if (shows(SettingsCategory.CONTENT_PREFERENCES)) SearchableSettingsGroup(search, header = stringResource(R.string.content_preferences)) {
@@ -1496,38 +1462,6 @@ fun SettingsScreen(
                         )
                     },
                     onClick = { setLyricsHidden(!lyricsHidden) },
-                )
-            }
-            val thaiSpacingTitle = stringResource(R.string.lyrics_spacing_thai)
-            row(thaiSpacingTitle, "lyrics", "spacing", "thai") {
-                SliderRow(
-                    icon = SfIcons.Notes,
-                    title = thaiSpacingTitle,
-                    subtitle = stringResource(R.string.lyrics_spacing_thai_subtitle),
-                    value = stringResource(
-                        R.string.lyrics_spacing_value,
-                        (lyricsThaiSpacing * 100).roundToInt(),
-                    ),
-                    sliderValue = lyricsThaiSpacing,
-                    onSliderValue = AppSettings::setLyricsThaiSpacing,
-                    valueRange = 0f..1f,
-                    steps = 9,
-                )
-            }
-            val englishSpacingTitle = stringResource(R.string.lyrics_spacing_english)
-            row(englishSpacingTitle, "lyrics", "spacing", "english") {
-                SliderRow(
-                    icon = SfIcons.Notes,
-                    title = englishSpacingTitle,
-                    subtitle = stringResource(R.string.lyrics_spacing_english_subtitle),
-                    value = stringResource(
-                        R.string.lyrics_spacing_value,
-                        (lyricsLatinSpacing * 100).roundToInt(),
-                    ),
-                    sliderValue = lyricsLatinSpacing,
-                    onSliderValue = AppSettings::setLyricsLatinSpacing,
-                    valueRange = 0f..1f,
-                    steps = 9,
                 )
             }
             // Nothing to choose between while the feature is off, and the
