@@ -20,6 +20,7 @@ import com.music.bitchord.data.sources.SourceKind
 import com.music.bitchord.playback.AutoMixVisualFeed
 import com.music.bitchord.playback.EqLayout
 import com.music.bitchord.playback.EqualizerPreset
+import com.music.bitchord.playback.SpatialAudioPreset
 import com.music.bitchord.ui.player.AutoMixArtworkPreferences
 import com.music.bitchord.ui.player.PlayerFontId
 import com.music.bitchord.ui.player.UploadedFont
@@ -422,6 +423,12 @@ object AppSettings {
      * us a stereo stream, so there's no Atmos-style source to render.
      */
     val spatialAudio = MutableStateFlow(false)
+
+    /**
+     * Which spatial audio preset runs while [spatialAudio] is on: the original
+     * effect or the echo/reverb-free widening — see [SpatialAudioPreset].
+     */
+    val spatialAudioPreset = MutableStateFlow(SpatialAudioPreset.DEFAULT)
 
     /**
      * The app's own equaliser, master switch.
@@ -1199,6 +1206,11 @@ object AppSettings {
         directSourceStream.value = prefs.getBoolean(KEY_DIRECT_SOURCE_STREAM, false)
         youtubePremiumAudio.value = prefs.getBoolean(KEY_YOUTUBE_PREMIUM_AUDIO, false)
         spatialAudio.value = prefs.getBoolean(KEY_SPATIAL_AUDIO, false)
+        spatialAudioPreset.value = runCatching {
+            SpatialAudioPreset.valueOf(
+                prefs.getString(KEY_SPATIAL_AUDIO_PRESET, null) ?: SpatialAudioPreset.DEFAULT.name,
+            )
+        }.getOrDefault(SpatialAudioPreset.DEFAULT)
         equalizerEnabled.value = prefs.getBoolean(KEY_EQ_ENABLED, false)
         equalizerMode.value = runCatching {
             EqualizerMode.valueOf(prefs.getString(KEY_EQ_MODE, null) ?: EqualizerMode.DYNAMIC.name)
@@ -1594,6 +1606,11 @@ object AppSettings {
     fun setSpatialAudio(value: Boolean) {
         spatialAudio.value = value
         prefs.edit().putBoolean(KEY_SPATIAL_AUDIO, value).apply()
+    }
+
+    fun setSpatialAudioPreset(value: SpatialAudioPreset) {
+        spatialAudioPreset.value = value
+        prefs.edit().putString(KEY_SPATIAL_AUDIO_PRESET, value.name).apply()
     }
 
     fun setEqualizerEnabled(value: Boolean) {
@@ -2763,6 +2780,7 @@ object AppSettings {
     private const val KEY_DIRECT_SOURCE_STREAM = "direct_source_stream"
     private const val KEY_YOUTUBE_PREMIUM_AUDIO = "youtube_premium_audio"
     private const val KEY_SPATIAL_AUDIO = "spatial_audio"
+    private const val KEY_SPATIAL_AUDIO_PRESET = "spatial_audio_preset"
     private const val KEY_EQ_ENABLED = "equalizer_enabled"
     private const val KEY_EQ_MODE = "equalizer_mode"
     private const val KEY_EQ_TONE_X = "equalizer_tone_x"

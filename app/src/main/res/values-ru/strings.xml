@@ -157,6 +157,12 @@
     <string name="download_quality">Качество загрузки</string>
     <string name="download_wifi_only">Загружать только по Wi-Fi</string>
     <string name="spatial_audio">Пространственный звук</string>
+    <string name="spatial_audio_preset">Пресет пространственного звука</string>
+    <string name="spatial_audio_preset_default">По умолчанию (оригинал)</string>
+    <string name="spatial_audio_preset_default_detail">Оригинальный пространственный звук: более широкое стерео с задержанной перекрёстной подачей</string>
+    <string name="spatial_audio_preset_no_echo">Выкл. эхо/реверберацию</string>
+    <string name="spatial_audio_preset_no_echo_detail">Более широкое стерео без задержанной перекрёстной подачи, звучащей как эхо</string>
+    <string name="spatial_audio_preset_footer">По умолчанию сохраняет оригинальный эффект. Выкл. эхо/реверберацию убирает 15-мс эхо перекрёстной подачи, сохраняя расширение стерео.</string>
     <string name="spatial_audio_subtitle">Расширяет стереодорожки для более глубокого погружения</string>
     <string name="spatial_audio_atmos_subtitle">Приостановлено для этого трека — Dolby Atmos уже пространственный</string>
     <string name="animated_cover_cellular">Воспроизводить анимированную обложку через мобильные данные</string>

@@ -4239,12 +4239,11 @@ private fun BitChordApp(
                             (header * fadeRamp)).coerceIn(0f, 1f)
                     }
                 }
-                // The progressive blur samples the scrolling list on every
-                // frame it draws, which is the biggest single cost a scroll
-                // frame pays. While the feed moves, the cheap scrim stands in;
-                // the blur is back 140ms after the list stops.
-                val feedMoving = com.music.bitchord.ui.perf.LocalFeedMoving.current.value
-                if (reduceDynamicBlur || !glassActive || !progressiveBlur || feedMoving) {
+                // The progressive blur stays up while the feed scrolls: swapping
+                // it for the scrim made the blur vanish and return on every
+                // gesture. It still gives way under reduce dynamic blur, with
+                // glass off, or with the Progressive Blur setting off.
+                if (reduceDynamicBlur || !glassActive || !progressiveBlur) {
                     BottomFadeScrim(
                         pageColor = chromePageColor,
                         modifier = Modifier

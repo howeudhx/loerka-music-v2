@@ -227,6 +227,12 @@
     <string name="dolby_atmos_subtitle">Play the more immersive, surround version of a song when there is one.</string>
     <string name="dolby_atmos_unavailable">This device can\'t play Atmos, so these songs play in their usual version</string>
     <string name="spatial_audio">Spatial audio</string>
+    <string name="spatial_audio_preset">Spatial audio preset</string>
+    <string name="spatial_audio_preset_default">Default (original)</string>
+    <string name="spatial_audio_preset_default_detail">Original spatial audio: wider stereo with the delayed cross-feed</string>
+    <string name="spatial_audio_preset_no_echo">Echo/reverb off</string>
+    <string name="spatial_audio_preset_no_echo_detail">Wider stereo without the delayed cross-feed that sounds like echo</string>
+    <string name="spatial_audio_preset_footer">Default keeps the original effect. Echo/reverb off removes the 15 ms cross-feed echo while keeping the stereo widening.</string>
     <string name="spatial_audio_subtitle">Widens stereo tracks for a more immersive feel</string>
     <string name="spatial_audio_atmos_subtitle">Paused for this track — Dolby Atmos is already spatial</string>
     <string name="animated_cover_cellular">Play animated cover over cellular</string>

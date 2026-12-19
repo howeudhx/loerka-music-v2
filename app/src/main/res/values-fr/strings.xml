@@ -148,6 +148,12 @@
     <string name="download_quality">Qualité de téléchargement</string>
     <string name="download_wifi_only">Télécharger uniquement en Wi-Fi</string>
     <string name="spatial_audio">Audio spatial</string>
+    <string name="spatial_audio_preset">Préréglage d’audio spatial</string>
+    <string name="spatial_audio_preset_default">Par défaut (original)</string>
+    <string name="spatial_audio_preset_default_detail">Audio spatial original : stéréo plus large avec alimentation croisée retardée</string>
+    <string name="spatial_audio_preset_no_echo">Couper l’écho/la réverbération</string>
+    <string name="spatial_audio_preset_no_echo_detail">Stéréo plus large sans l’alimentation croisée retardée qui ressemble à un écho</string>
+    <string name="spatial_audio_preset_footer">Par défaut conserve l’effet d’origine. Couper l’écho/la réverbération supprime l’écho d’alimentation croisée de 15 ms tout en conservant l’élargissement stéréo.</string>
     <string name="spatial_audio_subtitle">Élargit les pistes stéréo pour une expérience plus immersive</string>
     <string name="spatial_audio_atmos_subtitle">En pause pour ce titre : le Dolby Atmos est déjà spatial</string>
     <string name="animated_cover_cellular">Lire la pochette animée avec les données mobiles</string>

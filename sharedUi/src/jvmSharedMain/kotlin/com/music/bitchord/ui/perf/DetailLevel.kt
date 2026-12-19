@@ -51,10 +51,9 @@ val LocalThermalPerformance = compositionLocalOf { false }
 
 /**
  * Whether the list this is read in is moving. Provided by
- * [com.music.bitchord.ui.screens.PausedWhileScrolling] around a feed, so a card
- * can drop detail on the frames a scroll owns and has it back when the scroll
- * settles. A value rather than a question: it changes twice per gesture (start,
- * end), which is two recompositions of the cards on screen, not one per frame.
+ * [com.music.bitchord.ui.screens.PausedWhileScrolling] around a feed, for a
+ * surface that chooses to drop detail on the frames a scroll owns. A value
+ * rather than a question: it changes twice per gesture (start, end).
  */
 val LocalFeedMoving = staticCompositionLocalOf<State<Boolean>> { mutableStateOf(false) }
 
@@ -64,7 +63,8 @@ val LocalFeedMoving = staticCompositionLocalOf<State<Boolean>> { mutableStateOf(
  * [DetailLevel.Minimal] is the user's Low Performance switch — and the heat
  * episode, which takes that same mode for as long as it lasts — and no scroll
  * gets to lift it. Any other level drops to [DetailLevel.Reduced] while the feed
- * moves, so a card gives up its backdrop for the length of the gesture.
+ * moves, for a surface that asks; the Top Picks shelf reads [LocalDetailLevel]
+ * directly so its blurred backdrop stays up through a scroll.
  */
 fun drawnLevel(requested: DetailLevel, feedMoving: Boolean): DetailLevel {
     if (requested == DetailLevel.Minimal) return DetailLevel.Minimal

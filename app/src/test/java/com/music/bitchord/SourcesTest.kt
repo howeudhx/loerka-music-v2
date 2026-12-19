@@ -18,7 +18,7 @@ import com.music.bitchord.data.sources.SourceStream
 import com.music.bitchord.data.sources.StreamFormat
 import com.music.bitchord.data.sources.StreamRequest
 import com.music.bitchord.data.sources.TrackMatcher
-import com.music.bitchord.ui.screens.highlightedPhrases
+import com.music.bitchord.ui.screens.emphasizedPhrases
 import com.music.bitchord.ui.screens.plainText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
@@ -2098,35 +2098,33 @@ class SourcesTest {
     }
 
     @Test
-    fun `optimize notice keeps the full text and highlights key phrases`() {
+    fun `optimize notice keeps the full text and emphasizes key phrases`() {
         val root = java.io.File(".").canonicalFile
         val file = java.io.File(root, "app/src/main/assets/legal/liquid_glass_optimize_notice.txt")
             .takeIf { it.exists() }
             ?: java.io.File(root, "src/main/assets/legal/liquid_glass_optimize_notice.txt")
         assertTrue("notice asset missing", file.exists())
         val notice = com.music.bitchord.ui.screens.parseOptimizeNotice(file.readText())
-        assertEquals("LIQUID GLASS EXTENSION OPTIMIZE (BETA) — A DECLARATION OF LIMITATIONS", notice.title)
-        assertEquals(6, notice.paragraphs.size)
+        assertEquals("Liquid Glass Extension Optimize (Beta)", notice.title)
+        assertEquals(4, notice.paragraphs.size)
+        val expected = listOf(
+            "หากคุณเปิดใช้งานฟีเจอร์นี้ โปรดทราบว่าระบบอาจทำงานได้ไม่ราบรื่นเท่าที่ควร เนื่องจากฟีเจอร์ดังกล่าวยังไม่ได้รับการปรับแต่งอย่างเต็มรูปแบบ จึงอาจเกิดอาการกระตุก ความล่าช้า หรือความผิดปกติในการแสดงผลได้ในบางสถานการณ์",
+            "ฟีเจอร์นี้ยังอยู่ในระหว่างการพัฒนา เราจึงไม่สามารถรับประกันได้ว่าจะทำงานได้อย่างเหมาะสมกับทุกอุปกรณ์ การเปิดใช้งานถือเป็นการยอมรับข้อจำกัดที่อาจเกิดขึ้น และหากคุณให้ความสำคัญกับความเสถียรมากกว่ารูปลักษณ์ภายนอก เราขอแนะนำให้ใช้การตั้งค่าเดิมไปก่อน",
+            "บางครั้งสิ่งที่ดูดีขึ้นก็ไม่ได้หมายความว่าจะทำงานได้ดีขึ้นตามไปด้วย และเราไม่คิดว่าผู้ใช้ควรต้องแลกกับประสิทธิภาพที่ลดลง เพียงเพื่อให้ระบบดูสวยงามกว่าเดิม",
+            "ใช้ได้หากต้องการทดลอง แต่หากเกิดปัญหา โปรดปิดฟีเจอร์นี้และกลับไปใช้การตั้งค่าเดิม",
+        )
         val plain = notice.paragraphs.joinToString("\n\n") { it.plainText() }
         assertFalse(plain.contains("=="))
-        assertTrue(plain.startsWith("การเปิดใช้งาน Liquid Glass Extension Optimize (Beta)"))
-        assertTrue(plain.endsWith("โดยปราศจากการแลกเปลี่ยน"))
-        val phrases = notice.highlightedPhrases()
-        assertEquals(9, phrases.size)
+        assertEquals(expected.joinToString("\n\n"), plain)
+        val phrases = notice.emphasizedPhrases()
+        assertEquals(5, phrases.size)
         for (phrase in phrases) {
-            assertTrue("empty highlight", phrase.isNotBlank())
-            assertTrue("highlight missing from text: $phrase", plain.contains(phrase))
+            assertTrue("empty emphasis", phrase.isNotBlank())
+            assertTrue("emphasis missing from text: $phrase", plain.contains(phrase))
         }
-        var hasRisk = false
-        var hasTrial = false
-        for (phrase in phrases) {
-            if (phrase.contains("ยอมรับความเสี่ยงโดยสมัครใจ")) hasRisk = true
-            if (phrase.contains("เปิดให้ใช้งานสำหรับผู้ที่สมัครใจทดลองเท่านั้น")) hasTrial = true
-        }
-        assertTrue(hasRisk)
-        assertTrue(hasTrial)
-        val highlightedSegments = notice.paragraphs.flatMap { it.segments }.filter { it.highlighted }
-        assertTrue(highlightedSegments.all { it.emphasized })
+        assertTrue(phrases.any { it.contains("ระบบอาจทำงานได้ไม่ราบรื่นเท่าที่ควร") })
+        assertTrue(phrases.any { it.contains("ยังอยู่ในระหว่างการพัฒนา") })
+        assertTrue(phrases.any { it.contains("โปรดปิดฟีเจอร์นี้และกลับไปใช้การตั้งค่าเดิม") })
     }
 
     @Test

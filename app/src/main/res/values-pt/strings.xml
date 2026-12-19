@@ -149,6 +149,12 @@
     <string name="download_quality">Qualidade de download</string>
     <string name="download_wifi_only">Baixar apenas por Wi-Fi</string>
     <string name="spatial_audio">Áudio espacial</string>
+    <string name="spatial_audio_preset">Predefinição de áudio espacial</string>
+    <string name="spatial_audio_preset_default">Padrão (original)</string>
+    <string name="spatial_audio_preset_default_detail">Áudio espacial original: estéreo mais amplo com crossfeed atrasado</string>
+    <string name="spatial_audio_preset_no_echo">Desligar eco/reverb</string>
+    <string name="spatial_audio_preset_no_echo_detail">Estéreo mais amplo sem o crossfeed atrasado que soa como eco</string>
+    <string name="spatial_audio_preset_footer">Padrão mantém o efeito original. Desligar eco/reverb remove o eco de crossfeed de 15 ms e mantém a ampliação estéreo.</string>
     <string name="spatial_audio_subtitle">Amplia as faixas estéreo para uma experiência mais imersiva</string>
     <string name="spatial_audio_atmos_subtitle">Pausado nesta faixa: o Dolby Atmos já é espacial</string>
     <string name="animated_cover_cellular">Reproduzir capa animada com dados móveis</string>

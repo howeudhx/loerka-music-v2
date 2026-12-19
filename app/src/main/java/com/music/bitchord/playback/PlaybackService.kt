@@ -8284,6 +8284,9 @@ class PlaybackService : MediaLibraryService() {
             AppSettings.spatialAudio.collect { applySpatialAudioEnabled() }
         }
         scope.launch {
+            AppSettings.spatialAudioPreset.collect { applySpatialAudioEnabled() }
+        }
+        scope.launch {
             AppSettings.loudnessNormalization.collect {
                 setupLoudness(player?.currentMediaItem?.mediaId)
             }
@@ -8355,8 +8358,11 @@ class PlaybackService : MediaLibraryService() {
      */
     private fun applySpatialAudioEnabled() {
         val enabled = AppSettings.spatialAudio.value && !activeTrackIsDolbyAtmos
+        val echo = AppSettings.spatialAudioPreset.value != SpatialAudioPreset.NO_ECHO
         spatialAudioProcessorA.enabled = enabled
         spatialAudioProcessorB.enabled = enabled
+        spatialAudioProcessorA.echoEnabled = echo
+        spatialAudioProcessorB.echoEnabled = echo
     }
 
     /**

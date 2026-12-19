@@ -164,6 +164,12 @@
     <string name="dolby_atmos_subtitle">Phát phiên bản âm thanh vòm sống động hơn khi có sẵn.</string>
     <string name="dolby_atmos_unavailable">Thiết bị này không hỗ trợ Atmos, các bài hát sẽ phát ở phiên bản thông thường</string>
     <string name="spatial_audio">Âm thanh không gian</string>
+    <string name="spatial_audio_preset">Cài đặt trước âm thanh không gian</string>
+    <string name="spatial_audio_preset_default">Mặc định (gốc)</string>
+    <string name="spatial_audio_preset_default_detail">Âm thanh không gian gốc: âm thanh nổi rộng hơn với nguồn cấp chéo trễ</string>
+    <string name="spatial_audio_preset_no_echo">Tắt tiếng vọng/reverb</string>
+    <string name="spatial_audio_preset_no_echo_detail">Âm thanh nổi rộng hơn không có nguồn cấp chéo trễ nghe như tiếng vọng</string>
+    <string name="spatial_audio_preset_footer">Mặc định giữ hiệu ứng gốc. Tắt tiếng vọng/reverb loại bỏ tiếng vọng cấp chéo 15 ms mà vẫn giữ độ rộng âm thanh nổi.</string>
     <string name="spatial_audio_subtitle">Mở rộng âm trường stereo cho cảm giác đắm chìm hơn</string>
     <string name="spatial_audio_atmos_subtitle">Tạm dừng ở bản nhạc này — Dolby Atmos vốn đã có âm thanh không gian</string>
     <string name="animated_cover_cellular">Phát ảnh bìa động qua dữ liệu di động</string>

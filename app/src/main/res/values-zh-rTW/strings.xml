@@ -142,6 +142,12 @@
     <string name="download_quality">下載質量</string>
     <string name="download_wifi_only">僅透過 Wi-Fi 下載</string>
     <string name="spatial_audio">空間音訊</string>
+    <string name="spatial_audio_preset">空間音訊預設</string>
+    <string name="spatial_audio_preset_default">預設（原始）</string>
+    <string name="spatial_audio_preset_default_detail">原始空間音訊：更寬的立體聲並帶延遲交叉饋送</string>
+    <string name="spatial_audio_preset_no_echo">關閉回音/殘響</string>
+    <string name="spatial_audio_preset_no_echo_detail">更寬的立體聲，不含聽起來像回音的延遲交叉饋送</string>
+    <string name="spatial_audio_preset_footer">預設保留原有效果。「關閉回音/殘響」會移除 15 毫秒的交叉饋送回音，同時保留立體聲擴展。</string>
     <string name="spatial_audio_subtitle">拓寬立體聲音軌，帶來更沉浸的體驗</string>
     <string name="spatial_audio_atmos_subtitle">此曲目已暫停 — Dolby Atmos 本身就是空間音訊</string>
     <string name="animated_cover_cellular">在移動資料下播放動態封面</string>

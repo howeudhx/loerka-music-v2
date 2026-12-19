@@ -40,8 +40,8 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.derivedStateOf
 import com.music.bitchord.ui.perf.DetailLevel
+import com.music.bitchord.ui.perf.LocalDetailLevel
 import com.music.bitchord.ui.perf.LocalFeedMoving
-import com.music.bitchord.ui.perf.effectiveDetailLevel
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -439,8 +439,10 @@ private fun ReleaseArt(url: String?, modifier: Modifier, motion: CardMotionSourc
         // Only Full draws a backdrop: Low Performance and battery saver both go
         // without, and the card is a cover, a caption and a gradient, which is
         // everything the shape needs. Two AsyncImages and a second blur per card
-        // is the cost this saves.
-        val backdropUrl = if (effectiveDetailLevel() != DetailLevel.Full) {
+        // is the cost this saves. Scrolling is not a reason to drop it — the
+        // backdrop is a cached still, and the card used to lose its blur for the
+        // length of every gesture.
+        val backdropUrl = if (LocalDetailLevel.current != DetailLevel.Full) {
             null
         } else {
             url.croppedAt(BACKDROP_SOURCE_PX).whenArtworkReady()

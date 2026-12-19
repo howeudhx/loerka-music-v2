@@ -149,6 +149,12 @@
     <string name="download_quality">איכות הורדה</string>
     <string name="download_wifi_only">הורדה ב-Wi-Fi בלבד</string>
     <string name="spatial_audio">אודיו מרחבי</string>
+    <string name="spatial_audio_preset">פריסט אודיו מרחבי</string>
+    <string name="spatial_audio_preset_default">ברירת מחדל (מקורי)</string>
+    <string name="spatial_audio_preset_default_detail">אודיו מרחבי מקורי: סטריאו רחב יותר עם הזנה צולבת מושהית</string>
+    <string name="spatial_audio_preset_no_echo">כיבוי הד/ריוורב</string>
+    <string name="spatial_audio_preset_no_echo_detail">סטריאו רחב יותר ללא ההזנה הצולבת המושהית שנשמעת כמו הד</string>
+    <string name="spatial_audio_preset_footer">ברירת מחדל שומרת על האפקט המקורי. כיבוי הד/ריוורב מסיר את הד ההזנה הצולבת של 15 מ״ש ושומר על הרחבת הסטריאו.</string>
     <string name="spatial_audio_subtitle">מרחיב רצועות סטריאו לתחושה סוחפת יותר</string>
     <string name="spatial_audio_atmos_subtitle">מושהה עבור הרצועה הזו — Dolby Atmos כבר מרחבי</string>
     <string name="animated_cover_cellular">הפעלת עטיפה מונפשת ברשת הסלולרית</string>

@@ -166,6 +166,7 @@ import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.settings.OutputPcmMode
 import com.music.bitchord.data.settings.BitPerfectMode
 import com.music.bitchord.playback.AudioOutputStatus
+import com.music.bitchord.playback.SpatialAudioPreset
 import com.music.bitchord.playback.audio.bitperfect.BitPerfectOutput
 import com.music.bitchord.data.settings.AutomixPerformanceMode
 import com.music.bitchord.playback.smart.AutomixModels
@@ -255,6 +256,7 @@ fun SettingsScreen(
     // which caches the codec-list walk for the life of the process.
     val dolbyAtmosSupported = DeviceCodecs.playsDolbyAtmos
     val spatialAudio by AppSettings.spatialAudio.collectAsStateWithLifecycle()
+    val spatialAudioPreset by AppSettings.spatialAudioPreset.collectAsStateWithLifecycle()
     val nerdStats by AppSettings.showNerdStats.collectAsStateWithLifecycle()
     val bestPart by AppSettings.showBestPart.collectAsStateWithLifecycle()
     val listenTogetherButton by AppSettings.showListenTogetherButton.collectAsStateWithLifecycle()
@@ -1025,6 +1027,18 @@ fun SettingsScreen(
                             )
                         },
                         onClick = { AppSettings.setSpatialAudio(!spatialAudio) },
+                    )
+                }
+            }
+            val spatialPresetTitle = stringResource(R.string.spatial_audio_preset)
+            row(spatialPresetTitle, "surround", "3d", "preset", "echo", "reverb") {
+                BypassedByBitPerfect(bitPerfectReady) {
+                    SettingsRow(
+                        icon = SfIcons.SurroundSound,
+                        title = spatialPresetTitle,
+                        subtitle = stringResource(R.string.spatial_audio_preset_footer),
+                        value = spatialAudioPreset.localizedLabel(),
+                        onClick = { onOpenChoice(SettingsChoiceKind.SPATIAL_AUDIO_PRESET) },
                     )
                 }
             }
@@ -2490,6 +2504,22 @@ private fun AppFont.description(): String = stringResource(
 )
 
 @Composable
+private fun SpatialAudioPreset.localizedLabel(): String = stringResource(
+    when (this) {
+        SpatialAudioPreset.DEFAULT -> R.string.spatial_audio_preset_default
+        SpatialAudioPreset.NO_ECHO -> R.string.spatial_audio_preset_no_echo
+    },
+)
+
+@Composable
+private fun SpatialAudioPreset.description(): String = stringResource(
+    when (this) {
+        SpatialAudioPreset.DEFAULT -> R.string.spatial_audio_preset_default_detail
+        SpatialAudioPreset.NO_ECHO -> R.string.spatial_audio_preset_no_echo_detail
+    },
+)
+
+@Composable
 private fun AutomixPerformanceMode.localizedLabel(): String = stringResource(
     when (this) {
         AutomixPerformanceMode.EFFICIENT -> R.string.automix_mode_efficient
@@ -3306,6 +3336,7 @@ enum class SettingsChoiceKind(@param:StringRes val title: Int) {
     AUTOMIX_PERFORMANCE(R.string.automix_performance),
     BIT_PERFECT(R.string.bit_perfect_output),
     FONT(R.string.font),
+    SPATIAL_AUDIO_PRESET(R.string.spatial_audio_preset),
 }
 
 /** The main page's list of categories: a glyph and a name each, and a chevron into it. */
@@ -3435,6 +3466,20 @@ fun SettingsChoicePage(
                     footer = stringResource(R.string.font_footer),
                 ) { font ->
                     AppSettings.setAppFont(font)
+                    onChosen()
+                }
+            }
+
+            SettingsChoiceKind.SPATIAL_AUDIO_PRESET -> {
+                val selected by AppSettings.spatialAudioPreset.collectAsStateWithLifecycle()
+                ChoiceGroup(
+                    options = SpatialAudioPreset.entries,
+                    selected = selected,
+                    label = { it.localizedLabel() },
+                    detail = { it.description() },
+                    footer = stringResource(R.string.spatial_audio_preset_footer),
+                ) { preset ->
+                    AppSettings.setSpatialAudioPreset(preset)
                     onChosen()
                 }
             }

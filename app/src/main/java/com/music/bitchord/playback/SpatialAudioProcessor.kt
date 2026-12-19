@@ -28,6 +28,13 @@ class SpatialAudioProcessor : BaseAudioProcessor() {
     @Volatile
     var enabled: Boolean = false
 
+    /**
+     * Whether the delayed cross-feed runs. Off is the "echo/reverb off" preset:
+     * the mid/side widening still applies, but nothing from the past is mixed in.
+     */
+    @Volatile
+    var echoEnabled: Boolean = true
+
     /** How much wider the stereo image gets. 1.0 = untouched. */
     private val widthGain = 2.5f
 
@@ -49,6 +56,21 @@ class SpatialAudioProcessor : BaseAudioProcessor() {
     private var lowpassLeft = 0f
     private var lowpassRight = 0f
     private val limiter = PeakLimiter()
+    private var echoActive = true
+
+    /** Reads [echoEnabled] and clears the delay line when the mode flips. */
+    private fun echoRunning(): Boolean {
+        val running = echoEnabled
+        if (running != echoActive) {
+            echoActive = running
+            delayLeft.fill(0f)
+            delayRight.fill(0f)
+            delayIndex = 0
+            lowpassLeft = 0f
+            lowpassRight = 0f
+        }
+        return running
+    }
 
     /**
      * Configures the Float32 DSP engine for [sampleRate] and [channelCount].
@@ -85,6 +107,7 @@ class SpatialAudioProcessor : BaseAudioProcessor() {
 
         val delaySize = delayLeft.size
         if (delaySize == 0) return
+        val echo = echoRunning()
 
         val totalSamples = block.frameCount * 2
         var idx = 0
@@ -101,16 +124,18 @@ class SpatialAudioProcessor : BaseAudioProcessor() {
             var widenedLeft = mid + side
             var widenedRight = mid - side
 
-            val delayedRight = delayRight[dIdx]
-            val delayedLeft = delayLeft[dIdx]
-            lpL += lowpassCoeff * (delayedRight - lpL)
-            lpR += lowpassCoeff * (delayedLeft - lpR)
-            widenedLeft += lpL * crossfeedGain
-            widenedRight += lpR * crossfeedGain
+            if (echo) {
+                val delayedRight = delayRight[dIdx]
+                val delayedLeft = delayLeft[dIdx]
+                lpL += lowpassCoeff * (delayedRight - lpL)
+                lpR += lowpassCoeff * (delayedLeft - lpR)
+                widenedLeft += lpL * crossfeedGain
+                widenedRight += lpR * crossfeedGain
 
-            delayLeft[dIdx] = left
-            delayRight[dIdx] = right
-            dIdx = (dIdx + 1) % delaySize
+                delayLeft[dIdx] = left
+                delayRight[dIdx] = right
+                dIdx = (dIdx + 1) % delaySize
+            }
 
             // Headroom is preserved: no clamping to [-1.0f, +1.0f]
             block.samples[idx] = widenedLeft * outputGain
@@ -191,6 +216,7 @@ class SpatialAudioProcessor : BaseAudioProcessor() {
             outputBuffer.flip()
             return
         }
+        val echo = echoRunning()
 
         var dIdx = delayIndex
         var lpL = lowpassLeft
@@ -206,16 +232,18 @@ class SpatialAudioProcessor : BaseAudioProcessor() {
             var widenedLeft = mid + side
             var widenedRight = mid - side
 
-            val delayedRight = delayRight[dIdx]
-            val delayedLeft = delayLeft[dIdx]
-            lpL += lowpassCoeff * (delayedRight - lpL)
-            lpR += lowpassCoeff * (delayedLeft - lpR)
-            widenedLeft += lpL * crossfeedGain
-            widenedRight += lpR * crossfeedGain
+            if (echo) {
+                val delayedRight = delayRight[dIdx]
+                val delayedLeft = delayLeft[dIdx]
+                lpL += lowpassCoeff * (delayedRight - lpL)
+                lpR += lowpassCoeff * (delayedLeft - lpR)
+                widenedLeft += lpL * crossfeedGain
+                widenedRight += lpR * crossfeedGain
 
-            delayLeft[dIdx] = left
-            delayRight[dIdx] = right
-            dIdx = (dIdx + 1) % delaySize
+                delayLeft[dIdx] = left
+                delayRight[dIdx] = right
+                dIdx = (dIdx + 1) % delaySize
+            }
 
             val scaledLeft = widenedLeft * outputGain
             val scaledRight = widenedRight * outputGain

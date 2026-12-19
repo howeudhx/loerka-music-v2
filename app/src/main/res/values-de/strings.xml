@@ -147,6 +147,12 @@
     <string name="download_quality">Download-Qualität</string>
     <string name="download_wifi_only">Nur über WLAN herunterladen</string>
     <string name="spatial_audio">Räumliches Audio</string>
+    <string name="spatial_audio_preset">Raumklang-Preset</string>
+    <string name="spatial_audio_preset_default">Standard (Original)</string>
+    <string name="spatial_audio_preset_default_detail">Original-Raumklang: breiteres Stereo mit verzögertem Crossfeed</string>
+    <string name="spatial_audio_preset_no_echo">Echo/Hall aus</string>
+    <string name="spatial_audio_preset_no_echo_detail">Breiteres Stereo ohne den verzögerten Crossfeed, der wie Echo klingt</string>
+    <string name="spatial_audio_preset_footer">Standard behält den Originaleffekt. Echo/Hall aus entfernt das 15-ms-Crossfeed-Echo und behält die Stereoerweiterung bei.</string>
     <string name="spatial_audio_subtitle">Verbreitert Stereo-Tracks für ein intensiveres Klangerlebnis</string>
     <string name="spatial_audio_atmos_subtitle">Für diesen Titel pausiert – Dolby Atmos ist bereits räumlich</string>
     <string name="animated_cover_cellular">Animiertes Cover bei mobilen Daten abspielen</string>

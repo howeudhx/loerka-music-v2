@@ -235,6 +235,62 @@ class FloatDspChainTest {
     }
 
     @Test
+    fun `spatial echo off keeps widening and drops the delayed crossfeed`() {
+        val spatial = SpatialAudioProcessor()
+        spatial.configure(sampleRate, 2)
+        spatial.enabled = true
+        spatial.echoEnabled = false
+
+        val frames = 1000
+        val block = AudioBlock(channelCount = 2, capacityFrames = frames)
+        for (f in 0 until frames) {
+            block.samples[f * 2] = (0.5 * sin(2.0 * PI * 500.0 * f / sampleRate)).toFloat()
+            block.samples[f * 2 + 1] = 0.0f
+        }
+        block.reset(frames)
+
+        spatial.process(block)
+
+        // With only the left channel fed, widening alone puts
+        // (mid - side) * outputGain = -0.75 * 0.82 * left on the right at every
+        // frame; the crossfeed would add a delayed tail after ~661 frames.
+        for (f in 0 until frames) {
+            val left = (0.5 * sin(2.0 * PI * 500.0 * f / sampleRate)).toFloat()
+            assertEquals("right channel must carry widening only at frame $f", -0.75f * 0.82f * left, block.samples[f * 2 + 1], 1e-5f)
+        }
+    }
+
+    @Test
+    fun `spatial switching echo off mid-stream clears the delayed tail`() {
+        val spatial = SpatialAudioProcessor()
+        spatial.configure(sampleRate, 2)
+        spatial.enabled = true
+
+        val frames = 800
+        val first = AudioBlock(channelCount = 2, capacityFrames = frames)
+        for (f in 0 until frames) {
+            first.samples[f * 2] = (0.5 * sin(2.0 * PI * 500.0 * f / sampleRate)).toFloat()
+            first.samples[f * 2 + 1] = 0.0f
+        }
+        first.reset(frames)
+        spatial.process(first)
+
+        spatial.echoEnabled = false
+        val second = AudioBlock(channelCount = 2, capacityFrames = frames)
+        for (f in 0 until frames) {
+            second.samples[f * 2] = (0.5 * sin(2.0 * PI * 500.0 * f / sampleRate)).toFloat()
+            second.samples[f * 2 + 1] = 0.0f
+        }
+        second.reset(frames)
+        spatial.process(second)
+
+        for (f in 0 until frames) {
+            val left = (0.5 * sin(2.0 * PI * 500.0 * f / sampleRate)).toFloat()
+            assertEquals("stale echo leaked at frame $f", -0.75f * 0.82f * left, second.samples[f * 2 + 1], 1e-5f)
+        }
+    }
+
+    @Test
     fun `spatial bypass passes samples through untouched when disabled`() {
         val spatial = SpatialAudioProcessor()
         spatial.configure(sampleRate, 2)

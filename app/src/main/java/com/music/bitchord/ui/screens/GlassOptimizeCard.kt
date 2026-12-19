@@ -60,7 +60,6 @@ private val M3TertiaryContainer = Color(0xFFFFDBC2)
 private val M3OnTertiaryContainer = Color(0xFF321D00)
 private val M3ErrorContainer = Color(0xFFFFDAD6)
 private val M3OnErrorContainer = Color(0xFF93000A)
-private val M3Highlight = Color(0xFFFFE8A3)
 private val M3SwitchOffTrack = Color(0xFFE1E2EC)
 private val M3SwitchOffThumb = Color(0xFF74777F)
 
@@ -213,27 +212,27 @@ internal fun GlassOptimizeNoticeDialog(
                     Text(
                         text = notice.title,
                         color = M3OnSurface,
-                        fontSize = 16.sp,
-                        lineHeight = 21.sp,
+                        fontSize = 18.sp,
+                        lineHeight = 24.sp,
                         fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.2.sp,
+                        letterSpacing = 0.1.sp,
                         modifier = Modifier.weight(1f),
                     )
                 }
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(18.dp))
                 Column(
                     modifier = Modifier
                         .weight(1f, fill = false)
                         .heightIn(max = 380.dp)
                         .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     annotated.forEach { paragraph ->
                         Text(
                             text = paragraph,
                             color = M3OnSurfaceVariant,
                             fontSize = 14.sp,
-                            lineHeight = 22.sp,
+                            lineHeight = 24.sp,
                         )
                     }
                 }
@@ -286,11 +285,7 @@ private fun OptimizeNotice.toAnnotatedParagraphs(): List<AnnotatedString> =
                 if (segment.emphasized) {
                     pushStyle(SpanStyle(fontWeight = FontWeight.Bold, color = M3OnSurface))
                 }
-                if (segment.highlighted) {
-                    pushStyle(SpanStyle(background = M3Highlight))
-                }
                 append(segment.text)
-                if (segment.highlighted) pop()
                 if (segment.emphasized) pop()
             }
         }

@@ -200,6 +200,12 @@
     <string name="dolby_atmos_subtitle">더 몰입감 있고 입체적인 음원이 있다면 우선 재생합니다.</string>
     <string name="dolby_atmos_unavailable">이 기기에서는 Atmos를 재생할 수 없으므로, 해당 곡들은 일반 버전으로 재생됩니다</string>
     <string name="spatial_audio">공간 음향</string>
+    <string name="spatial_audio_preset">공간 음향 프리셋</string>
+    <string name="spatial_audio_preset_default">기본값(원본)</string>
+    <string name="spatial_audio_preset_default_detail">원본 공간 음향: 지연된 크로스피드가 포함된 더 넓은 스테레오</string>
+    <string name="spatial_audio_preset_no_echo">에코/리버브 끄기</string>
+    <string name="spatial_audio_preset_no_echo_detail">에코처럼 들리는 지연 크로스피드를 제거한 더 넓은 스테레오</string>
+    <string name="spatial_audio_preset_footer">기본값은 원래 효과를 유지합니다. 에코/리버브 끄기는 15ms 크로스피드 에코를 제거하면서 스테레오 확장은 유지합니다.</string>
     <string name="spatial_audio_subtitle">더 입체적인 느낌을 내기 위해 스테레오 음원의 공간감을 넓힙니다</string>
     <string name="spatial_audio_atmos_subtitle">이 곡에서는 중지됨 — 이미 Dolby Atmos 입체 음향 제공</string>
     <string name="animated_cover_cellular">모바일 데이터에서도 움직이는 커버 재생</string>

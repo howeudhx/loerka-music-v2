@@ -154,6 +154,12 @@
     <string name="converting_to_audio">กำลังแปลงเป็นเสียง…</string>
     <string name="revert_to_original">กลับไปใช้ต้นฉบับ</string>
     <string name="spatial_audio">เสียงเชิงพื้นที่</string>
+    <string name="spatial_audio_preset">พรีเซ็ตเสียงเชิงพื้นที่</string>
+    <string name="spatial_audio_preset_default">ค่าเริ่มต้น (ต้นฉบับ)</string>
+    <string name="spatial_audio_preset_default_detail">เสียงเชิงพื้นที่แบบต้นฉบับ: เสียงสเตอริโอกว้างขึ้นพร้อมการป้อนเสียงข้ามช่องแบบหน่วง</string>
+    <string name="spatial_audio_preset_no_echo">ปิดเสียงสะท้อน/ก้อง</string>
+    <string name="spatial_audio_preset_no_echo_detail">เสียงสเตอริโอกว้างขึ้นโดยไม่มีการป้อนเสียงข้ามช่องแบบหน่วงที่ทำให้เกิดเสียงสะท้อน/ก้อง</string>
+    <string name="spatial_audio_preset_footer">ค่าเริ่มต้นใช้เอฟเฟกต์แบบต้นฉบับ ส่วนปิดเสียงสะท้อน/ก้องจะตัดการป้อนเสียงข้ามช่องแบบหน่วง 15 มิลลิวินาทีออก แต่ยังคงการขยายเสียงสเตอริโอไว้</string>
     <string name="spatial_audio_subtitle">ขยายแทร็กสเตอริโอให้ดื่มด่ำยิ่งขึ้น</string>
     <string name="spatial_audio_atmos_subtitle">หยุดไว้สำหรับแทร็กนี้ — Dolby Atmos เป็นเสียงรอบทิศทางอยู่แล้ว</string>
     <string name="animated_cover_cellular">เล่นปกเคลื่อนไหวผ่านเน็ตมือถือ</string>

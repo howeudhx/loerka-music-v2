@@ -150,6 +150,12 @@
     <string name="download_quality">Jakość pobierania</string>
     <string name="download_wifi_only">Pobieraj tylko przez Wi-Fi</string>
     <string name="spatial_audio">Dźwięk przestrzenny</string>
+    <string name="spatial_audio_preset">Preset dźwięku przestrzennego</string>
+    <string name="spatial_audio_preset_default">Domyślny (oryginał)</string>
+    <string name="spatial_audio_preset_default_detail">Oryginalny dźwięk przestrzenny: szersze stereo z opóźnionym crossfeedem</string>
+    <string name="spatial_audio_preset_no_echo">Wyłącz echo/pogłos</string>
+    <string name="spatial_audio_preset_no_echo_detail">Szersze stereo bez opóźnionego crossfeedu brzmiącego jak echo</string>
+    <string name="spatial_audio_preset_footer">Domyślny zachowuje oryginalny efekt. Wyłącz echo/pogłos usuwa 15-ms echo crossfeedu, zachowując poszerzenie stereo.</string>
     <string name="spatial_audio_subtitle">Większa immersja dzięki poszerzeniu utworów stereo</string>
     <string name="spatial_audio_atmos_subtitle">Wstrzymane dla tego utworu – Dolby Atmos już jest przestrzenny</string>
     <string name="animated_cover_cellular">Odtwarzaj animowaną okładkę w sieci komórkowej</string>

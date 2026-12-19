@@ -142,6 +142,12 @@
     <string name="download_quality">ダウンロード品質</string>
     <string name="download_wifi_only">Wi-Fi接続時のみダウンロード</string>
     <string name="spatial_audio">空間オーディオ</string>
+    <string name="spatial_audio_preset">空間オーディオのプリセット</string>
+    <string name="spatial_audio_preset_default">デフォルト（オリジナル）</string>
+    <string name="spatial_audio_preset_default_detail">元の空間オーディオ：遅延クロスフィード付きの広いステレオ</string>
+    <string name="spatial_audio_preset_no_echo">エコー/リバーブをオフ</string>
+    <string name="spatial_audio_preset_no_echo_detail">エコーのように聞こえる遅延クロスフィードなしの広いステレオ</string>
+    <string name="spatial_audio_preset_footer">デフォルトは元の効果を維持します。「エコー/リバーブをオフ」は 15 ms のクロスフィードエコーを除去し、ステレオの広がりは残します。</string>
     <string name="spatial_audio_subtitle">よりイマーシブな体験のためにステレオトラックを広げます</string>
     <string name="spatial_audio_atmos_subtitle">この曲では一時停止中 — Dolby Atmosはすでに空間オーディオです</string>
     <string name="animated_cover_cellular">モバイルデータでアニメーションカバーを再生</string>

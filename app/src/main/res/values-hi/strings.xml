@@ -147,6 +147,12 @@
     <string name="download_quality">डाउनलोड क्वालिटी</string>
     <string name="download_wifi_only">केवल Wi-Fi पर डाउनलोड करें</string>
     <string name="spatial_audio">स्पेशियल ऑडियो</string>
+    <string name="spatial_audio_preset">स्पेशियल ऑडियो प्रीसेट</string>
+    <string name="spatial_audio_preset_default">डिफ़ॉल्ट (मूल)</string>
+    <string name="spatial_audio_preset_default_detail">मूल स्पेशियल ऑडियो: विलंबित क्रॉसफ़ीड के साथ अधिक चौड़ा स्टीरियो</string>
+    <string name="spatial_audio_preset_no_echo">इको/रिवर्ब बंद</string>
+    <string name="spatial_audio_preset_no_echo_detail">इको जैसी सुनाई देने वाली विलंबित क्रॉसफ़ीड के बिना अधिक चौड़ा स्टीरियो</string>
+    <string name="spatial_audio_preset_footer">डिफ़ॉल्ट मूल प्रभाव रखता है। इको/रिवर्ब बंद 15 ms क्रॉसफ़ीड इको हटाता है और स्टीरियो चौड़ाई बनाए रखता है।</string>
     <string name="spatial_audio_subtitle">ज़्यादा इमर्सिव अनुभव के लिए स्टीरियो ट्रैक को चौड़ा करता है</string>
     <string name="spatial_audio_atmos_subtitle">इस ट्रैक के लिए रुका हुआ — Dolby Atmos पहले से ही स्पेशियल है</string>
     <string name="animated_cover_cellular">मोबाइल डेटा पर एनिमेटेड कवर चलाएं</string>
