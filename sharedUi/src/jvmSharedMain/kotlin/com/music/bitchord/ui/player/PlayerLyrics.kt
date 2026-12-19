@@ -2038,6 +2038,12 @@ internal fun LyricsPanel(
     }
     val keepScroll = remember(listState) { keepScrollInList(listState) }
     var browsingByDrag by remember { mutableStateOf(false) }
+    // A hand browse only belongs to the visit it happened on. Closing the panel
+    // or moving to another track ends it, so pressing Lyrics again always lands
+    // on the line being sung; the timers that end it while playing never fire
+    // when the song is paused, which used to leave the panel parked off-line.
+    LaunchedEffect(active) { if (!active) browsingByDrag = false }
+    LaunchedEffect(trackKey) { browsingByDrag = false }
     // While picking lines, the panel must not auto-scroll — the reader needs
     // the list to stay put so they can tap the lines they want.
     val browsing = browsingByDrag || picking

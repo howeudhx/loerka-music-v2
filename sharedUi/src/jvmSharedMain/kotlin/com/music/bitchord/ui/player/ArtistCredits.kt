@@ -38,6 +38,15 @@ fun artistCredits(
 }
 
 /**
+ * The credits a byline tap should ask between, or null when no question is
+ * needed. A portrait byline is one tap target, so a line naming more than two
+ * artists would otherwise open only the lead credit's page whichever name was
+ * tapped; one or two keep the direct tap.
+ */
+fun artistPickerChoices(credits: List<ArtistCredit>): List<ArtistCredit>? =
+    credits.takeIf { it.size > 2 }
+
+/**
  * A credit line split into the people it credits, for rows that state no
  * per-artist links and that nothing else in the session has linked either.
  *

@@ -82,16 +82,24 @@ object ThermalPolicy {
         hasCooled(celsius, thermalStatus) && !isLowBattery(batteryPercent)
 
     /**
-     * Whether the mode switches itself on at this reading.
+     * Whether the mode turns on without the user's consent.
      *
-     * The thresholds are the app's own behaviour now, not a question it asks: a
-     * phone at [HOT_CELSIUS], or one the platform reports as SEVERE, or one at
-     * [LOW_BATTERY_PERCENT] or less, gets the mode without a tap. [mayRestore]
-     * is the other half of the same rule and is read first, so a phone that
-     * never actually reached the line is not put into a mode it would have to
-     * leave on the next reading.
+     * A battery at [HOT_CELSIUS], a platform SEVERE status or a battery at
+     * [LOW_BATTERY_PERCENT] only raises the notice: those readings come from
+     * sensors that run warm in normal use and charging, and taking the panel
+     * rate down on them made the app drop to 60/80Hz on a phone that was not
+     * hot with plenty of battery. The user's accept is the only way in below
+     * [CRITICAL_CELSIUS]; past it the mode holds on its own because the notice
+     * offers no way to decline.
      */
     fun engagesAutomatically(celsius: Float, thermalStatus: Int, batteryPercent: Int): Boolean =
-        (isHot(celsius, thermalStatus) || isLowBattery(batteryPercent)) &&
-            !mayRestore(celsius, thermalStatus, batteryPercent)
+        isCritical(celsius)
+
+    /**
+     * Whether this reading raises the notice and waits for the reader's accept:
+     * warm enough or low enough to offer the mode, but not past the critical
+     * line where there is nothing left to decline.
+     */
+    fun asksBeforeSaving(celsius: Float, thermalStatus: Int, batteryPercent: Int): Boolean =
+        !isCritical(celsius) && (isHot(celsius, thermalStatus) || isLowBattery(batteryPercent))
 }

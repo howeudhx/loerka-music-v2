@@ -21,6 +21,9 @@
     <string name="cast_connecting">Connecting…</string>
     <string name="cast_row_subtitle">Chromecast and Google Cast speakers</string>
     <string name="channel_count">%1$d ערוצים</string>
+    <string name="choose_artist">בחירת אמן</string>
+    <string name="artist_picker_open">פתיחת דף האמן</string>
+    <string name="artist_picker_search">חיפוש האמן</string>
     <string name="choose_lyrics_provider">בחירת ספק מילים</string>
     <string name="clear">ניקוי</string>
     <string name="close_lyrics">סגור מילים</string>

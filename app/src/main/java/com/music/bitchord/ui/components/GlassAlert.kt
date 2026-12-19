@@ -135,7 +135,7 @@ fun GlassAlertHost(modifier: Modifier = Modifier) {
                         else -> Modifier.background(surface.copy(alpha = 0.92f))
                     },
                 )
-                .border(GLASS_EDGE_WIDTH, GLASS_EDGE_COLOR, shape)
+                .border(GLASS_EDGE_WIDTH, glassEdgeColor(), shape)
                 .padding(horizontal = 24.dp, vertical = 22.dp),
         ) {
             shown.title?.let { title ->

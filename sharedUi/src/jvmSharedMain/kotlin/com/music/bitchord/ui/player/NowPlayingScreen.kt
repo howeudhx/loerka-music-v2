@@ -172,6 +172,7 @@ import com.music.bitchord.data.lyrics.LyricLine
 import com.music.bitchord.data.lyrics.LyricsSource
 import com.music.bitchord.data.settings.LastPlayerScreen
 import com.music.bitchord.data.settings.PlayerTheme
+import com.music.bitchord.data.model.ArtistCredit
 import com.music.bitchord.data.model.LikeStatus
 import com.music.bitchord.data.model.PlaybackSourceType
 import com.music.bitchord.data.model.PLAYER_ART_PX
@@ -1151,6 +1152,7 @@ fun NowPlayingScreen(
     var showAudioOutput by remember { mutableStateOf(false) }
     var showVideoQuality by remember { mutableStateOf(false) }
     var showLyricsProviders by remember { mutableStateOf(false) }
+    var artistPickerCredits by remember { mutableStateOf<List<ArtistCredit>?>(null) }
     // Gated on the Bluetooth permission the first time — see [rememberOutputPicker].
     val openAudioOutput = rememberOutputPicker { showAudioOutput = true }
     // Listening in a party whose host has taken the controls: the transport
@@ -1441,7 +1443,8 @@ fun NowPlayingScreen(
     val overlayOpen = remember {
         derivedStateOf {
             currentMenuOpen() || showAudioPipeline || showCast || showAudioOutput || showVideoQuality ||
-                showLyricsProviders || showListenTogetherMembers || lyricsShare != null || currentLyricsOffsetOpen
+                showLyricsProviders || artistPickerCredits != null || showListenTogetherMembers ||
+                lyricsShare != null || currentLyricsOffsetOpen
         }
     }
     val lyricsShareEnabled = lyricsShareAvailable
@@ -1534,6 +1537,8 @@ fun NowPlayingScreen(
     PlayerBackHandler(enabled = showAudioPipeline) { showAudioPipeline = false }
 
     PlayerBackHandler(enabled = showCast) { showCast = false }
+
+    PlayerBackHandler(enabled = artistPickerCredits != null) { artistPickerCredits = null }
 
     PlayerBackHandler(enabled = lyricsOffsetOpen, onBack = onDismissLyricsOffset)
 
@@ -2177,6 +2182,17 @@ fun NowPlayingScreen(
                 hazeState = playerHaze,
                 request = request,
                 onDismiss = { lyricsShare = null },
+            )
+        }
+        artistPickerCredits?.let { credits ->
+            ArtistPickerSheet(
+                hazeState = playerHaze,
+                credits = credits,
+                onSelect = { credit ->
+                    artistPickerCredits = null
+                    onOpenArtist(credit.browseId, credit.name)
+                },
+                onDismiss = { artistPickerCredits = null },
             )
         }
         MixViewOverlay(hazeState = playerHaze)
@@ -3250,7 +3266,7 @@ fun NowPlayingScreen(
                 // only a modest floor rather than an opaque status-bar surface.
                 val playerSubviewOpen = lyricsOpen || queueOpen || lyricsOffsetOpen ||
                     showAudioPipeline || showCast || showAudioOutput || showVideoQuality || showLyricsProviders ||
-                    lyricsShare != null
+                    artistPickerCredits != null || lyricsShare != null
                 val topGradientAlpha = if (playerSubviewOpen) {
                     maxOf(artworkStatusScrimAlpha, SUBVIEW_STATUS_SCRIM_MIN_ALPHA)
                 } else {
@@ -4522,7 +4538,16 @@ fun NowPlayingScreen(
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
                                             modifier = Modifier
-                                                .clickable { onOpenArtist(song.artistId, song.artist) },
+                                                .clickable {
+                                                    val choices = artistPickerChoices(
+                                                        artistCredits(song.artist, song.artists, song.artistId),
+                                                    )
+                                                    if (choices != null) {
+                                                        artistPickerCredits = choices
+                                                    } else {
+                                                        onOpenArtist(song.artistId, song.artist)
+                                                    }
+                                                },
                                         )
                                     }
                                 }

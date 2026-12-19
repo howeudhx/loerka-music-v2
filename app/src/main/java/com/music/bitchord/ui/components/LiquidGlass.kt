@@ -106,8 +106,13 @@ private const val LENS_AMOUNT = 0.5f
 private const val LENS_MAX_DP = 48f
 private const val SURFACE_OPACITY = 0.4f
 
-/** The same tint, denser, in light theme — see [lightweightLiquidGlass]. */
-private const val LIGHT_SURFACE_OPACITY = 0.72f
+/**
+ * Light theme's tint: a little black in the frost, so the glass reads against
+ * a white page or bright artwork instead of vanishing into it. Black content
+ * stays well above 4.5:1 over this on white.
+ */
+private val LIGHT_GLASS_TINT = Color(0xFF2B2F36)
+private const val LIGHT_SURFACE_OPACITY = 0.30f
 
 /**
  * Resolution fraction the glass surface records and processes its backdrop at.
@@ -143,6 +148,15 @@ private const val GLASS_PERFORMANCE_RESOLUTION_SCALE = 0.25f
  */
 internal val GLASS_EDGE_WIDTH = 0.5.dp
 internal val GLASS_EDGE_COLOR = Color.White.copy(alpha = 0.10f)
+
+/** The rim for the theme in force: a dark hairline on light, the pale one on dark. */
+@Composable
+fun glassEdgeColor(): Color =
+    if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) {
+        Color.Black.copy(alpha = 0.16f)
+    } else {
+        GLASS_EDGE_COLOR
+    }
 
 /**
  * Icon and label colour for content sitting on a glass surface.
@@ -190,11 +204,9 @@ fun Modifier.lightweightLiquidGlass(
 ): Modifier {
     val useGlass = LocalLiquidGlassEnabled.current && isGlassSupported()
     val glassTint = if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) {
-        // Light theme: a near-white tint over a pale page or bright artwork
-        // disappears, taking the controls' edges with it. A cool off-white at a
-        // higher opacity keeps the glass readable on a white screen without
-        // hiding what is behind it.
-        Color(0xFFE4E8EF)
+        // Light theme: a smoky frost (a little black in the tint) so the glass
+        // reads on a white page or bright artwork without hiding what is behind.
+        LIGHT_GLASS_TINT
     } else {
         Color(0xFF121212)
     }
@@ -220,7 +232,7 @@ fun Modifier.lightweightLiquidGlass(
                 Modifier
             },
         )
-        .border(GLASS_EDGE_WIDTH, GLASS_EDGE_COLOR, shape)
+        .border(GLASS_EDGE_WIDTH, glassEdgeColor(), shape)
 }
 
 /**
@@ -286,12 +298,11 @@ fun Modifier.liquidGlass(
     val blurPx = with(density) { BLUR_RADIUS_DP.dp.toPx() } * resolutionScale
     val lensHeightPx = with(density) { (LENS_HEIGHT * LENS_MAX_DP).dp.toPx() } * resolutionScale
     val lensAmountPx = with(density) { (LENS_AMOUNT * LENS_MAX_DP).dp.toPx() } * resolutionScale
-    val themeTint = if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) {
-        Color(0xFFFAFAFA)
-    } else {
-        Color(0xFF121212)
-    }
-    val surfaceTintColor = surfaceTint ?: themeTint.copy(alpha = SURFACE_OPACITY)
+    val lightTheme = MaterialTheme.colorScheme.surface.luminance() > 0.5f
+    val themeTint = if (lightTheme) LIGHT_GLASS_TINT else Color(0xFF121212)
+    val surfaceTintColor = surfaceTint ?: themeTint.copy(
+        alpha = if (lightTheme) LIGHT_SURFACE_OPACITY else SURFACE_OPACITY,
+    )
     val reveal = LocalGlassReveal.current
     val identity = remember(
         freeze.surfaceId,

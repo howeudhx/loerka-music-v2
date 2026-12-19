@@ -21,6 +21,9 @@
     <string name="cast_connecting">Connecting…</string>
     <string name="cast_row_subtitle">Chromecast and Google Cast speakers</string>
     <string name="channel_count">%1$d kênh</string>
+    <string name="choose_artist">Chọn nghệ sĩ</string>
+    <string name="artist_picker_open">Mở trang nghệ sĩ</string>
+    <string name="artist_picker_search">Tìm nghệ sĩ</string>
     <string name="choose_lyrics_provider">Chọn nguồn lời bài hát</string>
     <string name="clear">Xóa</string>
     <string name="close_lyrics">Đóng lời bài hát</string>

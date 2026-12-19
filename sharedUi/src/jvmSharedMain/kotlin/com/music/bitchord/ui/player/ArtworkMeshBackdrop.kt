@@ -2,10 +2,9 @@ package com.music.bitchord.ui.player
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.updateTransition
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -52,6 +51,7 @@ import com.music.bitchord.data.model.CARD_ART_PX
 import com.music.bitchord.data.model.QueueEntryIdentity
 import com.music.bitchord.data.model.ROW_ART_PX
 import com.music.bitchord.data.model.artworkAt
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -123,10 +123,35 @@ internal fun rememberFullArtworkBlurImage(
     var loaded by remember { mutableStateOf(imageUrl to (seed ?: cachedFullArtworkBlur(imageUrl))) }
 
     LaunchedEffect(imageUrl, artPx, prepare, seed) {
-        val image = seed ?: cachedFullArtworkBlur(imageUrl) ?: if (prepare && imageUrl != null) {
-            loadFullArtworkBlur(context, imageUrl, artPx)
-        } else null
-        loaded = imageUrl to image
+        if (seed != null) {
+            loaded = imageUrl to seed
+            return@LaunchedEffect
+        }
+        cachedFullArtworkBlur(imageUrl)?.let {
+            loaded = imageUrl to it
+            return@LaunchedEffect
+        }
+        if (!prepare || imageUrl == null) {
+            loaded = imageUrl to null
+            return@LaunchedEffect
+        }
+        // Retried like the mesh read: one dropped request must not leave the
+        // previous song's blur standing in for this one until the track changes.
+        repeat(FULL_BLUR_ATTEMPTS) { attempt ->
+            if (attempt > 0) delay(MESH_RETRY_DELAY_MS)
+            val bitmap = try {
+                loadFullArtworkBlur(context, imageUrl, artPx)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Throwable) {
+                null
+            }
+            if (bitmap != null) {
+                loaded = imageUrl to bitmap
+                return@LaunchedEffect
+            }
+        }
+        loaded = imageUrl to null
     }
     return if (currentSelectionOnly && loaded.first != imageUrl) cachedFullArtworkBlur(imageUrl) else loaded.second
 }
@@ -273,16 +298,22 @@ private class BlurLayers {
 /** The ordinary Crossfade behavior, with its visible layers accessible for the AutoMix hold. */
 @Composable
 private fun FullBlurTrackFade(image: ImageBitmap?, history: BlurLayers, draw: Boolean, immediate: Boolean) {
-    val fade = updateTransition(image, label = "preparedBackdropImage")
-    val visible = remember { mutableStateListOf(fade.currentState) }
-    if (immediate || (fade.currentState == fade.targetState && visible.size > 1)) {
-        visible.removeAll { it != fade.targetState }
+    val visible = remember { mutableStateListOf(image) }
+    val current = when {
+        immediate -> listOf(image)
+        image in visible -> visible.toList()
+        else -> visible + image
     }
-    if (fade.targetState !in visible) visible.add(fade.targetState)
-    val layers = visible.mapNotNull { bitmap ->
+    val layers = current.mapNotNull { bitmap ->
         key(bitmap) {
-            val alpha = fade.animateFloat(transitionSpec = { if (immediate) snap() else tween(320, easing = FastOutSlowInEasing) }) {
-                if (it == bitmap) 1f else 0f
+            val alpha = animateFloatAsState(
+                targetValue = if (bitmap == image) 1f else 0f,
+                animationSpec = if (immediate) snap() else tween(320, easing = FastOutSlowInEasing),
+                label = "preparedBackdropImage",
+            )
+            val opacity = alpha.value
+            SideEffect {
+                if (bitmap != image && opacity <= 0f) visible.remove(bitmap)
             }
             bitmap?.let {
                 if (draw) FullBlurImage(it, Modifier.fillMaxSize().graphicsLayer { this.alpha = if (immediate) 1f else alpha.value })
@@ -291,6 +322,14 @@ private fun FullBlurTrackFade(image: ImageBitmap?, history: BlurLayers, draw: Bo
         }
     }
     SideEffect {
+        if (immediate) {
+            if (visible.size != 1 || visible.firstOrNull() != image) {
+                visible.clear()
+                visible.add(image)
+            }
+        } else if (image !in visible) {
+            visible.add(image)
+        }
         if (draw) {
             history.target = image
             history.layers = layers
@@ -584,6 +623,7 @@ private val FallbackBackdrop = Color(0xFF121212)
 /** A screen cannot recover detail discarded here; small is the performance feature. */
 private const val FULL_BLUR_SOURCE_PX = 128
 private const val FULL_BLUR_PASSES = 3
+private const val FULL_BLUR_ATTEMPTS = 3
 
 /** A handful of recent covers; each entry is only 64 KiB at 128x128 ARGB. */
 internal fun cachedFullArtworkBlur(imageUrl: String?): ImageBitmap? = imageUrl?.let(fullBlurCache::get)

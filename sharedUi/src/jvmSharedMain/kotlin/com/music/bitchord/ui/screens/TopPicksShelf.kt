@@ -104,6 +104,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import coil3.compose.LocalPlatformContext
+import coil3.request.ImageRequest
+import coil3.request.allowHardware
 import com.music.bitchord.data.model.CARD_ART_PX
 import com.music.bitchord.data.model.HEADER_ART_PX
 import com.music.bitchord.data.model.TopPick
@@ -435,6 +438,16 @@ private fun ReleaseArt(url: String?, modifier: Modifier, motion: CardMotionSourc
     // would leave the still showing through the clip's own fade, so the still
     // steps out as the clip comes in.
     var covered by remember { mutableFloatStateOf(0f) }
+    // A software bitmap for the cover: the offscreen layer that fades it into
+    // the backdrop cannot draw a hardware bitmap after a long session, and the
+    // card went blank while its blurred backdrop (a software bitmap) stayed.
+    val context = LocalPlatformContext.current
+    val artworkReady = LocalArtworkImages.current
+    val coverModel = remember(url, context, artworkReady) {
+        url.croppedAt(HEADER_ART_PX)?.takeIf { artworkReady }?.let {
+            ImageRequest.Builder(context).data(it).allowHardware(false).build()
+        }
+    }
     Box(modifier.background(Color.Black)) {
         // Only Full draws a backdrop: Low Performance and battery saver both go
         // without, and the card is a cover, a caption and a gradient, which is
@@ -469,7 +482,7 @@ private fun ReleaseArt(url: String?, modifier: Modifier, motion: CardMotionSourc
                 ),
         )
         AsyncImage(
-            model = url.croppedAt(HEADER_ART_PX).whenArtworkReady(),
+            model = coverModel,
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier

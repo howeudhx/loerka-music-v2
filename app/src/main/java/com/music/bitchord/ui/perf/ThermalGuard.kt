@@ -139,9 +139,9 @@ object ThermalGuard {
     }
 
     /**
-     * The whole rule, in one place: the thresholds engage the mode, the
-     * cool-down releases it, and the notice exists only to explain a change the
-     * app has already made and to offer the two ways out of it.
+     * The whole rule, in one place: a hot or low-battery reading raises the
+     * notice and waits for the reader's accept to turn the mode on, the
+     * critical line holds it on its own, and the cool-down releases it.
      *
      * It runs on every battery tick and on every thermal status change, so the
      * answer is always the current reading rather than what was true when the
@@ -172,7 +172,7 @@ object ThermalGuard {
             }
             return
         }
-        if (!ThermalPolicy.engagesAutomatically(
+        if (!ThermalPolicy.asksBeforeSaving(
                 reading.celsius,
                 reading.thermalStatus,
                 reading.batteryPercent,
@@ -181,10 +181,11 @@ object ThermalGuard {
             return
         }
         val dismissedToday = dismissedDay.isNotEmpty() && dismissedDay == LocalDate.now().toString()
-        // Automatic, because holding a hot panel at 120Hz is what makes it
-        // hotter. Silence and เพิกเฉย are the reader's own answers and win over
-        // it for this episode or for this day.
-        if (!declined && !dismissedToday) _performanceMode.value = true
+        // The notice asks before anything changes: neither a warm battery nor
+        // the platform's status takes the panel rate down on its own. Only the
+        // reader's accept turns the mode on; silence and เพิกเฉย leave the app
+        // at its normal rate for this episode, and ไม่แจ้งเตือนอีกในวันนี้ for
+        // the rest of the day.
         if (notified || declined || dismissedToday) return
         notified = true
         _notice.value = if (ThermalPolicy.isHot(reading.celsius, reading.thermalStatus)) {

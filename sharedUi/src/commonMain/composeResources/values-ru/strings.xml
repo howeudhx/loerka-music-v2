@@ -21,6 +21,9 @@
     <string name="cast_connecting">Connecting…</string>
     <string name="cast_row_subtitle">Chromecast and Google Cast speakers</string>
     <string name="channel_count">%1$d кан.</string>
+    <string name="choose_artist">Выберите исполнителя</string>
+    <string name="artist_picker_open">Открыть страницу исполнителя</string>
+    <string name="artist_picker_search">Найти исполнителя</string>
     <string name="choose_lyrics_provider">Выбрать источник текстов</string>
     <string name="clear">Очистить</string>
     <string name="close_lyrics">Закрыть текст песни</string>

@@ -44,19 +44,38 @@ class ThermalGuardPolicyTest {
     }
 
     @Test
-    fun `the mode engages itself at the thresholds, without being asked`() {
-        // Hot: at the line, above it, and when the platform says SEVERE.
-        assertTrue(ThermalPolicy.engagesAutomatically(42f, 0, 80))
+    fun `heat and low battery only raise the notice until the reader accepts`() {
+        // The heat line, a SEVERE status and the low-battery line ask first:
+        // none of them takes the panel rate down on its own.
+        assertFalse(ThermalPolicy.engagesAutomatically(42f, 0, 80))
+        assertFalse(ThermalPolicy.engagesAutomatically(30f, ThermalPolicy.HOT_THERMAL_STATUS, 80))
+        assertFalse(ThermalPolicy.engagesAutomatically(38f, 0, ThermalPolicy.LOW_BATTERY_PERCENT))
+        assertFalse(ThermalPolicy.engagesAutomatically(38f, 0, 4))
+        // Past the critical line there is no decline, so the mode holds on its own.
+        assertTrue(ThermalPolicy.engagesAutomatically(45f, 0, 80))
         assertTrue(ThermalPolicy.engagesAutomatically(50f, 0, 80))
-        assertTrue(ThermalPolicy.engagesAutomatically(30f, ThermalPolicy.HOT_THERMAL_STATUS, 80))
-        // Low battery: at the line and below it, whatever the temperature.
-        assertTrue(ThermalPolicy.engagesAutomatically(38f, 0, ThermalPolicy.LOW_BATTERY_PERCENT))
-        assertTrue(ThermalPolicy.engagesAutomatically(38f, 0, 4))
         // Warm but inside the phone's own limits: nothing happens.
         assertFalse(ThermalPolicy.engagesAutomatically(41f, 0, 80))
         assertFalse(ThermalPolicy.engagesAutomatically(38f, 0, 16))
         // No reading yet is not a reason to start saving.
         assertFalse(ThermalPolicy.engagesAutomatically(-1f, 0, -1))
+    }
+
+    @Test
+    fun `a warm phone or low battery asks before the mode can change the panel`() {
+        // Below the critical line a hot reading raises the notice and waits for
+        // the reader's accept; it is not a reason to change the panel on its own.
+        assertTrue(ThermalPolicy.asksBeforeSaving(42f, 0, 80))
+        assertTrue(ThermalPolicy.asksBeforeSaving(30f, ThermalPolicy.HOT_THERMAL_STATUS, 80))
+        assertTrue(ThermalPolicy.asksBeforeSaving(38f, 0, ThermalPolicy.LOW_BATTERY_PERCENT))
+        assertTrue(ThermalPolicy.asksBeforeSaving(38f, 0, 4))
+        // A phone that is neither hot nor low on battery is left alone.
+        assertFalse(ThermalPolicy.asksBeforeSaving(41f, 0, 80))
+        assertFalse(ThermalPolicy.asksBeforeSaving(38f, 0, 16))
+        assertFalse(ThermalPolicy.asksBeforeSaving(-1f, 0, -1))
+        // Past the critical line there is no choice to offer.
+        assertFalse(ThermalPolicy.asksBeforeSaving(45f, 0, 80))
+        assertFalse(ThermalPolicy.asksBeforeSaving(50f, 0, 80))
     }
 
     @Test

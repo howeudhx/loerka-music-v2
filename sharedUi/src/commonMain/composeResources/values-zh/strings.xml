@@ -21,6 +21,9 @@
     <string name="cast_connecting">Connecting…</string>
     <string name="cast_row_subtitle">Chromecast and Google Cast speakers</string>
     <string name="channel_count">%1$d 声道</string>
+    <string name="choose_artist">选择艺人</string>
+    <string name="artist_picker_open">打开艺人页面</string>
+    <string name="artist_picker_search">搜索艺人</string>
     <string name="choose_lyrics_provider">选择歌词来源</string>
     <string name="clear">清除</string>
     <string name="close_lyrics">关闭歌词</string>

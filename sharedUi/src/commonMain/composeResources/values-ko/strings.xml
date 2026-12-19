@@ -23,6 +23,9 @@
     <string name="watch_output">워치</string>
     <string name="watch_output_subtitle">워치의 스피커 또는 헤드폰에서 재생</string>
     <string name="channel_count">%1$d 채널</string>
+    <string name="choose_artist">아티스트 선택</string>
+    <string name="artist_picker_open">아티스트 페이지 열기</string>
+    <string name="artist_picker_search">아티스트 검색</string>
     <string name="choose_lyrics_provider">가사 제공자 선택</string>
     <string name="clear">지우기</string>
     <string name="close_lyrics">가사 닫기</string>

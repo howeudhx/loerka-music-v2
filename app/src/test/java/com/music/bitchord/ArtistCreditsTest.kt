@@ -7,6 +7,7 @@ import com.music.bitchord.data.model.completeArtistCredits
 import com.music.bitchord.data.model.creditSegments
 import com.music.bitchord.data.scrobbling.primaryArtist
 import com.music.bitchord.ui.player.artistCredits
+import com.music.bitchord.ui.player.artistPickerChoices
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Assert.assertNull
@@ -234,5 +235,36 @@ class ArtistCreditsTest {
     @Test
     fun `an empty line is no stretches at all`() {
         assertEquals(emptyList<String>(), creditSegments("", split("")).map { it.text })
+    }
+
+    // --- when a byline tap has to ask who was meant
+
+    @Test
+    fun `one or two credited artists keep the direct tap`() {
+        assertNull(artistPickerChoices(stated(ArtistRef("Anitta", "UC_anitta"))))
+        assertNull(
+            artistPickerChoices(
+                stated(ArtistRef("Anitta", "UC_anitta"), ArtistRef("Shakira", "UC_shakira")),
+            ),
+        )
+    }
+
+    @Test
+    fun `more than two credited artists are offered as a choice`() {
+        val credits = stated(
+            ArtistRef("Anitta", "UC_anitta"),
+            ArtistRef("Shakira", "UC_shakira"),
+            ArtistRef("Cardi B", "UC_cardi"),
+        )
+        assertEquals(credits, artistPickerChoices(credits))
+    }
+
+    @Test
+    fun `a line naming three artists in text is offered as a choice`() {
+        val credits = split("Anitta, Shakira & Cardi B", primaryId = "UC_anitta")
+        assertEquals(
+            listOf("Anitta", "Shakira", "Cardi B"),
+            artistPickerChoices(credits)?.map { it.name },
+        )
     }
 }
