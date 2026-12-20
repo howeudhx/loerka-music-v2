@@ -245,7 +245,7 @@ export function Sidebar() {
               <span>Get the Android app</span>
               <ArrowUpRight size={14} strokeWidth={2} />
             </a>
-            <PrefetchNavLink to={SETTINGS_PATH} className="inline-flex items-center gap-1 rounded-nav px-1 py-1 type-callout text-primary hover:bg-quinary hover:underline aria-[current=page]:bg-quinary" title="Settings" onClick={close}>
+            <PrefetchNavLink to={SETTINGS_PATH} className="inline-flex items-center gap-1 rounded-nav px-1 py-1 type-callout text-primary hover:bg-quinary hover:underline aria-[current=page]:bg-quinary" aria-label="Settings" title="Settings" onClick={close}>
               <Settings size={17} strokeWidth={1.9} />
               <span>Settings</span>
             </PrefetchNavLink>
