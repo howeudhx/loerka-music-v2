@@ -201,7 +201,7 @@ export function Sidebar() {
         ref={navRef}
         id="app-sidebar"
         tabIndex={-1}
-        className="absolute top-0 bottom-0 left-0 z-(--z-web-chrome) flex w-(--web-navigation-width) flex-col glass-material outline-none max-sm:top-(--mobile-top-bar-height) max-sm:w-[min(300px,82vw)] max-sm:-translate-x-full max-sm:shadow-glass max-sm:transition-[transform,visibility] max-sm:duration-(--duration-panel) max-sm:ease-panel max-sm:invisible max-sm:data-[open=true]:visible max-sm:data-[open=true]:translate-none"
+        className="absolute top-0 bottom-0 left-0 z-(--z-web-chrome) flex w-(--web-navigation-width) flex-col glass-material outline-none max-sm:top-(--mobile-top-bar-height) max-sm:w-[min(300px,82vw)] max-sm:-translate-x-full max-sm:shadow-glass max-sm:transition-[transform,visibility] max-sm:duration-(--duration-panel) max-sm:ease-panel max-sm:invisible max-sm:data-[open=true]:visible max-sm:data-[open=true]:translate-none md:hidden"
         data-open={drawerOpen}
         aria-label="Main"
       >

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { PageHeader } from '@/components/PageHeader';
+import { HomeHero } from '@/components/music/HomeHero';
 import { Shelves, TrackShelf } from '@/components/music/ShelfView';
 import { LoadError, LoadMoreError, NeedsExtension } from '@/components/music/States';
 import { useHome, useLibrary, useYouTubeReady } from '@/data/music/queries';
@@ -48,7 +49,10 @@ export default function HomePage() {
   if (missing) {
     return (
       <>
-        <PageHeader title="Home" />
+        <PageHeader title="Home" className="md:hidden" />
+        <div className="hidden md:block">
+          <HomeHero recent={recent} shelves={[]} loading={false} missing />
+        </div>
         <NeedsExtension />
       </>
     );
@@ -57,12 +61,24 @@ export default function HomePage() {
   if (home.isError && !home.data) {
     return (
       <>
-        <PageHeader title="Home" />
+        <PageHeader title="Home" className="md:hidden" />
+        <div className="hidden md:block">
+          <HomeHero recent={recent} shelves={[]} loading={false} missing={false} />
+        </div>
         <LoadError error={home.error} onRetry={() => void home.refetch()} />
       </>
     );
   }
-  if (!home.data) return <HomeSkeleton />;
+  if (!home.data) {
+    return (
+      <>
+        <div className="hidden md:block">
+          <HomeHero recent={recent} shelves={[]} loading missing={false} />
+        </div>
+        <HomeSkeleton />
+      </>
+    );
+  }
 
   // YouTube's feed can carry its own, older Recently Played; the history wins, as on the phone.
   const shelves = home.data.pages
@@ -70,9 +86,23 @@ export default function HomePage() {
     .filter((shelf) => !(recent.length > 0 && shelf.title.trim().toLowerCase() === RECENT_TITLE.toLowerCase()));
   return (
     <>
-      <PageHeader title="Home" />
-      {recent.length > 0 && <TrackShelf title={RECENT_TITLE} to="/library/recent" tracks={recent} source={RECENT_SOURCE} />}
-      <Shelves shelves={shelves} />
+      <PageHeader title="Home" className="md:hidden" />
+      <div className="hidden md:block">
+        <HomeHero recent={recent} shelves={shelves} loading={false} missing={false} />
+      </div>
+      {/* Below 768px Recently Played leads, as on the phone. On large screens the
+          card shelves (the mixes) come first and Recently Played sits under them
+          as a compact strip, as in the desktop reference layout. */}
+      <div className="flex flex-col">
+        {recent.length > 0 && (
+          <div className="md:order-2">
+            <TrackShelf title={RECENT_TITLE} to="/library/recent" tracks={recent} source={RECENT_SOURCE} />
+          </div>
+        )}
+        <div className="md:order-1">
+          <Shelves shelves={shelves} />
+        </div>
+      </div>
       <div ref={sentinel} />
       {home.isFetchingNextPage && <ShelfSkeleton kind="square" />}
       {home.isFetchNextPageError && <LoadMoreError onRetry={() => void home.fetchNextPage()} />}

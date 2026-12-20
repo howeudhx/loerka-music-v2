@@ -14,6 +14,8 @@ import { isMobileBrowser } from '@/lib/platform';
 import { useUi } from '@/state/ui';
 import { useKeyboardShortcuts } from './useKeyboardShortcuts';
 import { Banner, bannerButtonClass } from './Banner';
+import { DesktopPlayerBar } from './DesktopPlayerBar';
+import { DesktopRail } from './DesktopRail';
 import { MobileTopBar } from './MobileTopBar';
 import { PlayerBar } from './PlayerBar';
 import { SidePanel } from './SidePanel';
@@ -80,22 +82,25 @@ export function AppShell() {
   return (
     <div className="grid h-full grid-rows-[minmax(0,1fr)_auto]">
       {/* The side panel slides in from beyond the right edge; never let it scroll the page. */}
-      <div className="relative min-h-0 overflow-hidden">
+      <div className="relative min-h-0 overflow-hidden md:bg-shelf">
         <Sidebar />
+        <DesktopRail />
         <MobileTopBar />
-        {/* The page scrolls under the fixed sidebar and the floating player. */}
+        {/* The page scrolls under the fixed sidebar or rail and the player. From 768px the
+            content is its own sheet beside the rail, with the bottom bar as the next grid row. */}
         <main
           id="scrollable-page"
-          className="absolute inset-0 overflow-x-hidden overflow-y-auto pl-(--web-navigation-width) [scrollbar-gutter:stable] data-tint:bg-(--page-tint) data-tint:transition-[background-color] data-tint:duration-300 data-tint:ease-in max-sm:pt-(--mobile-top-bar-height) max-sm:pl-0"
+          className="absolute inset-0 overflow-x-hidden overflow-y-auto pl-(--web-navigation-width) [scrollbar-gutter:stable] data-tint:bg-(--page-tint) data-tint:transition-[background-color] data-tint:duration-300 data-tint:ease-in max-sm:pt-(--mobile-top-bar-height) max-sm:pl-0 md:left-(--desktop-rail-width) md:rounded-tl-desktop-card md:border-s md:border-t md:border-divider md:bg-page md:pl-0 md:data-tint:bg-(--page-tint)"
         >
-          {/* Clears the floating pill: its height, its offset, and some air. */}
-          <div className="min-h-full pb-[calc(var(--player-pill-height)+var(--player-bottom-offset)+40px)]">
+          {/* Clears the floating pill below 768px, or the full-width bottom bar from 768px. */}
+          <div className="min-h-full pb-[calc(var(--player-pill-height)+var(--player-bottom-offset)+40px)] md:pb-[calc(var(--desktop-player-height)+48px)]">
             <Outlet />
           </div>
         </main>
         <PlayerBar />
         <SidePanel />
       </div>
+      <DesktopPlayerBar />
       {banner}
       {fullScreen && (
         <Suspense fallback={null}>

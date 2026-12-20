@@ -11,7 +11,7 @@ const sectionTitle = 'mx-(--body-gutter) mt-3';
 export function HomeSkeleton() {
   return (
     <div aria-busy="true">
-      <PageHeader title="Home" />
+      <PageHeader title="Home" className="md:hidden" />
       <ShelfSkeleton kind="editorial" />
       <ShelfSkeleton kind="tracks" />
       <ShelfSkeleton kind="square" />

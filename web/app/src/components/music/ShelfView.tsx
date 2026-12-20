@@ -4,9 +4,12 @@ import { PrefetchLink } from '@/components/PrefetchLink';
 import { shelfHeader, shelfKinds, shelfList, shelfSection, type ShelfKind } from '@/components/shelf';
 import type { MusicItem, Shelf, Track } from '@/data/music/types';
 import type { QueueSource } from '@/playback/queue/timeline';
-import { browseHref } from './links';
+import { PlayIcon } from '@/components/icons/Transport';
+import { Artwork } from './Artwork';
+import { browseHref, formatDuration } from './links';
 import { CircleLockup, SquareLockup, TrackLockup, VideoLockup } from './Lockups';
 import { playList } from './play';
+import { TrackMenu } from './TrackMenu';
 
 // Arrow buttons (report §2): 28×52 glass pills, only ≥1000px, shown on shelf hover.
 const arrow =
@@ -112,21 +115,63 @@ export const trackItem = (track: Track): MusicItem => ({
   explicit: track.explicit,
 });
 
+const STRIP_LIMIT = 6;
+
+/** A song in the large-screen compact strip: 56px cover, title and artist, length, menu. */
+function TrackStripItem({ track, onPlay }: { track: Track; onPlay: () => void }) {
+  const byline = track.artists.map((a) => a.name).join(', ') || track.album?.name || '';
+  return (
+    <div className="group/strip grid grid-cols-[56px_minmax(0,1fr)_auto_auto] items-center gap-x-4 py-1.5">
+      <button className="group/art relative size-14 rounded-artwork-md" aria-label={`Play ${track.title}`} onClick={onPlay}>
+        <Artwork src={track.thumbnail} displayWidth={56} radius="var(--radius-artwork-medium)" />
+        <span
+          className="absolute inset-0 grid place-items-center rounded-[inherit] bg-lockup-hover text-white opacity-0 transition-opacity duration-100 ease-in group-hover/strip:opacity-100 group-focus-visible/art:opacity-100"
+          aria-hidden="true"
+        >
+          <PlayIcon size={18} />
+        </span>
+      </button>
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <button className="min-w-0 truncate text-left type-body-emphasized hover:underline" onClick={onPlay}>
+          {track.title}
+        </button>
+        <span className="truncate type-callout text-secondary">{byline}</span>
+      </div>
+      <span className="type-callout tabular-nums text-secondary">{formatDuration(track.durationSec)}</span>
+      <TrackMenu
+        track={track}
+        className="grid size-9 place-items-center rounded-full text-secondary transition-colors hover:bg-quinary hover:text-primary focus-visible:opacity-100 data-open:bg-quinary data-open:text-primary"
+      />
+    </div>
+  );
+}
+
 /**
- * Songs in four rows, as the phone's Top Songs and Recently Played: any one
- * plays the whole shelf from there.
+ * Songs as a shelf: four rows on phones (the phone's Top Songs and Recently
+ * Played), and from 768px a three-column strip of compact rows. Any one plays
+ * the whole shelf from there.
  */
 export function TrackShelf({ title, to, tracks, source }: { title: string; to?: string | null; tracks: Track[]; source: QueueSource }) {
+  const strip = tracks.slice(0, STRIP_LIMIT);
   return (
     <section className={shelfSection} aria-label={title}>
       <ShelfTitle title={title} to={to} />
-      <ShelfScroller key={tracks.length} kind="tracks">
-        {tracks.map((track, i) => (
+      <div className="md:hidden">
+        <ShelfScroller key={tracks.length} kind="tracks">
+          {tracks.map((track, i) => (
+            <li key={track.videoId}>
+              <TrackLockup item={trackItem(track)} onPlay={() => playList(tracks, i, { source })} />
+            </li>
+          ))}
+        </ShelfScroller>
+      </div>
+      <ul className="mx-(--body-gutter) hidden md:grid md:grid-cols-3 md:gap-x-8 md:gap-y-1">
+        {strip.map((track, i) => (
           <li key={track.videoId}>
-            <TrackLockup item={trackItem(track)} onPlay={() => playList(tracks, i, { source })} />
+            <TrackStripItem track={track} onPlay={() => playList(tracks, i, { source })} />
           </li>
         ))}
-      </ShelfScroller>
+      </ul>
     </section>
   );
 }

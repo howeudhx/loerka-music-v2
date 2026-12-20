@@ -174,11 +174,14 @@
   --radius-row: var(--radius-track-row);
   --radius-pill: 1000px;
   --radius-full: 50%;
+  --radius-desktop-card: var(--desktop-card-radius);
+  --radius-desktop-tile: var(--desktop-tile-radius);
 
   --ease-panel: var(--ease-out-panel);
 
   --shadow-*: initial;
   --shadow-glass: 0 10px 40px var(--glassMaterialShadowColor);
+  --shadow-desktop-bar: var(--desktop-bar-shadow);
 
   --type-header-emphasized: var(--header-emphasized);
   --type-large-title: var(--large-title);
@@ -199,6 +202,14 @@
   --type-subhead-emphasized: var(--subhead-emphasized);
   --type-caption-2: var(--caption-2);
   --type-footnote: var(--footnote);
+  --type-desktop-hero: var(--desktop-hero-title);
+  --type-desktop-subtitle: var(--desktop-hero-subtitle);
+}
+
+@keyframes desktop-globe-turn {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /*

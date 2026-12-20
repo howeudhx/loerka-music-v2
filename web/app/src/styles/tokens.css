@@ -43,6 +43,16 @@
   --mobile-top-bar-height: 52px;
   --mini-player-height: 52px;
 
+  /* ---- Desktop shell (tablet and desktop, 768px and up) ------------------ */
+  --desktop-rail-width: 76px;
+  --desktop-player-height: 88px;
+  --desktop-tile-size: 44px;
+  --desktop-hero-title: 700 clamp(60px, 6.2vw, 104px) / 0.9 var(--font-family);
+  --desktop-hero-subtitle: 400 15px / 22px var(--font-family);
+  --desktop-card-radius: 22px;
+  --desktop-tile-radius: 14px;
+  --desktop-bar-shadow: 0 -10px 30px var(--glassMaterialShadowColor);
+
   /* ---- Radii ------------------------------------------------------------- */
   --radius-artwork-small: 5px; /* 40px track rows, horizontal lockups */
   --radius-artwork-medium: 7px; /* square lockups */
