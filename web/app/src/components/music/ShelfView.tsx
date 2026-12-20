@@ -151,8 +151,28 @@ function TrackStripItem({ track, onPlay }: { track: Track; onPlay: () => void })
  * Played), and from 768px a three-column strip of compact rows. Any one plays
  * the whole shelf from there.
  */
-export function TrackShelf({ title, to, tracks, source }: { title: string; to?: string | null; tracks: Track[]; source: QueueSource }) {
+export function TrackShelf({
+  title,
+  to,
+  tracks,
+  source,
+  empty,
+}: {
+  title: string;
+  to?: string | null;
+  tracks: Track[];
+  source: QueueSource;
+  empty?: string;
+}) {
   const strip = tracks.slice(0, STRIP_LIMIT);
+  if (tracks.length === 0 && empty) {
+    return (
+      <section className={`${shelfSection} hidden md:block`} aria-label={title}>
+        <ShelfTitle title={title} to={null} />
+        <p className="mx-(--body-gutter) type-callout text-secondary">{empty}</p>
+      </section>
+    );
+  }
   return (
     <section className={shelfSection} aria-label={title}>
       <ShelfTitle title={title} to={to} />

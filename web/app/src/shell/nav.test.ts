@@ -9,6 +9,7 @@ import {
   BetaDesignNotice,
 } from '@/components/BetaDesignNotice';
 import { LIBRARY_SECTIONS } from '@/data/music/library';
+import { TrackShelf } from '@/components/music/ShelfView';
 import { pages } from '@/pageRegistry';
 import { useUi } from '@/state/ui';
 import { chromePaths, libraryPath } from './nav';
@@ -72,6 +73,28 @@ describe('Beta Design', () => {
     });
     expect(onDismiss).toHaveBeenCalledTimes(2);
 
+    act(() => root.unmount());
+    host.remove();
+  });
+});
+
+describe('Recently Played shelf', () => {
+  it('keeps the desktop heading and an empty-state note when there is no history', () => {
+    const host = document.createElement('div');
+    document.body.append(host);
+    const root = createRoot(host);
+    act(() => {
+      root.render(
+        createElement(TrackShelf, {
+          title: 'Recently Played',
+          tracks: [],
+          source: { title: 'Recently Played', type: 'home' },
+          empty: 'Tracks you play will show up here.',
+        }),
+      );
+    });
+    expect(host.textContent).toContain('Recently Played');
+    expect(host.textContent).toContain('Tracks you play will show up here.');
     act(() => root.unmount());
     host.remove();
   });

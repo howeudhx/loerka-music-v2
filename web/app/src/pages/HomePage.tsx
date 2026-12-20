@@ -62,6 +62,14 @@ export default function HomePage() {
           <HomeHero recent={recent} shelves={[]} loading={false} missing />
         </div>
         <NeedsExtension />
+        <div className="hidden md:block">
+          <TrackShelf
+            title={RECENT_TITLE}
+            tracks={[]}
+            source={RECENT_SOURCE}
+            empty="Install the BitChord extension to fill this from your YouTube Music history."
+          />
+        </div>
       </>
     );
   } else if (home.isError && !home.data) {
@@ -95,9 +103,18 @@ export default function HomePage() {
             card shelves (the mixes) come first and Recently Played sits under them
             as a compact strip, as in the desktop reference layout. */}
         <div className="flex flex-col">
-          {recent.length > 0 && (
+          {recent.length > 0 ? (
             <div className="md:order-2">
               <TrackShelf title={RECENT_TITLE} to="/library/recent" tracks={recent} source={RECENT_SOURCE} />
+            </div>
+          ) : (
+            <div className="hidden md:order-2 md:block">
+              <TrackShelf
+                title={RECENT_TITLE}
+                tracks={[]}
+                source={RECENT_SOURCE}
+                empty="Tracks you play will show up here."
+              />
             </div>
           )}
           <div className="md:order-1">
