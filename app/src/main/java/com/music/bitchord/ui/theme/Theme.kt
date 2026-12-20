@@ -55,6 +55,19 @@ private val LightColors = lightColorScheme(
     outline = Color(0xFFE5E5EA),
 )
 
+// "Beta Design": the Nebula-style deep indigo and violet palette.
+private val BetaDesignColors = darkColorScheme(
+    primary = Color(0xFFB388FF),
+    onPrimary = Color(0xFF1B0B3A),
+    background = Color(0xFF07060F),
+    onBackground = Color(0xFFF3EEFF),
+    surface = Color(0xFF120F24),
+    onSurface = Color(0xFFF3EEFF),
+    surfaceVariant = Color(0xFF1E1838),
+    onSurfaceVariant = Color(0xFFB9AEDB),
+    outline = Color(0xFF342A5C),
+)
+
 /**
  * SF Pro Display, the face Apple Music itself is set in, drawn one weight
  * lighter than it is asked for.
@@ -217,10 +230,15 @@ private fun Typography.withFamily(family: FontFamily) = Typography(
 fun BitChordTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     font: AppFont = AppFont.DEFAULT,
+    betaDesign: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     MaterialTheme(
-        colorScheme = if (darkTheme) DarkColors else LightColors,
+        colorScheme = when {
+            betaDesign -> BetaDesignColors
+            darkTheme -> DarkColors
+            else -> LightColors
+        },
         typography = when (font) {
             AppFont.DEFAULT -> BitChordTypography
             AppFont.LEGACY -> LegacyTypography

@@ -61,6 +61,8 @@ import androidx.compose.material.icons.rounded.Cached
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Shuffle
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Storage
 import com.music.bitchord.ui.icons.BitChordIcons
 import coil3.compose.AsyncImage
@@ -192,7 +194,17 @@ fun HomeScreen(
             },
         ) {
             if (title != null) {
-                item { HomeTitle(title, replayYear) }
+                item {
+                    if (com.music.bitchord.ui.components.LocalLargeScreen.current) {
+                        LargeScreenHomeHero(
+                            title = title,
+                            shelves = (state as? UiState.Success)?.data.orEmpty(),
+                            onItemClick = onItemClick,
+                        )
+                    } else {
+                        HomeTitle(title, replayYear)
+                    }
+                }
             }
             if (!signedIn && onSignIn != null) {
                 item {
@@ -1070,5 +1082,89 @@ internal fun ShelfCard(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
+    }
+}
+
+@Composable
+private fun LargeScreenHomeHero(
+    title: String,
+    shelves: List<HomeShelf>,
+    onItemClick: (ShelfItem, String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MaterialTheme.colorScheme
+    val playable = shelves.flatMap { shelf -> shelf.items.map { shelf.title to it } }
+        .filter { it.second.videoId != null }
+    val playTarget = playable.firstOrNull()
+    val shuffleTarget = playable.drop(1).let { rest ->
+        if (rest.isEmpty()) playTarget else rest[kotlin.random.Random.nextInt(rest.size)]
+    }
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = PAGE_GUTTER, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = "My",
+                style = MaterialTheme.typography.displayLarge,
+                color = colors.onBackground,
+            )
+            Text(
+                text = title,
+                style = MaterialTheme.typography.displayLarge,
+                color = colors.primary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(Modifier.height(16.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(colors.primary)
+                        .clickable(enabled = playTarget != null) {
+                            playTarget?.let { onItemClick(it.second, it.first) }
+                        }
+                        .padding(horizontal = 22.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.PlayArrow,
+                        contentDescription = null,
+                        tint = colors.onPrimary,
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = "Play",
+                        color = colors.onPrimary,
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                }
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(colors.surfaceVariant)
+                        .clickable(enabled = shuffleTarget != null) {
+                            shuffleTarget?.let { onItemClick(it.second, it.first) }
+                        }
+                        .padding(horizontal = 22.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Shuffle,
+                        contentDescription = null,
+                        tint = colors.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = "Shuffle",
+                        color = colors.onSurfaceVariant,
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                }
+            }
+        }
     }
 }

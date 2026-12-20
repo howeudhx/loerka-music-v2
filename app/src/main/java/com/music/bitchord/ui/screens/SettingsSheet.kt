@@ -1640,6 +1640,53 @@ fun SettingsScreen(
                     )
                 }
             }
+            row(BETA_DESIGN_TITLE, "beta", "design", "nebula", "ui", "theme") {
+                val betaDesign by AppSettings.betaDesign.collectAsStateWithLifecycle()
+                var showBetaDesignNotice by rememberSaveable { mutableStateOf(false) }
+                val restartForBetaDesign = {
+                    context.findActivityOrNull()?.recreate()
+                }
+                SettingsRow(
+                    icon = SfIcons.AutoAwesome,
+                    title = BETA_DESIGN_TITLE,
+                    subtitle = if (betaDesign) {
+                        "เปิดใช้งานอยู่ — แตะเพื่อปิดและรีสตาร์ท"
+                    } else {
+                        "UI แบบ Nebula สำหรับมือถือ — ต้องรีสตาร์ทแอป"
+                    },
+                    trailing = {
+                        IosSwitch(
+                            checked = betaDesign,
+                            onCheckedChange = { next ->
+                                if (next) {
+                                    showBetaDesignNotice = true
+                                } else {
+                                    AppSettings.setBetaDesign(false)
+                                    restartForBetaDesign()
+                                }
+                            },
+                        )
+                    },
+                    onClick = {
+                        if (betaDesign) {
+                            AppSettings.setBetaDesign(false)
+                            restartForBetaDesign()
+                        } else {
+                            showBetaDesignNotice = true
+                        }
+                    },
+                )
+                if (showBetaDesignNotice) {
+                    BetaDesignNoticeDialog(
+                        onConfirm = {
+                            showBetaDesignNotice = false
+                            AppSettings.setBetaDesign(true)
+                            restartForBetaDesign()
+                        },
+                        onDismiss = { showBetaDesignNotice = false },
+                    )
+                }
+            }
             val automixTitle = stringResource(R.string.automix)
             val artTransitionTitle = stringResource(R.string.automix_art_transition)
             val miniArtTransitionTitle = stringResource(R.string.automix_mini_art_transition)

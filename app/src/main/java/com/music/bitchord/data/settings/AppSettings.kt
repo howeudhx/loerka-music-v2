@@ -597,6 +597,9 @@ object AppSettings {
     /** Drops haze blur (status bar, mini player, bottom fade, lyrics focus) for a solid-fill look. */
     val reduceDynamicBlur = MutableStateFlow(false)
 
+    /** "Beta Design" — the mobile Nebula-style skin and home screen. */
+    val betaDesign = MutableStateFlow(false)
+
     /**
      * Draws the player's glyphs and text, and the dark menus' rows, in plain white
      * over what is behind them instead of blending the artwork's colour into them.
@@ -1262,6 +1265,7 @@ object AppSettings {
         VideoThumbnails.square = squareVideoThumbnails.value
         smartVersionAlignment.value = prefs.getBoolean(KEY_SMART_VERSION_ALIGNMENT, true)
         reduceDynamicBlur.value = prefs.getBoolean(KEY_REDUCE_BLUR, false)
+        betaDesign.value = prefs.getBoolean(KEY_BETA_DESIGN, false)
         disableBlendEffects.value = prefs.getBoolean(KEY_DISABLE_BLEND_EFFECTS, false)
         liquidGlass.value = prefs.getBoolean(KEY_LIQUID_GLASS, glassDefaultOn)
         searchLiquidGlass.value = prefs.getBoolean(KEY_SEARCH_LIQUID_GLASS, false)
@@ -1824,6 +1828,11 @@ object AppSettings {
         val editor = prefs.edit().putBoolean(KEY_REDUCE_BLUR, value)
         if (value) editor.putBoolean(KEY_HIGH_PERFORMANCE_MODE, false)
         editor.apply()
+    }
+
+    fun setBetaDesign(value: Boolean) {
+        betaDesign.value = value
+        prefs.edit().putBoolean(KEY_BETA_DESIGN, value).apply()
     }
 
     fun setLiquidGlass(value: Boolean) {
@@ -2822,6 +2831,7 @@ object AppSettings {
     private const val KEY_SQUARE_VIDEO_THUMBNAILS = "square_video_thumbnails"
     private const val KEY_SMART_VERSION_ALIGNMENT = "smart_version_alignment"
     private const val KEY_REDUCE_BLUR = "reduce_dynamic_blur"
+    private const val KEY_BETA_DESIGN = "beta_design"
     private const val KEY_DISABLE_BLEND_EFFECTS = "disable_blend_effects"
     private const val KEY_LIQUID_GLASS = "liquid_glass"
     private const val KEY_SEARCH_LIQUID_GLASS = "search_liquid_glass"

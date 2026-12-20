@@ -186,6 +186,7 @@ import com.music.bitchord.ui.components.handleDacVolumeKey
 import com.music.bitchord.ui.components.VolumeHud
 import com.music.bitchord.ui.navigation.AppDestination
 import com.music.bitchord.ui.navigation.AppRoute
+import com.music.bitchord.ui.screens.BetaDesignHome
 import com.music.bitchord.ui.screens.CertificateExpiryGate
 import com.music.bitchord.ui.screens.ServiceTermsGate
 import com.music.bitchord.ui.screens.CertificateAccessGate
@@ -591,7 +592,8 @@ class MainActivity : AppCompatActivity() {
                 ThemeMode.LIGHT -> false
                 ThemeMode.DARK -> true
             }
-            BitChordTheme(darkTheme = darkTheme, font = appFont) {
+            val betaDesign by AppSettings.betaDesign.collectAsStateWithLifecycle()
+            BitChordTheme(darkTheme = darkTheme, font = appFont, betaDesign = betaDesign) {
                 // The glass surfaces sample this layer, and a layer records only
                 // what is drawn into it — which, for BitChord, is a page that
                 // paints no background of its own. Everywhere a page is not
@@ -818,6 +820,8 @@ private fun BitChordApp(
     // switch says, because a glass surface with nothing to sample is not glass
     // at all. That is the one draw pass this setting no longer saves.
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
+    val betaDesign by AppSettings.betaDesign.collectAsStateWithLifecycle()
+    val largeScreen = LocalLargeScreen.current
     val progressiveBlur by AppSettings.progressiveBlur.collectAsStateWithLifecycle()
     val searchGlassOn = false
     val glassSamplesBackdrop = glassActive || searchGlassOn
@@ -3249,11 +3253,28 @@ private fun BitChordApp(
         // Everything a page's menu floats over, and so what [pageBackdrop]
         // takes its still of; the menus themselves are drawn outside it. On the
         // window's background, which the pages don't paint: see `paintBackdrop`.
+        val selectTab: (Int) -> Unit = { index ->
+            navigator.clear()
+            viewModel.closeMoodGenre()
+            selectedTab = index
+            if (index == TAB_SEARCH) {
+                viewModel.onQueryChange("")
+                searchFocusRequested = true
+            }
+        }
         Row(
             Modifier
                 .fillMaxSize()
                 .snapshotBackdropSource(pageBackdrop, floor = MaterialTheme.colorScheme.background),
         ) {
+            if (largeScreen) {
+                AppNavRail(
+                    tabs = tabs,
+                    selectedIndex = selectedTab,
+                    onSelectTab = selectTab,
+                    onSettings = { navigator.push(AppRoute.Settings) },
+                )
+            }
             Box(Modifier.weight(1f).fillMaxHeight()) {
                 AnimatedContent(
                     // Whatever is on top of the back stack — see [AppNavigator].
@@ -3813,7 +3834,21 @@ private fun BitChordApp(
                             TAB_HOME -> CompositionLocalProvider(
                                 LocalPlayerCovering provides playerCovering,
                             ) {
-                                HomeScreen(
+                                if (betaDesign) {
+                                    BetaHomeTab(
+                                        viewModel = viewModel,
+                                        navigator = navigator,
+                                        state = visibleHomeState,
+                                        listState = homeListState,
+                                        contentPadding = listPadding,
+                                        song = player.song,
+                                        isPlaying = player.isPlaying,
+                                        playRadio = playRadio,
+                                        shelfSong = shelfSong,
+                                        onLongPress = onShelfLongPress,
+                                        onSelectTab = selectTab,
+                                    )
+                                } else HomeScreen(
                                     state = visibleHomeState,
                                     listState = homeListState,
                                     currentSong = player.song,
@@ -4648,7 +4683,7 @@ private fun BitChordApp(
                 // player here, so opening the sheet finds one instead of making
                 // it on the way up — see [PrewarmNowPlayingCanvas].
                 PrewarmNowPlayingCanvas(player.song, windowWidth, enabled = !showNowPlaying)
-                if (glassActive) Column(
+                if (glassActive && !largeScreen) Column(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .widthIn(max = floatingBarMaxWidth(windowWidth))
@@ -4729,13 +4764,15 @@ private fun BitChordApp(
                         )
                         Spacer(Modifier.height(8.dp))
                     }
-                    FloatingBottomBar(
-                        tabs = tabs,
-                        selectedIndex = selectedTab,
-                        hazeState = hazeState,
-                        onTabSelected = onTabSelected,
-                        onActiveTabTap = onActiveTabTap,
-                    )
+                    if (!largeScreen) {
+                        FloatingBottomBar(
+                            tabs = tabs,
+                            selectedIndex = selectedTab,
+                            hazeState = hazeState,
+                            onTabSelected = onTabSelected,
+                            onActiveTabTap = onActiveTabTap,
+                        )
+                    }
                 }
             }
 
@@ -7010,3 +7047,60 @@ private suspend fun LazyListState.scrollToTopEased() {
 
 /** Safely converts a nullable Float to non-null, defaulting to 0f for null. */
 private fun Float?.orZero(): Float = this ?: 0f
+
+@Composable
+private fun AppNavRail(
+    tabs: List<BottomTab>,
+    selectedIndex: Int,
+    onSelectTab: (Int) -> Unit,
+    onSettings: () -> Unit,
+) {
+    com.music.bitchord.ui.components.LargeScreenNavRail(
+        tabs = tabs,
+        selectedIndex = selectedIndex,
+        onTabSelected = onSelectTab,
+        onSettings = onSettings,
+    )
+}
+
+@Composable
+private fun BetaHomeTab(
+    viewModel: MainViewModel,
+    navigator: com.music.bitchord.ui.navigation.AppNavigator,
+    state: UiState<List<HomeShelf>>,
+    listState: LazyListState,
+    contentPadding: PaddingValues,
+    song: Song?,
+    isPlaying: Boolean,
+    playRadio: (Song, QueueSource) -> Unit,
+    shelfSong: (ShelfItem) -> Song?,
+    onLongPress: ((ShelfItem) -> Unit)?,
+    onSelectTab: (Int) -> Unit,
+) {
+    BetaDesignHome(
+        state = state,
+        listState = listState,
+        contentPadding = contentPadding,
+        currentSong = song,
+        isPlaying = isPlaying,
+        onItemClick = { item, shelfTitle ->
+            val song = shelfSong(item)
+            val browseId = item.browseId
+            when {
+                song != null -> playRadio(song, QueueSource(shelfTitle, PlaybackSourceType.HOME))
+                browseId != null -> viewModel.openDetail(
+                    browseId = browseId,
+                    title = item.title,
+                    subtitle = item.subtitle,
+                    thumbnailUrl = item.thumbnailUrl,
+                )
+            }
+        },
+        onItemLongPress = onLongPress,
+        onSearch = { onSelectTab(TAB_SEARCH) },
+        onLibrary = { onSelectTab(TAB_LIBRARY) },
+        onRadio = { onSelectTab(TAB_RADIO) },
+        onSettings = { navigator.push(AppRoute.Settings) },
+        onRetry = viewModel::loadHome,
+    )
+}
