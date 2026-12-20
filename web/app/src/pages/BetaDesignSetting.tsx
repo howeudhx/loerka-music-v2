@@ -11,7 +11,7 @@ export function BetaDesignSetting() {
 
   const restartWith = (on: boolean) => {
     setBetaDesign(on);
-    window.setTimeout(() => window.location.reload(), 80);
+    window.location.reload();
   };
 
   return (
