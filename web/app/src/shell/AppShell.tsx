@@ -4,7 +4,7 @@ import { startPartySync } from '@/party/partySync';
 import { useDiscordPresence } from '@/playback/discordPresence';
 import { startHistoryReporting } from '@/playback/historyReporting';
 import { startLivePresence } from '@/playback/livePresence';
-import { Outlet } from 'react-router';
+import { Outlet, useLocation } from 'react-router';
 import { PrefetchLink } from '@/components/PrefetchLink';
 import { preloadRoute } from '@/pageRegistry';
 import { SEARCH_PATH } from './nav';
@@ -50,6 +50,10 @@ export function AppShell() {
   const bannerDismissed = useUi((s) => s.installBannerDismissed);
   const dismissBanner = useUi((s) => s.dismissInstallBanner);
   const fullScreen = useUi((s) => s.fullScreen);
+  const betaDesign = useUi((s) => s.betaDesign);
+  const { pathname } = useLocation();
+  // Beta Design owns the whole phone home screen, including its top chrome.
+  const betaHome = betaDesign && pathname === '/home';
 
   let banner = null;
   if (mobile) {
@@ -85,12 +89,13 @@ export function AppShell() {
       <div className="relative min-h-0 overflow-hidden md:bg-shelf">
         <Sidebar />
         <DesktopRail />
-        <MobileTopBar />
+        {!betaHome && <MobileTopBar />}
         {/* The page scrolls under the fixed sidebar or rail and the player. From 768px the
             content is its own sheet beside the rail, with the bottom bar as the next grid row. */}
         <main
           id="scrollable-page"
-          className="absolute inset-0 overflow-x-hidden overflow-y-auto pl-(--web-navigation-width) [scrollbar-gutter:stable] data-tint:bg-(--page-tint) data-tint:transition-[background-color] data-tint:duration-300 data-tint:ease-in max-sm:pt-(--mobile-top-bar-height) max-sm:pl-0 md:left-(--desktop-rail-width) md:rounded-tl-desktop-card md:border-s md:border-t md:border-divider md:bg-page md:pl-0 md:data-tint:bg-(--page-tint)"
+          data-beta-home={betaHome || undefined}
+          className="absolute inset-0 overflow-x-hidden overflow-y-auto pl-(--web-navigation-width) [scrollbar-gutter:stable] data-tint:bg-(--page-tint) data-tint:transition-[background-color] data-tint:duration-300 data-tint:ease-in max-sm:pt-(--mobile-top-bar-height) max-sm:pl-0 md:left-(--desktop-rail-width) md:rounded-tl-desktop-card md:border-s md:border-t md:border-divider md:bg-page md:pl-0 md:data-tint:bg-(--page-tint) data-beta-home:max-sm:pt-0 data-beta-home:bg-(--nebula-bg) data-beta-home:bg-[image:var(--nebula-gradient)] md:data-beta-home:bg-page md:data-beta-home:bg-none"
         >
           {/* Clears the floating pill below 768px, or the full-width bottom bar from 768px. */}
           <div className="min-h-full pb-[calc(var(--player-pill-height)+var(--player-bottom-offset)+40px)] md:pb-[calc(var(--desktop-player-height)+48px)]">

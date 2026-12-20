@@ -16,9 +16,21 @@ interface UiState {
   /** The extension install banner, dismissed for this tab only. */
   installBannerDismissed: boolean;
   dismissInstallBanner: () => void;
+  /** Beta Design: the Nebula-style phone home screen, off until the notice is accepted. */
+  betaDesign: boolean;
+  setBetaDesign: (on: boolean) => void;
 }
 
 const BANNER_KEY = 'bitchord:install-banner-dismissed';
+const BETA_DESIGN_KEY = 'bitchord:beta-design';
+
+function readBetaDesign(): boolean {
+  try {
+    return localStorage.getItem(BETA_DESIGN_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
 
 export const useUi = create<UiState>()((set) => ({
   sidePanel: null,
@@ -32,6 +44,16 @@ export const useUi = create<UiState>()((set) => ({
   dismissInstallBanner: () => {
     sessionStorage.setItem(BANNER_KEY, '1');
     set({ installBannerDismissed: true });
+  },
+  betaDesign: readBetaDesign(),
+  setBetaDesign: (betaDesign) => {
+    try {
+      if (betaDesign) localStorage.setItem(BETA_DESIGN_KEY, '1');
+      else localStorage.removeItem(BETA_DESIGN_KEY);
+    } catch {
+      // Storage off: the mode still applies for this tab.
+    }
+    set({ betaDesign });
   },
 }));
 

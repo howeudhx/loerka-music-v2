@@ -286,3 +286,33 @@
   --systemQuaternary: #ffffff2e;
   --systemQuinary: #ffffff1a;
 }
+
+/*
+ * Beta Design: the Nebula phone home screen and its notice dialog. Scoped to
+ * .nebula so every other screen keeps the app's own palette.
+ */
+.nebula {
+  color-scheme: dark;
+  --nebula-bg: #07060f;
+  --nebula-bg-mid: #1b1145;
+  --nebula-bg-end: #0b0820;
+  --nebula-surface: #15102e;
+  --nebula-surface-2: #1a1436;
+  --nebula-surface-3: #231b45;
+  --nebula-text: #f3eeff;
+  --nebula-heading: #ffffff;
+  --nebula-muted: #b9aedb;
+  --nebula-subtle: #9c90c4;
+  --nebula-accent: #b388ff;
+  --nebula-accent-2: #ff4fd8;
+  --nebula-border: #b388ff2e;
+  --nebula-gradient: linear-gradient(180deg, #07060f 0%, #1b1145 38%, #0b0820 78%, #07060f 100%);
+  --nebula-hero: linear-gradient(135deg, #5b2de0, #a62bdc, #c42c8f);
+  --nebula-cover: linear-gradient(135deg, #3b2a7a, #7a2fa0, #2a1b5e);
+  --nebula-glow: radial-gradient(560px 300px at 50% 0%, #b388ff66, #ff4fd833 45%, transparent 100%);
+  --nebula-radius-sm: 20px;
+  --nebula-radius-md: 26px;
+  --nebula-radius-lg: 28px;
+  --nebula-shadow-1: 0 10px 28px #00000059;
+  --nebula-shadow-2: 0 24px 60px #0000008c;
+}
