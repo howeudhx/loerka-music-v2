@@ -5,6 +5,7 @@ import com.music.bitchord.ui.screens.TermsBlock
 import com.music.bitchord.ui.screens.boldPassages
 import com.music.bitchord.ui.screens.buildTermsPage
 import com.music.bitchord.ui.screens.parseTermsDocument
+import com.music.bitchord.ui.screens.termsGateOpen
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -97,9 +98,14 @@ class ServiceTermsDocumentTest {
 
     @Test
     fun acceptingRecordsAVersion() {
-        // A boolean consent would survive a rewritten document; the stored
-        // version is what makes the gate ask again.
         assertTrue(ServiceTerms.VERSION >= 1)
+    }
+
+    @Test
+    fun gateAsksOnlyOnAFreshInstall() {
+        assertTrue(termsGateOpen(0))
+        assertFalse(termsGateOpen(1))
+        assertFalse(termsGateOpen(ServiceTerms.VERSION))
     }
 
     @Test

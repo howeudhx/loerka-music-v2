@@ -15,5 +15,8 @@
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
     "fixtures": "node scripts/capture-fixtures.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
   }
 }

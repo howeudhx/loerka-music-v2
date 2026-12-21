@@ -895,6 +895,7 @@
 
     <string name="liquid_glass_subtitle">Efek kaca pada bilah navigasi. Khusus Android 12+.</string>
 
+    <string name="liquid_glass_desktop">Dijeda dalam mode desktop (Samsung DeX) — aktif kembali saat diputuskan</string>
     <string name="liquid_glass_unavailable">Memerlukan Android 12 atau yang lebih baru</string>
 
     <string name="listen_as">Dengarkan sebagai</string>
@@ -1431,6 +1432,16 @@
     <string name="glass_optimize_beta">Beta</string>
     <string name="glass_optimize_subtitle">Memakai snapshot render tersimpan saat layar diam</string>
     <string name="glass_optimize_active">Aktif · snapshot saat diam</string>
+    <string name="beta_resource_limits">Batas CPU / GPU / RAM</string>
+    <string name="beta_resource_limits_off">Mati (bawaan) — ketuk untuk membatasi CPU, GPU, dan RAM secara terpisah</string>
+    <string name="beta_resource_limits_on">Aktif — batas berlaku di seluruh aplikasi</string>
+    <string name="beta_resource_cpu">Batas CPU</string>
+    <string name="beta_resource_cpu_subtitle">Menurunkan laju refresh dan thread analisis</string>
+    <string name="beta_resource_gpu">Batas GPU</string>
+    <string name="beta_resource_gpu_subtitle">Menurunkan resolusi kaca, efek mesh, dan blur</string>
+    <string name="beta_resource_gpu_subtitle_glass">Minimum 60% saat Liquid Glass aktif — tampilan kaca tetap</string>
+    <string name="beta_resource_ram">Batas RAM</string>
+    <string name="beta_resource_ram_subtitle">Memperkecil cache sampul dan snapshot kaca</string>
     <string name="glass_optimize_accept">Terima dan aktifkan</string>
     <string name="remove_from_history">Hapus dari riwayat</string>
     <string name="remove_from_history_failed">Tidak dapat menghapus dari riwayat</string>

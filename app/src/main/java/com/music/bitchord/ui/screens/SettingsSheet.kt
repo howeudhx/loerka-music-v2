@@ -4,10 +4,13 @@ import com.music.bitchord.ui.icons.SfIcons
 import android.content.Context
 import androidx.annotation.StringRes
 import android.content.Intent
+import android.hardware.display.DisplayManager
 import android.media.AudioFormat
 import android.media.audiofx.AudioEffect
 import android.net.Uri
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.widget.Toast
 import androidx.compose.animation.animateColorAsState
@@ -99,7 +102,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -154,7 +159,13 @@ import com.music.bitchord.ui.components.languageDisplayNameRes
 import com.music.bitchord.ui.components.MessageState
 import com.music.bitchord.ui.components.SearchField
 import com.music.bitchord.ui.components.thumbnailBorder
+import com.music.bitchord.ui.perf.DesktopMode
+import com.music.bitchord.ui.perf.RESOURCE_LIMIT_MAX_PERCENT
+import com.music.bitchord.ui.perf.RESOURCE_LIMIT_MIN_PERCENT
+import com.music.bitchord.ui.perf.RESOURCE_LIMIT_STEP_PERCENT
+import com.music.bitchord.ui.perf.ResourceAxis
 import com.music.bitchord.ui.perf.ThermalGuard
+import com.music.bitchord.ui.perf.resourceLimitFloorPercent
 import com.music.bitchord.ui.performance.resolvePerformanceRefreshRate
 import com.music.bitchord.ui.performance.supportedPerformanceRefreshRates
 import com.music.bitchord.data.model.Account
@@ -264,6 +275,7 @@ fun SettingsScreen(
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     val disableBlendEffects by AppSettings.disableBlendEffects.collectAsStateWithLifecycle()
     val liquidGlass by AppSettings.liquidGlass.collectAsStateWithLifecycle()
+    val desktopMode by DesktopMode.active.collectAsStateWithLifecycle()
     val glassPerformance by AppSettings.glassPerformance.collectAsStateWithLifecycle()
     val progressiveBlur by AppSettings.progressiveBlur.collectAsStateWithLifecycle()
     val liquidGlassSupported = isGlassSupported()
@@ -333,17 +345,27 @@ fun SettingsScreen(
     val lowPerformanceScope = rememberCoroutineScope()
     val performanceRefreshRate by AppSettings.performanceRefreshRate.collectAsStateWithLifecycle()
     val currentDisplay = LocalView.current.display
-    val supportedRefreshRates = remember(currentDisplay) {
+    var displayRevision by remember { mutableIntStateOf(0) }
+    DisposableEffect(currentDisplay) {
+        val displayManager = context.getSystemService(DisplayManager::class.java)
+        val listener = object : DisplayManager.DisplayListener {
+            override fun onDisplayAdded(displayId: Int) = Unit
+            override fun onDisplayRemoved(displayId: Int) = Unit
+            override fun onDisplayChanged(displayId: Int) {
+                if (displayId == currentDisplay?.displayId) displayRevision++
+            }
+        }
+        displayManager?.registerDisplayListener(listener, Handler(Looper.getMainLooper()))
+        onDispose { displayManager?.unregisterDisplayListener(listener) }
+    }
+    val supportedRefreshRates = remember(currentDisplay, displayRevision) {
         currentDisplay.supportedPerformanceRefreshRates()
     }
-    val selectedPerformanceRefreshRate = remember(currentDisplay, performanceRefreshRate) {
+    // Shown as the nearest mode the panel offers right now, without writing
+    // that over the saved choice: battery saver's 60 Hz cap must not turn a
+    // 120 Hz preference into 60 Hz for the next launch.
+    val selectedPerformanceRefreshRate = remember(currentDisplay, performanceRefreshRate, displayRevision) {
         currentDisplay.resolvePerformanceRefreshRate(performanceRefreshRate)
-    }
-
-    LaunchedEffect(selectedPerformanceRefreshRate, performanceRefreshRate) {
-        if (selectedPerformanceRefreshRate != performanceRefreshRate) {
-            AppSettings.setPerformanceRefreshRate(selectedPerformanceRefreshRate)
-        }
     }
 
     // Scrobbling states
@@ -1114,33 +1136,36 @@ fun SettingsScreen(
                 )
             }
             val liquidGlassTitle = stringResource(R.string.liquid_glass)
+            // Held off for the whole desktop (DeX) session without touching the
+            // saved switch, so the listener's own choice returns on disconnect.
+            val glassEnabled = liquidGlassSupported && !desktopMode
             row(liquidGlassTitle, "glass", "blur") {
                 SettingsRow(
                     icon = SfIcons.AutoAwesome,
                     title = liquidGlassTitle,
                     subtitle = stringResource(
-                        if (liquidGlassSupported) {
-                            R.string.liquid_glass_subtitle
-                        } else {
-                            R.string.liquid_glass_unavailable
+                        when {
+                            !liquidGlassSupported -> R.string.liquid_glass_unavailable
+                            desktopMode -> R.string.liquid_glass_desktop
+                            else -> R.string.liquid_glass_subtitle
                         },
                     ),
-                    enabled = liquidGlassSupported,
+                    enabled = glassEnabled,
                     trailing = {
                         IosSwitch(
-                            checked = liquidGlass,
+                            checked = liquidGlass && !desktopMode,
                             onCheckedChange = AppSettings::setLiquidGlass,
-                            enabled = liquidGlassSupported,
+                            enabled = glassEnabled,
                         )
                     },
-                    onClick = { AppSettings.setLiquidGlass(!liquidGlass) },
+                    onClick = { if (glassEnabled) AppSettings.setLiquidGlass(!liquidGlass) },
                 )
             }
             // One line each, like Direct Source Stream under Sources, and only
             // while Liquid Glass is on: they qualify the glass rather than standing
             // on their own. Progressive Blur has its own switch because it costs
             // frames of its own. Reduce dynamic blur turns it off.
-            if (liquidGlass && liquidGlassSupported) {
+            if (liquidGlass && glassEnabled) {
                 val glassPerformanceTitle = stringResource(R.string.glass_performance)
                 row(glassPerformanceTitle, "glass", "performance", "lag", "battery", divided = false) {
                     SettingsSubRow(
@@ -1637,6 +1662,70 @@ fun SettingsScreen(
                             AppSettings.setGlassIdleOptimize(true)
                         },
                         onDismiss = { showGlassOptimizeNotice = false },
+                    )
+                }
+            }
+            val resourceLimitsTitle = stringResource(R.string.beta_resource_limits)
+            row(resourceLimitsTitle, "cpu", "gpu", "ram", "limit", "resource", "beta", "performance") {
+                val limitsEnabled by AppSettings.resourceLimitsEnabled.collectAsStateWithLifecycle()
+                val liquidGlassOn by AppSettings.liquidGlass.collectAsStateWithLifecycle()
+                val desktopActive by DesktopMode.active.collectAsStateWithLifecycle()
+                val glassEffectivelyOn = liquidGlassOn && !desktopActive
+                val cpuLimit by AppSettings.resourceCpuLimit.collectAsStateWithLifecycle()
+                val gpuLimit by AppSettings.resourceGpuLimit.collectAsStateWithLifecycle()
+                val ramLimit by AppSettings.resourceRamLimit.collectAsStateWithLifecycle()
+                SettingsRow(
+                    icon = SfIcons.Performance,
+                    title = resourceLimitsTitle,
+                    subtitle = stringResource(
+                        if (limitsEnabled) R.string.beta_resource_limits_on else R.string.beta_resource_limits_off,
+                    ),
+                    trailing = {
+                        IosSwitch(
+                            checked = limitsEnabled,
+                            onCheckedChange = { AppSettings.setResourceLimitsEnabled(it) },
+                        )
+                    },
+                    onClick = { AppSettings.setResourceLimitsEnabled(!limitsEnabled) },
+                )
+                if (limitsEnabled) {
+                    val sliderSteps = { floor: Int ->
+                        ((RESOURCE_LIMIT_MAX_PERCENT - floor) / RESOURCE_LIMIT_STEP_PERCENT - 1).coerceAtLeast(0)
+                    }
+                    SliderRow(
+                        icon = SfIcons.Sliders,
+                        title = stringResource(R.string.beta_resource_cpu),
+                        subtitle = stringResource(R.string.beta_resource_cpu_subtitle),
+                        value = "$cpuLimit%",
+                        sliderValue = cpuLimit.toFloat(),
+                        onSliderValue = { AppSettings.setResourceCpuLimit(it.roundToInt()) },
+                        valueRange = RESOURCE_LIMIT_MIN_PERCENT.toFloat()..RESOURCE_LIMIT_MAX_PERCENT.toFloat(),
+                        steps = sliderSteps(RESOURCE_LIMIT_MIN_PERCENT),
+                    )
+                    val gpuFloor = resourceLimitFloorPercent(ResourceAxis.GPU, glassEffectivelyOn)
+                    val gpuShown = gpuLimit.coerceAtLeast(gpuFloor)
+                    SliderRow(
+                        icon = SfIcons.Gradient,
+                        title = stringResource(R.string.beta_resource_gpu),
+                        subtitle = stringResource(
+                            if (glassEffectivelyOn) R.string.beta_resource_gpu_subtitle_glass
+                            else R.string.beta_resource_gpu_subtitle,
+                        ),
+                        value = "$gpuShown%",
+                        sliderValue = gpuShown.toFloat(),
+                        onSliderValue = { AppSettings.setResourceGpuLimit(it.roundToInt()) },
+                        valueRange = gpuFloor.toFloat()..RESOURCE_LIMIT_MAX_PERCENT.toFloat(),
+                        steps = sliderSteps(gpuFloor),
+                    )
+                    SliderRow(
+                        icon = SfIcons.Storage,
+                        title = stringResource(R.string.beta_resource_ram),
+                        subtitle = stringResource(R.string.beta_resource_ram_subtitle),
+                        value = "$ramLimit%",
+                        sliderValue = ramLimit.toFloat(),
+                        onSliderValue = { AppSettings.setResourceRamLimit(it.roundToInt()) },
+                        valueRange = RESOURCE_LIMIT_MIN_PERCENT.toFloat()..RESOURCE_LIMIT_MAX_PERCENT.toFloat(),
+                        steps = sliderSteps(RESOURCE_LIMIT_MIN_PERCENT),
                     )
                 }
             }

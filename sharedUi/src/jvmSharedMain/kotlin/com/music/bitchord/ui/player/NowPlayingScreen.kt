@@ -2696,12 +2696,23 @@ fun NowPlayingScreen(
                     background = { backgroundModifier ->
                         // The whole screen is the sheets' frost source: there is
                         // no full-bleed banner here to be it instead.
-                        fullArtworkBlurContent(
-                            backgroundModifier
-                                .recordBackdrop(backdropLayer, enabled = lyricPicker.picking)
-                                .hazeSource(playerHaze)
-                                .then(if (!frostOff) Modifier.hazeSource(queueHaze, zIndex = -1f) else Modifier),
-                        )
+                        val modifier = backgroundModifier
+                            .recordBackdrop(backdropLayer, enabled = lyricPicker.picking)
+                            .hazeSource(playerHaze)
+                            .then(if (!frostOff) Modifier.hazeSource(queueHaze, zIndex = -1f) else Modifier)
+                        if (playerTheme == PlayerTheme.LEGACY && !spotifyCanvasPresentation) {
+                            LegacyMeshBackdrop(
+                                imageUrl = remoteArt,
+                                canvasFrame = { canvasFrame.takeIf { canvasOwnsAmbient } },
+                                canvasKey = ambientCanvasKey,
+                                trackKey = song.videoId,
+                                modifier = modifier.fillMaxSize(),
+                                ambient = ambient,
+                                entry = coverEntry,
+                            )
+                        } else {
+                            fullArtworkBlurContent(modifier)
+                        }
                     },
                     artwork = { artworkModifier ->
                         LandscapeArtwork(
@@ -2993,7 +3004,7 @@ fun NowPlayingScreen(
                 // Default: the artwork's own mesh under the main player, with the
                 // blurred cover fading in over it for the lyrics and queue, which
                 // have no sleeve for a mesh to carry on from.
-                val legacyMeshBackdrop = !tabletArtworkBackdrop && !spotifyCanvasPresentation &&
+                val legacyMeshBackdrop = !spotifyCanvasPresentation &&
                     playerTheme == PlayerTheme.LEGACY
                 val artworkMeshBackdrop = !tabletArtworkBackdrop && playerTheme == PlayerTheme.DEFAULT
                 val fullArtworkBackdropAlpha by animateFloatAsState(
@@ -3219,13 +3230,13 @@ fun NowPlayingScreen(
                                 )
                             } else null,
                             // Frames only for a mesh that will use them.
-                            frameCapturePx = if (!standby && canvasOwnsAmbient && tintsOffClip && !fullscreen && !tabletArtworkBackdrop) {
+                            frameCapturePx = if (!standby && canvasOwnsAmbient && tintsOffClip && !fullscreen && (!tabletArtworkBackdrop || legacyMeshBackdrop)) {
                                 CANVAS_FRAME_CAPTURE_PX
                             } else {
                                 0
                             },
                             onFrameCaptured = {
-                                if (!standby && canvasOwnsAmbient && !fullscreen && !tabletArtworkBackdrop &&
+                                if (!standby && canvasOwnsAmbient && !fullscreen && (!tabletArtworkBackdrop || legacyMeshBackdrop) &&
                                     !lyricsOpen && !queueOpen && !queueDragging
                                 ) canvasFrame = it
                             },
@@ -3233,7 +3244,7 @@ fun NowPlayingScreen(
                             // Keeping this null also removes the old three-second GPU
                             // readback cadence from this provider alone.
                             refreshFrameEveryMs = if (
-                                standby || !canvasOwnsAmbient || fullscreen || tabletArtworkBackdrop || lyricsOpen || queueOpen ||
+                                standby || !canvasOwnsAmbient || fullscreen || (tabletArtworkBackdrop && !legacyMeshBackdrop) || lyricsOpen || queueOpen ||
                                 queueDragging || dockMoving
                             ) {
                                 null
@@ -4258,16 +4269,16 @@ fun NowPlayingScreen(
                                             },
                                             nowPlaying = true,
                                             organicReveal = if (standby) pair?.standbyReveal(!stillMoving()) else null,
-                                            frameCapturePx = if (!standby && canvasOwnsAmbient && tintsOffClip && !tabletArtworkBackdrop) {
+                                            frameCapturePx = if (!standby && canvasOwnsAmbient && tintsOffClip && (!tabletArtworkBackdrop || legacyMeshBackdrop)) {
                                                 CANVAS_FRAME_CAPTURE_PX
                                             } else 0,
                                             onFrameCaptured = {
-                                                if (!standby && canvasOwnsAmbient && !tabletArtworkBackdrop && !lyricsOpen && !queueOpen) {
+                                                if (!standby && canvasOwnsAmbient && (!tabletArtworkBackdrop || legacyMeshBackdrop) && !lyricsOpen && !queueOpen) {
                                                     canvasFrame = it
                                                 }
                                             },
                                             refreshFrameEveryMs = if (
-                                                standby || !canvasOwnsAmbient || tabletArtworkBackdrop || lyricsOpen || queueOpen || dockMoving
+                                                standby || !canvasOwnsAmbient || (tabletArtworkBackdrop && !legacyMeshBackdrop) || lyricsOpen || queueOpen || dockMoving
                                             ) null else meshRefreshMs,
                                             modifier = Modifier.fillMaxSize(),
                                         )
@@ -4539,13 +4550,27 @@ fun NowPlayingScreen(
                                             overflow = TextOverflow.Ellipsis,
                                             modifier = Modifier
                                                 .clickable {
+                                                    val credits = artistCredits(
+                                                        song.artist,
+                                                        song.artists,
+                                                        song.artistId,
+                                                    )
                                                     val choices = artistPickerChoices(
-                                                        artistCredits(song.artist, song.artists, song.artistId),
+                                                        song.artist,
+                                                        song.artists,
+                                                        song.artistId,
                                                     )
                                                     if (choices != null) {
                                                         artistPickerCredits = choices
                                                     } else {
-                                                        onOpenArtist(song.artistId, song.artist)
+                                                        // Open (or search) the lead by their own
+                                                        // name, never the whole byline: searching
+                                                        // "A, B & C" as one artist finds nobody.
+                                                        val lead = credits.firstOrNull()
+                                                        onOpenArtist(
+                                                            lead?.browseId ?: song.artistId,
+                                                            lead?.name ?: song.artist,
+                                                        )
                                                     }
                                                 },
                                         )

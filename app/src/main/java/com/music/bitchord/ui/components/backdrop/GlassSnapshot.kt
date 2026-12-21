@@ -7,6 +7,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.unit.IntSize
+import com.music.bitchord.ui.perf.RAM_LIMIT_GLASS_SNAPSHOT_FLOOR_BYTES
+import com.music.bitchord.ui.perf.ResourceBudget
+import com.music.bitchord.ui.perf.resourceLimitedBytes
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -89,8 +92,17 @@ fun glassSnapshotKey(
  */
 class GlassSnapshotCache<T : Any>(
     private val maxEntries: Int = DEFAULT_MAX_ENTRIES,
-    private val maxBytes: Long = DEFAULT_MAX_BYTES,
+    maxBytes: Long = DEFAULT_MAX_BYTES,
 ) {
+    var maxBytes: Long = maxBytes
+        private set
+
+    /** Lower or raise the budget; lowering evicts straight away so the memory is returned now. */
+    fun setMaxBytes(limit: Long) {
+        maxBytes = limit.coerceAtLeast(0L)
+        trimTo(maxEntries, maxBytes)
+    }
+
     private class Entry<T>(val value: T, val bytes: Long)
 
     private val entries = LinkedHashMap<GlassSnapshotKey, Entry<T>>(16, 0.75f, true)
@@ -165,6 +177,17 @@ object GlassSnapshotMemory {
     fun remove(key: GlassSnapshotKey) = cache.remove(key)
 
     fun clear() = cache.clear()
+
+    /** Applies the Beta RAM limit; lowering the budget evicts snapshots beyond it immediately. */
+    fun applyRamBudget(budget: ResourceBudget) {
+        cache.setMaxBytes(
+            resourceLimitedBytes(
+                baseBytes = GlassSnapshotCache.DEFAULT_MAX_BYTES,
+                budget = budget,
+                floorBytes = RAM_LIMIT_GLASS_SNAPSHOT_FLOOR_BYTES,
+            ),
+        )
+    }
 
     val sizeBytes: Long get() = cache.sizeBytes
     val size: Int get() = cache.size

@@ -355,6 +355,7 @@
     <string name="disable_blend_effects_subtitle">플레이어 아이콘, 텍스트, 어두운 메뉴를 앨범 아트 색으로 물들이지 않고 흰색으로 표시합니다</string>
     <string name="liquid_glass">Liquid Glass</string>
     <string name="liquid_glass_subtitle">플로팅 탐색 막대에 사실적인 유리 질감을 적용합니다. Android 12 이상, GPU 사용량 증가.</string>
+    <string name="liquid_glass_desktop">데스크톱 모드(Samsung DeX)에서 일시 중지됨 — 연결을 해제하면 자동으로 다시 켜집니다</string>
     <string name="liquid_glass_unavailable">Android 12 이상 필요</string>
     <string name="full_screen_cover_art">전체화면 커버 아트</string>
     <string name="player_theme">플레이어 테마</string>
@@ -1277,6 +1278,16 @@
     <string name="glass_optimize_beta">Beta</string>
     <string name="glass_optimize_subtitle">화면이 멈춰 있을 때 캐시된 렌더 스냅샷 사용</string>
     <string name="glass_optimize_active">활성 · 멈춤 시 스냅샷</string>
+    <string name="beta_resource_limits">CPU / GPU / RAM 제한</string>
+    <string name="beta_resource_limits_off">꺼짐(기본값) — 탭하여 CPU, GPU, RAM을 각각 제한</string>
+    <string name="beta_resource_limits_on">켜짐 — 앱 전체에 제한 적용 중</string>
+    <string name="beta_resource_cpu">CPU 제한</string>
+    <string name="beta_resource_cpu_subtitle">주사율과 분석 스레드 수를 낮춤</string>
+    <string name="beta_resource_gpu">GPU 제한</string>
+    <string name="beta_resource_gpu_subtitle">유리 해상도, 메시 효과, 블러를 낮춤</string>
+    <string name="beta_resource_gpu_subtitle_glass">Liquid Glass 켜짐 시 최소 60% — 유리 외관 유지</string>
+    <string name="beta_resource_ram">RAM 제한</string>
+    <string name="beta_resource_ram_subtitle">커버 캐시와 유리 스냅샷 크기를 줄임</string>
     <string name="glass_optimize_accept">동의하고 켜기</string>
     <string name="opened_file">열린 파일</string>
     <string name="sleep_timer_custom">사용자 지정</string>

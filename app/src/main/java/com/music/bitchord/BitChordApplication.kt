@@ -356,6 +356,19 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
             .allowHardware(!emulatedGpu)
             .build()
 
+    /** Coil's allowance before any Beta RAM limit trimmed it; read once so changes never compound. */
+    private var imageMemoryBaseBytes: Long = 0L
+
+    /**
+     * The Beta RAM limit's cover-cache lever: trims Coil's memory cache to the
+     * budget and lets it grow back to the full allowance when the limit is off.
+     */
+    fun applyImageMemoryLimit(budget: com.music.bitchord.ui.perf.ResourceBudget) {
+        val cache = SingletonImageLoader.get(this).memoryCache ?: return
+        if (imageMemoryBaseBytes <= 0L) imageMemoryBaseBytes = cache.maxSize
+        cache.trimToSize(com.music.bitchord.ui.perf.resourceLimitedBytes(imageMemoryBaseBytes, budget))
+    }
+
     /**
      * Whether graphics here go through an emulator's GL translator rather than
      * a real GPU driver — see [newImageLoader].

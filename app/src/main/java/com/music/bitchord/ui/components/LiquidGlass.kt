@@ -50,6 +50,8 @@ import com.music.bitchord.ui.components.backdrop.glassSnapshotKey
 import com.music.bitchord.ui.components.backdrop.drawBackdrop
 import com.music.bitchord.ui.perf.FeedClock
 import com.music.bitchord.ui.perf.GlassActivity
+import com.music.bitchord.ui.perf.ResourceBudget
+import com.music.bitchord.ui.perf.resourceLimitedScale
 import com.music.bitchord.ui.components.backdrop.effects.blur
 import com.music.bitchord.ui.components.backdrop.effects.colorControls
 import com.music.bitchord.ui.components.backdrop.effects.lens
@@ -293,8 +295,17 @@ fun Modifier.liquidGlass(
     val backdrop = LocalAppBackdrop.current
     val exportedBackdrop = LocalGlassExport.current
     val density = LocalDensity.current
-    val resolutionScale =
+    val resourceLimitsEnabled by AppSettings.resourceLimitsEnabled.collectAsStateWithLifecycle()
+    val resourceGpuLimit by AppSettings.resourceGpuLimit.collectAsStateWithLifecycle()
+    val baseResolutionScale =
         if (glassPerformance) GLASS_PERFORMANCE_RESOLUTION_SCALE else GLASS_RESOLUTION_SCALE
+    // Beta GPU limit: lowers the recording scale, floored at the glass performance
+    // resolution so Liquid Glass keeps its look while the limiter is on.
+    val resolutionScale = resourceLimitedScale(
+        baseScale = baseResolutionScale,
+        budget = ResourceBudget(enabled = resourceLimitsEnabled, gpuPercent = resourceGpuLimit),
+        liquidGlass = true,
+    )
     val blurPx = with(density) { BLUR_RADIUS_DP.dp.toPx() } * resolutionScale
     val lensHeightPx = with(density) { (LENS_HEIGHT * LENS_MAX_DP).dp.toPx() } * resolutionScale
     val lensAmountPx = with(density) { (LENS_AMOUNT * LENS_MAX_DP).dp.toPx() } * resolutionScale

@@ -944,6 +944,7 @@
 
     <string name="liquid_glass_subtitle">Эффект стекла на панели навигации. Только Android 12+.</string>
 
+    <string name="liquid_glass_desktop">Приостановлено в режиме рабочего стола (Samsung DeX) — включится снова после отключения</string>
     <string name="liquid_glass_unavailable">Требуется Android 12 или новее</string>
 
     <string name="listen_as">Слушать как</string>
@@ -1486,6 +1487,16 @@
     <string name="glass_optimize_beta">Beta</string>
     <string name="glass_optimize_subtitle">Использует кэшированный снимок рендера, когда экран неподвижен</string>
     <string name="glass_optimize_active">Активно · снимок при бездействии</string>
+    <string name="beta_resource_limits">Лимит CPU / GPU / RAM</string>
+    <string name="beta_resource_limits_off">Выключено (по умолчанию) — нажмите, чтобы ограничить CPU, GPU и RAM по отдельности</string>
+    <string name="beta_resource_limits_on">Включено — лимиты действуют во всём приложении</string>
+    <string name="beta_resource_cpu">Лимит CPU</string>
+    <string name="beta_resource_cpu_subtitle">Снижает частоту обновления и потоки анализа</string>
+    <string name="beta_resource_gpu">Лимит GPU</string>
+    <string name="beta_resource_gpu_subtitle">Снижает разрешение стекла, mesh-эффекты и размытие</string>
+    <string name="beta_resource_gpu_subtitle_glass">Минимум 60% при Liquid Glass — стекло сохраняет вид</string>
+    <string name="beta_resource_ram">Лимит RAM</string>
+    <string name="beta_resource_ram_subtitle">Уменьшает кэш обложек и снимки стекла</string>
     <string name="glass_optimize_accept">Принять и включить</string>
     <string name="remove_from_history">Удалить из истории</string>
     <string name="remove_from_history_failed">Не удалось удалить из истории</string>

@@ -236,6 +236,7 @@
     <string name="disable_blend_effects_subtitle">Muestra los iconos, el texto y los menús oscuros del reproductor en blanco, sin teñirlos con la portada</string>
     <string name="liquid_glass">Liquid Glass</string>
     <string name="liquid_glass_subtitle">Cristal refractante real en la barra de navegación flotante. Solo Android 12+; usa más GPU.</string>
+    <string name="liquid_glass_desktop">En pausa en modo escritorio (Samsung DeX): se reactiva al desconectar</string>
     <string name="liquid_glass_unavailable">Requiere Android 12 o posterior</string>
     <string name="full_screen_cover_art">Portada a pantalla completa</string>
     <string name="animated_cover_art">Portada animada</string>
@@ -1426,6 +1427,16 @@
     <string name="glass_optimize_beta">Beta</string>
     <string name="glass_optimize_subtitle">Usa una captura de render en caché cuando la pantalla está inactiva</string>
     <string name="glass_optimize_active">Activo · captura en caché al estar inactivo</string>
+    <string name="beta_resource_limits">Límite de CPU / GPU / RAM</string>
+    <string name="beta_resource_limits_off">Desactivado (predeterminado) — toca para limitar CPU, GPU y RAM por separado</string>
+    <string name="beta_resource_limits_on">Activado — los límites se aplican en toda la app</string>
+    <string name="beta_resource_cpu">Límite de CPU</string>
+    <string name="beta_resource_cpu_subtitle">Reduce la frecuencia de refresco y los hilos de análisis</string>
+    <string name="beta_resource_gpu">Límite de GPU</string>
+    <string name="beta_resource_gpu_subtitle">Reduce la resolución del cristal, efectos mesh y desenfoque</string>
+    <string name="beta_resource_gpu_subtitle_glass">Mínimo 60 % con Liquid Glass activo — el cristal conserva su aspecto</string>
+    <string name="beta_resource_ram">Límite de RAM</string>
+    <string name="beta_resource_ram_subtitle">Reduce la caché de portadas y las instantáneas de cristal</string>
     <string name="glass_optimize_accept">Aceptar y activar</string>
     <string name="remove_from_history">Quitar del historial</string>
     <string name="remove_from_history_failed">No se pudo quitar del historial</string>

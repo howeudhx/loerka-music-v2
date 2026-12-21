@@ -266,6 +266,7 @@
     <string name="disable_blend_effects_subtitle">Mostra icone, testo e menu scuri del player in bianco pieno invece di colorarli con la copertina</string>
     <string name="liquid_glass">Liquid Glass</string>
     <string name="liquid_glass_subtitle">Vetro rifrangente reale sulla barra di navigazione flottante. Solo Android 12+; usa più GPU.</string>
+    <string name="liquid_glass_desktop">In pausa in modalità desktop (Samsung DeX) — si riattiva alla disconnessione</string>
     <string name="liquid_glass_unavailable">Richiede Android 12 o versioni successive</string>
     <string name="full_screen_cover_art">Copertina a tutto schermo</string>
     <string name="animated_cover_art">Copertina animata</string>
@@ -1393,6 +1394,16 @@
     <string name="glass_optimize_beta">Beta</string>
     <string name="glass_optimize_subtitle">Usa uno snapshot di rendering memorizzato quando lo schermo è fermo</string>
     <string name="glass_optimize_active">Attivo · snapshot quando inattivo</string>
+    <string name="beta_resource_limits">Limite CPU / GPU / RAM</string>
+    <string name="beta_resource_limits_off">Spento (predefinito) — tocca per limitare CPU, GPU e RAM separatamente</string>
+    <string name="beta_resource_limits_on">Acceso — i limiti valgono in tutta l’app</string>
+    <string name="beta_resource_cpu">Limite CPU</string>
+    <string name="beta_resource_cpu_subtitle">Riduce frequenza di aggiornamento e thread di analisi</string>
+    <string name="beta_resource_gpu">Limite GPU</string>
+    <string name="beta_resource_gpu_subtitle">Riduce risoluzione del vetro, effetti mesh e sfocatura</string>
+    <string name="beta_resource_gpu_subtitle_glass">Minimo 60% con Liquid Glass attivo — il vetro mantiene l’aspetto</string>
+    <string name="beta_resource_ram">Limite RAM</string>
+    <string name="beta_resource_ram_subtitle">Riduce la cache delle copertine e gli snapshot del vetro</string>
     <string name="glass_optimize_accept">Accetta e attiva</string>
     <string name="remove_from_history">Rimuovi dalla cronologia</string>
     <string name="remove_from_history_failed">Impossibile rimuovere dalla cronologia</string>

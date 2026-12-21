@@ -242,6 +242,7 @@
     <string name="disable_blend_effects_subtitle">แสดงไอคอน ข้อความ และเมนูสีเข้มของเครื่องเล่นเป็นสีขาวล้วน แทนการย้อมด้วยสีจากปกอัลบั้ม</string>
     <string name="liquid_glass">Liquid Glass</string>
     <string name="liquid_glass_subtitle">กระจกหักเหแสงจริงบนแถบนำทางแบบลอย ใช้ได้เฉพาะ Android 12 ขึ้นไป และใช้ GPU มากขึ้น</string>
+    <string name="liquid_glass_desktop">ปิดชั่วคราวในโหมดเดสก์ท็อป (Samsung DeX) — กลับมาเปิดเองเมื่อยกเลิกการเชื่อมต่อ</string>
     <string name="liquid_glass_unavailable">ต้องใช้ Android 12 ขึ้นไป</string>
     <string name="full_screen_cover_art">ปกอัลบั้มเต็มจอ</string>
     <string name="animated_cover_art">ปกอัลบั้มเคลื่อนไหว</string>
@@ -1444,6 +1445,16 @@
     <string name="glass_optimize_beta">Beta</string>
     <string name="glass_optimize_subtitle">ใช้ภาพ Render Snapshot ที่แคชไว้เมื่อหน้าจอหยุดนิ่ง</string>
     <string name="glass_optimize_active">กำลังทำงาน · ใช้ Snapshot เมื่อหยุดนิ่ง</string>
+    <string name="beta_resource_limits">จำกัด CPU / GPU / RAM</string>
+    <string name="beta_resource_limits_off">ปิดอยู่ (ค่าเริ่มต้น) — แตะเพื่อจำกัด CPU, GPU และ RAM แยกกัน</string>
+    <string name="beta_resource_limits_on">เปิดใช้งานอยู่ — จำกัดการทำงานทั้งแอป</string>
+    <string name="beta_resource_cpu">จำกัด CPU</string>
+    <string name="beta_resource_cpu_subtitle">ลดอัตรารีเฟรชจอและเธรดวิเคราะห์เบื้องหลัง</string>
+    <string name="beta_resource_gpu">จำกัด GPU</string>
+    <string name="beta_resource_gpu_subtitle">ลดความละเอียด Liquid Glass เอฟเฟกต์ mesh และ blur</string>
+    <string name="beta_resource_gpu_subtitle_glass">ต่ำสุด 60% ขณะเปิด Liquid Glass — หน้าตาแก้วไม่เปลี่ยน</string>
+    <string name="beta_resource_ram">จำกัด RAM</string>
+    <string name="beta_resource_ram_subtitle">ลดขนาดแคชรูปปกและภาพ Liquid Glass</string>
     <string name="glass_optimize_accept">ยอมรับและเปิดใช้งาน</string>
     <string name="remove_from_history">นำออกจากประวัติ</string>
     <string name="remove_from_history_failed">นำออกจากประวัติไม่ได้</string>

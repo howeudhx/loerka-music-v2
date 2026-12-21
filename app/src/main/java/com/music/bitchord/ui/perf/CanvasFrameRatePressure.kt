@@ -8,8 +8,11 @@ import android.os.Build
 import android.os.PowerManager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.ui.player.CanvasPlaybackLimits
 
 /** Half the frames of a 60 fps cover: what a phone in battery saver can spare. */
@@ -37,10 +40,21 @@ internal fun pressureFrameRateCeiling(powerSave: Boolean): Int? =
 internal fun rememberCanvasFrameRatePressure() {
     val context = LocalContext.current
     val power = remember(context) { context.getSystemService(Context.POWER_SERVICE) as? PowerManager }
-    DisposableEffect(power, context) {
+    // A Beta CPU budget at or below 50% asks for the same half-rate cover decode
+    // battery saver does; above it the limit leaves clips at their source rate.
+    val resourceLimitsEnabled by AppSettings.resourceLimitsEnabled.collectAsStateWithLifecycle()
+    val resourceCpuLimit by AppSettings.resourceCpuLimit.collectAsStateWithLifecycle()
+    val cpuLimited = effectiveResourceLimitPercent(
+        enabled = resourceLimitsEnabled,
+        requestedPercent = resourceCpuLimit,
+        axis = ResourceAxis.CPU,
+        liquidGlass = false,
+    ) <= CPU_LIMIT_REDUCED_DETAIL_AT_OR_BELOW_PERCENT
+    DisposableEffect(power, context, cpuLimited) {
         if (power == null) return@DisposableEffect onDispose {}
         fun refresh() {
-            CanvasPlaybackLimits.pressureFrameRate = pressureFrameRateCeiling(power.isPowerSaveMode)
+            CanvasPlaybackLimits.pressureFrameRate =
+                pressureFrameRateCeiling(power.isPowerSaveMode || cpuLimited)
         }
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context?, intent: Intent?) = refresh()

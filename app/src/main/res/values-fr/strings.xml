@@ -917,6 +917,7 @@
 
     <string name="liquid_glass_subtitle">Effet de verre réfracté sur la barre flottante. Android 12+ uniquement.</string>
 
+    <string name="liquid_glass_desktop">Suspendu en mode bureau (Samsung DeX) — se réactive à la déconnexion</string>
     <string name="liquid_glass_unavailable">Nécessite Android 12 ou plus récent</string>
 
     <string name="listen_as">Écouter en tant que</string>
@@ -1455,6 +1456,16 @@
     <string name="glass_optimize_beta">Beta</string>
     <string name="glass_optimize_subtitle">Utilise un instantané de rendu en cache lorsque l\'écran est inactif</string>
     <string name="glass_optimize_active">Actif · instantané en cache au repos</string>
+    <string name="beta_resource_limits">Limite CPU / GPU / RAM</string>
+    <string name="beta_resource_limits_off">Désactivé (par défaut) — touchez pour limiter CPU, GPU et RAM séparément</string>
+    <string name="beta_resource_limits_on">Activé — les limites s’appliquent à toute l’app</string>
+    <string name="beta_resource_cpu">Limite CPU</string>
+    <string name="beta_resource_cpu_subtitle">Réduit la fréquence d’affichage et les threads d’analyse</string>
+    <string name="beta_resource_gpu">Limite GPU</string>
+    <string name="beta_resource_gpu_subtitle">Réduit la résolution du verre, les effets mesh et le flou</string>
+    <string name="beta_resource_gpu_subtitle_glass">Minimum 60 % avec Liquid Glass — le verre garde son aspect</string>
+    <string name="beta_resource_ram">Limite RAM</string>
+    <string name="beta_resource_ram_subtitle">Réduit le cache des pochettes et les instantanés de verre</string>
     <string name="glass_optimize_accept">Accepter et activer</string>
     <string name="remove_from_history">Retirer de l\'historique</string>
     <string name="remove_from_history_failed">Impossible de retirer de l\'historique</string>

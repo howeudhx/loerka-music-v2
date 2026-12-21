@@ -515,7 +515,7 @@ internal fun LandscapeCredits(
                 ArtistCreditsMarquee(
                     text = song.artist,
                     credits = remember(song.artist, song.artists, song.artistId) {
-                        artistCredits(song.artist, song.artists, song.artistId)
+                        bylineCredits(song.artist, song.artists, song.artistId)
                     },
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.W500),
                     color = artistColor,

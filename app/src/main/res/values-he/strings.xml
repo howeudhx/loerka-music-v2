@@ -925,6 +925,7 @@
 
     <string name="liquid_glass_subtitle">אפקט זכוכית בסרגל הניווט. Android 12+ בלבד.</string>
 
+    <string name="liquid_glass_desktop">מושהה במצב שולחן עבודה (Samsung DeX) — חוזר לפעול עם הניתוק</string>
     <string name="liquid_glass_unavailable">דורש Android 12 ומעלה</string>
 
     <string name="listen_as">האזן כ-</string>
@@ -1463,6 +1464,16 @@
     <string name="glass_optimize_beta">Beta</string>
     <string name="glass_optimize_subtitle">משתמש בתמונת רנדור שמורה במטמון כשהמסך אינו פעיל</string>
     <string name="glass_optimize_active">פעיל · תמונת מטמון במנוחה</string>
+    <string name="beta_resource_limits">הגבלת CPU / GPU / RAM</string>
+    <string name="beta_resource_limits_off">כבוי (ברירת מחדל) — הקישו כדי להגביל CPU, GPU ו-RAM בנפרד</string>
+    <string name="beta_resource_limits_on">פעיל — ההגבלות חלות על כל האפליקציה</string>
+    <string name="beta_resource_cpu">הגבלת CPU</string>
+    <string name="beta_resource_cpu_subtitle">מפחית קצב רענון ומספר תהליכי הניתוח</string>
+    <string name="beta_resource_gpu">הגבלת GPU</string>
+    <string name="beta_resource_gpu_subtitle">מפחית רזולוציית זכוכית, אפקטי mesh וטשטוש</string>
+    <string name="beta_resource_gpu_subtitle_glass">רצפה 60% כשהזכוכית פעילה — הזכוכית שומרת על המראה</string>
+    <string name="beta_resource_ram">הגבלת RAM</string>
+    <string name="beta_resource_ram_subtitle">מפחית את מטמון העטיפות ותמונות הזכוכית</string>
     <string name="glass_optimize_accept">קבל והפעל</string>
     <string name="remove_from_history">הסרה מההיסטוריה</string>
     <string name="remove_from_history_failed">לא ניתן להסיר מההיסטוריה</string>

@@ -86,11 +86,12 @@ import kotlinx.coroutines.withContext
  * The terms, rules and privacy notice a new person has to accept before the
  * app lets them in.
  *
- * The document ships as an asset and is versioned twice over: accepting it
- * records [VERSION] and the build's version code, so rewriting the document
- * and raising [VERSION], or shipping a new build, asks again on the next
- * launch instead of carrying an old consent forward.
+ * The document ships as an asset. Accepting it records [VERSION], and the
+ * gate opens only while nothing has been accepted yet: a fresh install sees
+ * it once, and later app updates or document revisions do not ask again.
  */
+internal fun termsGateOpen(acceptedVersion: Int): Boolean = acceptedVersion < 1
+
 internal object ServiceTerms {
 
     /** Raise when the shipped document changes in substance. */
@@ -194,12 +195,9 @@ internal fun buildTermsPage(blocks: List<TermsBlock>): TermsPage {
 internal fun ServiceTermsGate() {
     val context = LocalContext.current
     val acceptedTerms by AppSettings.acceptedServiceTermsVersion.collectAsStateWithLifecycle()
-    val acceptedBuild by AppSettings.acceptedServiceTermsBuild.collectAsStateWithLifecycle()
     var acceptedNow by remember { mutableStateOf(false) }
 
-    val thisBuild = BuildConfig.VERSION_CODE
-    val accepted = acceptedTerms >= ServiceTerms.VERSION && acceptedBuild >= thisBuild
-    if (acceptedNow || accepted) return
+    if (acceptedNow || !termsGateOpen(acceptedTerms)) return
 
     val document by produceState(initialValue = "", context) {
         value = withContext(Dispatchers.IO) { ServiceTerms.read(context) }

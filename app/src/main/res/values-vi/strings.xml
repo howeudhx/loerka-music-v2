@@ -252,6 +252,7 @@
     <string name="disable_blend_effects_subtitle">Hiển thị biểu tượng, chữ và menu tối của trình phát bằng màu trắng thay vì nhuộm theo ảnh bìa</string>
     <string name="liquid_glass">Kính lỏng (Liquid Glass)</string>
     <string name="liquid_glass_subtitle">Hiệu ứng kính khúc xạ trên thanh điều hướng nổi. Chỉ dành cho Android 12+; sử dụng nhiều GPU hơn.</string>
+    <string name="liquid_glass_desktop">Tạm tắt ở chế độ máy tính (Samsung DeX) — tự bật lại khi ngắt kết nối</string>
     <string name="liquid_glass_unavailable">Yêu cầu Android 12 trở lên</string>
     <string name="full_screen_cover_art">Ảnh bìa toàn màn hình</string>
     <string name="player_theme">Giao diện trình phát</string>
@@ -1371,6 +1372,16 @@
     <string name="glass_optimize_beta">Beta</string>
     <string name="glass_optimize_subtitle">Dùng ảnh chụp render đã lưu khi màn hình đứng yên</string>
     <string name="glass_optimize_active">Đang bật · ảnh chụp khi đứng yên</string>
+    <string name="beta_resource_limits">Giới hạn CPU / GPU / RAM</string>
+    <string name="beta_resource_limits_off">Tắt (mặc định) — chạm để giới hạn CPU, GPU và RAM riêng</string>
+    <string name="beta_resource_limits_on">Bật — giới hạn áp dụng toàn ứng dụng</string>
+    <string name="beta_resource_cpu">Giới hạn CPU</string>
+    <string name="beta_resource_cpu_subtitle">Giảm tần số làm mới và luồng phân tích</string>
+    <string name="beta_resource_gpu">Giới hạn GPU</string>
+    <string name="beta_resource_gpu_subtitle">Giảm độ phân giải kính, hiệu ứng mesh và làm mờ</string>
+    <string name="beta_resource_gpu_subtitle_glass">Tối thiểu 60% khi bật Liquid Glass — kính giữ nguyên vẻ ngoài</string>
+    <string name="beta_resource_ram">Giới hạn RAM</string>
+    <string name="beta_resource_ram_subtitle">Thu nhỏ bộ nhớ đệm ảnh bìa và ảnh kính</string>
     <string name="glass_optimize_accept">Chấp nhận và bật</string>
     <string name="remove_from_history">Xóa khỏi lịch sử</string>
     <string name="remove_from_history_failed">Không thể xóa khỏi lịch sử</string>

@@ -76,6 +76,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.music.bitchord.data.settings.AppSettings
+import com.music.bitchord.ui.perf.ResourceBudget
+import com.music.bitchord.ui.perf.resourceLimitedScale
 import com.music.bitchord.ui.components.backdrop.backdrops.SnapshotBackdrop
 import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.flow.first
@@ -175,6 +177,13 @@ fun Modifier.iosMenuPanel(
 ): Modifier {
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     val plain by AppSettings.disableBlendEffects.collectAsStateWithLifecycle()
+    val resourceLimitsEnabled by AppSettings.resourceLimitsEnabled.collectAsStateWithLifecycle()
+    val resourceGpuLimit by AppSettings.resourceGpuLimit.collectAsStateWithLifecycle()
+    val menuBackdropScale = resourceLimitedScale(
+        baseScale = MENU_BACKDROP_SCALE,
+        budget = ResourceBudget(enabled = resourceLimitsEnabled, gpuPercent = resourceGpuLimit),
+        liquidGlass = false,
+    )
     val blurs = translucent && !reduceDynamicBlur
     val backdropFrost = blurs && backdrop != null && isGlassSupported()
     val hazeFrost = blurs && !backdropFrost && hazeState != null
@@ -190,7 +199,7 @@ fun Modifier.iosMenuPanel(
         val style = remember(colors, fill) { menuFrost(colors.fill, alpha = fill.alpha) }
         shadowed.clip(IosMenuShape).optimizedHazeEffect(state = hazeState, style = style)
     } else if (backdropFrost) {
-        shadowed.menuBackdropFrost(backdrop, IosMenuShape, fill)
+        shadowed.menuBackdropFrost(backdrop, IosMenuShape, fill, menuBackdropScale)
     } else {
         shadowed.clip(IosMenuShape).background(fill)
     }
@@ -212,7 +221,12 @@ fun Modifier.iosMenuShadow(shape: Shape = IosMenuShape): Modifier = shadow(
  * [fill] — the panel's own, and the player's drawers' and popups', so the two
  * are one material (see [com.music.bitchord.ui.player.PlayerFrost]).
  */
-fun Modifier.menuBackdropFrost(backdrop: Backdrop, shape: Shape, fill: Color): Modifier = drawBackdrop(
+fun Modifier.menuBackdropFrost(
+    backdrop: Backdrop,
+    shape: Shape,
+    fill: Color,
+    scale: Float = MENU_BACKDROP_SCALE,
+): Modifier = drawBackdrop(
     backdrop = backdrop,
     shape = { shape },
     effects = {
@@ -226,7 +240,7 @@ fun Modifier.menuBackdropFrost(backdrop: Backdrop, shape: Shape, fill: Color): M
     onDrawSurface = { drawRect(fill) },
     // Sampled small: the blur hides the upscale, and the effect then runs over
     // a fraction of the pixels.
-    backdropScale = MENU_BACKDROP_SCALE,
+    backdropScale = scale,
 )
 
 private val MENU_BLUR = 24.dp

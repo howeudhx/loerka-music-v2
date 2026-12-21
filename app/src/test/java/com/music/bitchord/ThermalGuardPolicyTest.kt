@@ -150,4 +150,26 @@ class ThermalGuardPolicyTest {
         assertFalse(com.music.bitchord.ui.screens.UiLab.matches("KAWNEW-UI"))
         assertFalse(com.music.bitchord.ui.screens.UiLab.matches(""))
     }
+
+    @Test
+    fun `desktop mode is the desk ui mode or a second display, never a phone`() {
+        val normal = android.content.res.Configuration.UI_MODE_TYPE_NORMAL
+        val desk = android.content.res.Configuration.UI_MODE_TYPE_DESK
+        assertFalse(com.music.bitchord.ui.perf.isDesktopEnvironment(normal, normal, 0))
+        assertFalse(com.music.bitchord.ui.perf.isDesktopEnvironment(normal, null, 0))
+        assertTrue(com.music.bitchord.ui.perf.isDesktopEnvironment(desk, normal, 0))
+        assertTrue(com.music.bitchord.ui.perf.isDesktopEnvironment(normal, desk, 0))
+        assertTrue(com.music.bitchord.ui.perf.isDesktopEnvironment(normal, normal, 2))
+    }
+
+    @Test
+    fun `the desktop notice names DeX, the mode and the automatic restore`() {
+        val copy = com.music.bitchord.ui.screens.DevicePerformanceNoticeCopy
+        assertEquals("Device Performance Notice", copy.EYEBROW)
+        assertTrue(copy.HEAD.contains("หน้าจอภายนอก"))
+        assertTrue(copy.HIGHLIGHTS.contains("Samsung DeX"))
+        assertTrue(copy.HIGHLIGHTS.contains("Performance Conservation Mode"))
+        assertTrue(copy.RESTORE_NOTE.contains("อัตโนมัติ"))
+        assertEquals(6, copy.SECTIONS.size)
+    }
 }

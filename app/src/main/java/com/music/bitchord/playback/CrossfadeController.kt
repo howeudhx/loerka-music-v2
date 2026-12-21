@@ -238,6 +238,13 @@ class CrossfadeController(
     private val loudnessGain: (String) -> Float = { 1f },
     /** The session's playhead moved on purpose during a loop mix: a loop wrap (true) or a re-anchor (false). */
     private val onMixPositionJump: (wrapped: Boolean) -> Unit = {},
+    /**
+     * Whether the screen is on. Far from a transition the ticker backs off to
+     * [IDLE_FAR_SCREEN_OFF_STEP_MS] with the panel dark: the cue is still caught
+     * (the threshold is checked with room to spare), and playback in a pocket
+     * stops waking the main thread every second and a half.
+     */
+    private val screenInteractive: () -> Boolean = { true },
 ) {
 
     private enum class Phase {
@@ -971,7 +978,7 @@ class CrossfadeController(
             else -> player.duration.takeIf { it != C.TIME_UNSET && it > 0L } ?: return IDLE_STEP_MS
         }
         return if (startMs - player.currentPosition > IDLE_FAR_FROM_ARM_MS) {
-            IDLE_FAR_STEP_MS
+            if (screenInteractive()) IDLE_FAR_STEP_MS else IDLE_FAR_SCREEN_OFF_STEP_MS
         } else {
             IDLE_STEP_MS
         }
@@ -4586,6 +4593,8 @@ class CrossfadeController(
          */
         const val IDLE_FAR_FROM_ARM_MS = 15_000L
         const val IDLE_FAR_STEP_MS = 1_500L
+        /** Far from the arm point with the screen off: still 4× sooner than [IDLE_FAR_FROM_ARM_MS]. */
+        const val IDLE_FAR_SCREEN_OFF_STEP_MS = 5_000L
         const val IDLE_PAUSED_STEP_MS = 2_000L
 
         /**

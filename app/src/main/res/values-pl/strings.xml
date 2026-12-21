@@ -954,6 +954,7 @@
 
     <string name="liquid_glass_subtitle">Efekt szkła na pasku nawigacyjnym. Tylko Android 12+.</string>
 
+    <string name="liquid_glass_desktop">Wstrzymane w trybie pulpitu (Samsung DeX) — włączy się ponownie po odłączeniu</string>
     <string name="liquid_glass_unavailable">Wymaga systemu Android 12 lub nowszego</string>
 
     <string name="listen_as">Słuchaj jako</string>
@@ -1494,6 +1495,16 @@
     <string name="glass_optimize_beta">Beta</string>
     <string name="glass_optimize_subtitle">Używa zapisanego w pamięci zrzutu renderu, gdy ekran jest bezczynny</string>
     <string name="glass_optimize_active">Aktywne · zrzut przy bezczynności</string>
+    <string name="beta_resource_limits">Limit CPU / GPU / RAM</string>
+    <string name="beta_resource_limits_off">Wyłączone (domyślnie) — dotknij, aby osobno ograniczyć CPU, GPU i RAM</string>
+    <string name="beta_resource_limits_on">Włączone — limity działają w całej aplikacji</string>
+    <string name="beta_resource_cpu">Limit CPU</string>
+    <string name="beta_resource_cpu_subtitle">Obniża częstotliwość odświeżania i wątki analizy</string>
+    <string name="beta_resource_gpu">Limit GPU</string>
+    <string name="beta_resource_gpu_subtitle">Obniża rozdzielczość szkła, efekty mesh i rozmycie</string>
+    <string name="beta_resource_gpu_subtitle_glass">Minimum 60% przy włączonym Liquid Glass — szkło wygląda jak dotąd</string>
+    <string name="beta_resource_ram">Limit RAM</string>
+    <string name="beta_resource_ram_subtitle">Zmniejsza pamięć podręczną okładek i zrzutów szkła</string>
     <string name="glass_optimize_accept">Zaakceptuj i włącz</string>
     <string name="remove_from_history">Usuń z historii</string>
     <string name="remove_from_history_failed">Nie udało się usunąć z historii</string>

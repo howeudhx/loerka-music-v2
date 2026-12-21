@@ -1,8 +1,10 @@
 package com.music.bitchord.playback
 
 import android.app.PendingIntent
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioFormat
@@ -13,6 +15,7 @@ import android.net.Uri
 import android.widget.Toast
 import android.os.Bundle
 import android.os.Handler
+import android.os.PowerManager
 import android.os.SystemClock
 import com.music.bitchord.data.TelemetryProvenance
 import com.music.bitchord.data.CertificateStore
@@ -30,6 +33,7 @@ import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.Timeline
+import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.audio.AudioProcessor
@@ -982,6 +986,30 @@ class PlaybackService : MediaLibraryService() {
     private var serviceLyrics: List<LyricLine>? = null
     private var lastPublishedSubtitle: String? = null
     private var lyricsTickerJob: Job? = null
+
+    /**
+     * Whether the screen is on. With the screen off nothing reads the
+     * lock-screen lyric line, so the lyrics ticker sleeps until the panel is
+     * lit again rather than waking the main thread every few seconds for hours.
+     */
+    private fun screenInteractive(): Boolean =
+        (getSystemService(Context.POWER_SERVICE) as? PowerManager)?.isInteractive ?: true
+
+    /**
+     * Stops and restarts the lyric ticker and the crossfade backoff as the
+     * screen goes dark and comes back. Registered while the service lives.
+     */
+    private val screenPowerReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            when (intent?.action) {
+                Intent.ACTION_SCREEN_OFF -> stopLyricsTicker()
+                Intent.ACTION_SCREEN_ON -> {
+                    if (player?.isPlaying == true) startLyricsTicker()
+                    crossfade?.wake()
+                }
+            }
+        }
+    }
 
     /**
      * Everything the service books against the player it is currently on.
@@ -2035,6 +2063,15 @@ class PlaybackService : MediaLibraryService() {
         crossfade = controller
         QueueShuffle.isCrossfadeTransitioning = { crossfade?.isTransitioning() == true }
         controller.start()
+        ContextCompat.registerReceiver(
+            this,
+            screenPowerReceiver,
+            IntentFilter().apply {
+                addAction(Intent.ACTION_SCREEN_ON)
+                addAction(Intent.ACTION_SCREEN_OFF)
+            },
+            ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
 
         val initialSessionPlayer = newSessionPlayer(exoPlayer, controller)
         val facade = StableSessionPlayer(initialSessionPlayer)
@@ -2199,6 +2236,7 @@ class PlaybackService : MediaLibraryService() {
             active = { requireNotNull(player) },
             standby = { requireNotNull(spare) },
             onHandoff = ::adoptPlayer,
+            screenInteractive = ::screenInteractive,
             analysisFor = { item -> trackAnalyzer.analysisFor(item.mediaId) },
             requestAnalysis = { item, durationMs ->
                 item.localConfiguration?.uri?.let { uri ->
@@ -8793,6 +8831,7 @@ class PlaybackService : MediaLibraryService() {
 
 
     override fun onDestroy() {
+        runCatching { unregisterReceiver(screenPowerReceiver) }
         crossfade?.cancelAutoMixVisual()
         invalidateQueueUndo()
         queueUndoRestoreBatch = null
@@ -8914,6 +8953,10 @@ class PlaybackService : MediaLibraryService() {
         val trackDurationMs = (player?.duration ?: 0L).takeIf { it > 0 } ?: 0L
 
         serviceLyricsJob?.cancel()
+        // The previous track's lines must not stay on the lock screen while the
+        // new track's are being fetched.
+        serviceLyrics = null
+        updateLyricSubtitle()
         serviceLyricsJob = scope.launch(Dispatchers.IO) {
             val localUri = currentSong.localUri
             val embedded = localUri?.let { EmbeddedLyrics.forUri(this@PlaybackService, it) }
@@ -8934,6 +8977,7 @@ class PlaybackService : MediaLibraryService() {
                 lines = found?.lines?.takeIf(EmbeddedLyrics::isSynced) ?: embedded ?: found?.lines
             }
             withContext(Dispatchers.Main) {
+                if (player?.currentMediaItem?.mediaId != currentSong.videoId) return@withContext
                 serviceLyrics = lines
                 // Restarted, not just refreshed: the ticker was idling out of
                 // the way while there was nothing to show, and it has to pick
@@ -8952,6 +8996,10 @@ class PlaybackService : MediaLibraryService() {
         // lyric line ahead the loop is asleep for [LYRIC_TICK_IDLE_MS], and a
         // reused job would show the new track's first line that much late.
         lyricsTickerJob?.cancel()
+        lyricsTickerJob = null
+        // A dark panel has nobody reading the line. SCREEN_ON restarts the
+        // ticker, which brings the subtitle up to date on its first pass.
+        if (!screenInteractive()) return
         lyricsTickerJob = scope.launch(Dispatchers.Main) {
             while (isActive) {
                 updateLyricSubtitle()

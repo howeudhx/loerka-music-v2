@@ -916,6 +916,7 @@
 
     <string name="liquid_glass_subtitle">Echtes brechendes Glas auf der Navigationsleiste. Nur Android 12+.</string>
 
+    <string name="liquid_glass_desktop">Im Desktop-Modus (Samsung DeX) pausiert – wird nach dem Trennen automatisch wieder aktiviert</string>
     <string name="liquid_glass_unavailable">Erfordert Android 12 oder neuer</string>
 
     <string name="listen_as">Hören als</string>
@@ -1454,6 +1455,16 @@
     <string name="glass_optimize_beta">Beta</string>
     <string name="glass_optimize_subtitle">Nutzt einen zwischengespeicherten Render-Snapshot im Leerlauf</string>
     <string name="glass_optimize_active">Aktiv · Snapshot im Leerlauf</string>
+    <string name="beta_resource_limits">CPU- / GPU- / RAM-Limit</string>
+    <string name="beta_resource_limits_off">Aus (Standard) — tippen, um CPU, GPU und RAM getrennt zu begrenzen</string>
+    <string name="beta_resource_limits_on">An — Limits gelten in der ganzen App</string>
+    <string name="beta_resource_cpu">CPU-Limit</string>
+    <string name="beta_resource_cpu_subtitle">Senkt Bildwiederholrate und Analyse-Threads</string>
+    <string name="beta_resource_gpu">GPU-Limit</string>
+    <string name="beta_resource_gpu_subtitle">Senkt Glasauflösung, Mesh-Effekte und Unschärfe</string>
+    <string name="beta_resource_gpu_subtitle_glass">Untergrenze 60 % bei aktivem Liquid Glass — das Glas behält sein Aussehen</string>
+    <string name="beta_resource_ram">RAM-Limit</string>
+    <string name="beta_resource_ram_subtitle">Verkleinert Cover-Cache und Glas-Snapshots</string>
     <string name="glass_optimize_accept">Akzeptieren und aktivieren</string>
     <string name="remove_from_history">Aus dem Verlauf entfernen</string>
     <string name="remove_from_history_failed">Konnte nicht aus dem Verlauf entfernt werden</string>

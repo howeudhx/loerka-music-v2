@@ -39,6 +39,8 @@ import com.music.bitchord.data.model.SearchFilter
 import com.music.bitchord.data.model.SearchResult
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.sources.SourceResolver
+import com.music.bitchord.ui.perf.ResourceAxis
+import com.music.bitchord.ui.perf.resourceLimitedThreads
 import com.music.bitchord.data.sources.TrackMatcher
 import com.music.bitchord.playback.AudioCache
 import kotlinx.coroutines.CoroutineScope
@@ -190,7 +192,11 @@ class TrackAnalyzer(private val context: Context, private val cache: AudioCache)
      */
     private fun inferenceThreads(): Int {
         val preferred = AppSettings.automixPerformanceMode.value.inferenceThreads
-        return if (screenOffOnBattery()) 1.coerceAtMost(preferred) else preferred
+        val limited = resourceLimitedThreads(
+            preferred = preferred,
+            effectiveCpuPercent = AppSettings.resourceBudget().effective(ResourceAxis.CPU, liquidGlass = false),
+        )
+        return if (screenOffOnBattery()) 1.coerceAtMost(limited) else limited
     }
 
     private fun refreshPower() {

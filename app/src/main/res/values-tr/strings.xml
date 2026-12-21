@@ -248,6 +248,7 @@
     <string name="disable_blend_effects_subtitle">Oynatıcı simgelerini, metni ve koyu menüleri kapak rengiyle boyamak yerine düz beyaz gösterir</string>
     <string name="liquid_glass">Liquid Glass</string>
     <string name="liquid_glass_subtitle">Yüzen gezinme çubuğunda gerçek kırılan cam. Yalnızca Android 12+; daha fazla GPU kullanır.</string>
+    <string name="liquid_glass_desktop">Masaüstü modunda (Samsung DeX) duraklatıldı — bağlantı kesilince otomatik açılır</string>
     <string name="liquid_glass_unavailable">Android 12 veya daha yenisini gerektirir</string>
     <string name="full_screen_cover_art">Tam ekran kapak resmi</string>
     <string name="animated_cover_art">Hareketli kapak resmi</string>
@@ -1411,6 +1412,16 @@
     <string name="glass_optimize_beta">Beta</string>
     <string name="glass_optimize_subtitle">Ekran hareketsizken önbelleğe alınmış render anlık görüntüsünü kullanır</string>
     <string name="glass_optimize_active">Etkin · hareketsizken anlık görüntü</string>
+    <string name="beta_resource_limits">CPU / GPU / RAM sınırı</string>
+    <string name="beta_resource_limits_off">Kapalı (varsayılan) — CPU, GPU ve RAM’i ayrı ayrı sınırlamak için dokun</string>
+    <string name="beta_resource_limits_on">Açık — sınırlar tüm uygulamada geçerli</string>
+    <string name="beta_resource_cpu">CPU sınırı</string>
+    <string name="beta_resource_cpu_subtitle">Yenileme hızını ve analiz iş parçacıklarını düşürür</string>
+    <string name="beta_resource_gpu">GPU sınırı</string>
+    <string name="beta_resource_gpu_subtitle">Cam çözünürlüğünü, mesh efektlerini ve bulanıklığı düşürür</string>
+    <string name="beta_resource_gpu_subtitle_glass">Liquid Glass açıkken alt sınır %60 — cam görünümü korunur</string>
+    <string name="beta_resource_ram">RAM sınırı</string>
+    <string name="beta_resource_ram_subtitle">Kapak önbelleğini ve cam anlık görüntülerini küçültür</string>
     <string name="glass_optimize_accept">Kabul et ve etkinleştir</string>
     <string name="remove_from_history">Geçmişten kaldır</string>
     <string name="remove_from_history_failed">Geçmişten kaldırılamadı</string>

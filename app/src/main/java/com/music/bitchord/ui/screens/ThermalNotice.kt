@@ -157,7 +157,7 @@ object ThermalNoticeCopy {
  * the app's light and dark schemes: it is an alert about the phone, not a page
  * of the library, so it does not borrow the library's colours.
  */
-private object ThermalGuardStyle {
+internal object ThermalGuardStyle {
     val Ink = Color(0xFF101216)
     val Paper = Color(0xFFF2F4F7)
     val Heading = Color(0xFFFFFFFF)

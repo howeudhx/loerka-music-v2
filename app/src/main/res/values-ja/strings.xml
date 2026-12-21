@@ -1011,6 +1011,7 @@
 
     <string name="liquid_glass_subtitle">フローティング ナビゲーション バーの屈折ガラス効果。Android 12 以降のみ。</string>
 
+    <string name="liquid_glass_desktop">デスクトップモード（Samsung DeX）では一時停止中 — 切断すると自動で再開します</string>
     <string name="liquid_glass_unavailable">Android 12 以降が必要です</string>
 
 
@@ -1432,6 +1433,16 @@
     <string name="glass_optimize_beta">Beta</string>
     <string name="glass_optimize_subtitle">画面が静止している間はキャッシュされたレンダースナップショットを使用</string>
     <string name="glass_optimize_active">有効 · 静止時にスナップショット</string>
+    <string name="beta_resource_limits">CPU / GPU / RAM 制限</string>
+    <string name="beta_resource_limits_off">オフ（既定）— タップして CPU・GPU・RAM を個別に制限</string>
+    <string name="beta_resource_limits_on">オン — アプリ全体に制限を適用中</string>
+    <string name="beta_resource_cpu">CPU 制限</string>
+    <string name="beta_resource_cpu_subtitle">リフレッシュレートと解析スレッドを抑制</string>
+    <string name="beta_resource_gpu">GPU 制限</string>
+    <string name="beta_resource_gpu_subtitle">ガラス解像度・メッシュ効果・ブラーを抑制</string>
+    <string name="beta_resource_gpu_subtitle_glass">Liquid Glass 有効時は最低 60% — ガラスの見た目は維持</string>
+    <string name="beta_resource_ram">RAM 制限</string>
+    <string name="beta_resource_ram_subtitle">カバーキャッシュとガラースナップショットを縮小</string>
     <string name="glass_optimize_accept">同意して有効にする</string>
     <string name="remove_from_history">履歴から削除</string>
     <string name="remove_from_history_failed">履歴から削除できませんでした</string>

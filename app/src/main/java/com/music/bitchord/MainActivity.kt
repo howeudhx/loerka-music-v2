@@ -514,15 +514,44 @@ class MainActivity : AppCompatActivity() {
             val thermalReading by com.music.bitchord.ui.perf.ThermalGuard.reading.collectAsStateWithLifecycle()
             val thermalMode by com.music.bitchord.ui.perf.ThermalGuard.performanceMode.collectAsStateWithLifecycle()
             val savingMode = lowPerformance || thermalMode
-            val drawnLevel = com.music.bitchord.ui.perf.savingLevel(
-                lowPerformance = lowPerformance,
-                thermalMode = thermalMode,
-                requested = detailLevel,
+            // Beta CPU / GPU / RAM limit: off by default, and read as 100% while
+            // off so switching it off restores the app without touching sliders.
+            val resourceLimitsEnabled by AppSettings.resourceLimitsEnabled.collectAsStateWithLifecycle()
+            val resourceCpuLimit by AppSettings.resourceCpuLimit.collectAsStateWithLifecycle()
+            val resourceGpuLimit by AppSettings.resourceGpuLimit.collectAsStateWithLifecycle()
+            val resourceRamLimit by AppSettings.resourceRamLimit.collectAsStateWithLifecycle()
+            // A DeX session holds the glass off for as long as it lasts; the
+            // saved switch itself is never touched, so it returns on disconnect.
+            val liquidGlassRequested by AppSettings.liquidGlass.collectAsStateWithLifecycle()
+            val desktopMode = com.music.bitchord.ui.perf.rememberDesktopMode(this@MainActivity)
+            val liquidGlassEnabled = liquidGlassRequested && !desktopMode
+            val resourceBudget = com.music.bitchord.ui.perf.ResourceBudget(
+                enabled = resourceLimitsEnabled,
+                cpuPercent = resourceCpuLimit,
+                gpuPercent = resourceGpuLimit,
+                ramPercent = resourceRamLimit,
             )
+            val effectiveCpuLimit =
+                resourceBudget.effective(com.music.bitchord.ui.perf.ResourceAxis.CPU, liquidGlassEnabled)
+            val drawnLevel = com.music.bitchord.ui.perf.resourceLimitedDetailLevel(
+                requested = com.music.bitchord.ui.perf.savingLevel(
+                    lowPerformance = lowPerformance,
+                    thermalMode = thermalMode,
+                    requested = detailLevel,
+                ),
+                budget = resourceBudget,
+                liquidGlass = liquidGlassEnabled,
+            )
+            // The RAM budget sizes the two in-memory caches that can grow large
+            // on their own: glass render snapshots and Coil's cover cache.
+            val appContext = LocalContext.current.applicationContext
+            LaunchedEffect(resourceBudget) {
+                GlassSnapshotMemory.applyRamBudget(resourceBudget)
+                (appContext as? BitChordApplication)?.applyImageMemoryLimit(resourceBudget)
+            }
             // A saving or warming phone decodes canvas clips at 30 fps, not the
             // source's rate; see [com.music.bitchord.ui.perf.rememberCanvasFrameRatePressure].
             rememberCanvasFrameRatePressure()
-            val liquidGlassEnabled by AppSettings.liquidGlass.collectAsStateWithLifecycle()
             val searchLiquidGlassEnabled by AppSettings.searchLiquidGlass.collectAsStateWithLifecycle()
             val iosOverscrollFactory = rememberIosOverscrollFactory()
             val performanceRefreshRate by AppSettings.performanceRefreshRate.collectAsStateWithLifecycle()
@@ -531,7 +560,10 @@ class MainActivity : AppCompatActivity() {
             // that happened to run first: saver on drops the request, saver off
             // asks for the user's own rate again, so the panel never stays at
             // the rate the saver left it on.
-            val supportedRates = composeView.display?.supportedPerformanceRefreshRates().orEmpty()
+            var displayRevision by remember { mutableIntStateOf(0) }
+            val supportedRates = remember(composeView, displayRevision) {
+                composeView.display?.supportedPerformanceRefreshRates().orEmpty()
+            }
             // While the heat/battery mode is on the panel is held at a fixed
             // rate: 85Hz on a 120Hz-or-faster display, 60Hz elsewhere, and 60Hz
             // whatever the panel when the battery itself is low.
@@ -539,7 +571,7 @@ class MainActivity : AppCompatActivity() {
                 panelMax = supportedRates.maxOrNull() ?: 0,
                 lowBattery = com.music.bitchord.ui.perf.ThermalPolicy.isLowBattery(thermalReading.batteryPercent),
             )
-            val refreshRequest = thermalLock?.let { RefreshRequest(hertz = it, powerSavingsBalanced = false) }
+            val baseRefreshRequest = thermalLock?.let { RefreshRequest(hertz = it, powerSavingsBalanced = false) }
                 ?: refreshRequestFor(
                     highPerformance = highPerformance,
                     preferredRate = performanceRefreshRate,
@@ -547,6 +579,11 @@ class MainActivity : AppCompatActivity() {
                     batterySaver = batterySaver,
                     supportedRates = supportedRates,
                 )
+            val refreshRequest = com.music.bitchord.ui.perf.refreshRequestWithCpuLimit(
+                request = baseRefreshRequest,
+                effectiveCpuPercent = effectiveCpuLimit,
+                supportedRates = supportedRates,
+            )
             LaunchedEffect(refreshRequest, composeView) {
                 applyPerformanceMode(refreshRequest, composeView)
             }
@@ -565,7 +602,10 @@ class MainActivity : AppCompatActivity() {
                     override fun onDisplayAdded(displayId: Int) = Unit
                     override fun onDisplayRemoved(displayId: Int) = Unit
                     override fun onDisplayChanged(displayId: Int) {
-                        composeView.post { report() }
+                        composeView.post {
+                            report()
+                            displayRevision++
+                        }
                     }
                 }
                 displayManager?.registerDisplayListener(listener, handler)
@@ -615,6 +655,7 @@ class MainActivity : AppCompatActivity() {
                 // the certificate page's secret code opens. Both are dialogs, so
                 // they sit over whatever page is up.
                 com.music.bitchord.ui.screens.ThermalGuardNotice()
+                com.music.bitchord.ui.screens.DevicePerformanceNoticeHost()
                 com.music.bitchord.ui.screens.UiLabHost()
                 // The glass stays on under the full player. It was switched off
                 // there to save the blur a page nobody can see is not paying for,

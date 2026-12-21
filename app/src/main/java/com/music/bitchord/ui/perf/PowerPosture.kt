@@ -51,6 +51,9 @@ fun detailLevelFor(lowPerformance: Boolean, batterySaver: Boolean): DetailLevel 
  * not by halving the frame rate of the thing on screen.
  *
  * @param supportedRates the panel's own modes, ascending.
+ * @param cpuLimitPercent the effective Beta CPU limit (100 when the limiter is
+ *   off); below its thresholds the chosen rate is capped, see
+ *   [refreshRequestWithCpuLimit].
  */
 fun refreshRequestFor(
     highPerformance: Boolean,
@@ -58,12 +61,16 @@ fun refreshRequestFor(
     lowPerformance: Boolean,
     batterySaver: Boolean,
     supportedRates: List<Int>,
-): RefreshRequest = when {
-    // A detached view has no display and no modes to choose from: ask nothing
-    // rather than ask for the fallback that [cappedRefreshRate] returns.
-    supportedRates.isEmpty() -> RefreshRequest.Default
-    batterySaver -> RefreshRequest.Default
-    lowPerformance -> RefreshRequest(supportedRates.cappedRefreshRate(LOW_POWER_REFRESH_RATE_CAP), false)
-    highPerformance -> RefreshRequest(supportedRates.nearestRefreshRate(preferredRate), false)
-    else -> RefreshRequest(supportedRates.max(), false)
+    cpuLimitPercent: Int = RESOURCE_LIMIT_MAX_PERCENT,
+): RefreshRequest {
+    val request = when {
+        // A detached view has no display and no modes to choose from: ask nothing
+        // rather than ask for the fallback that [cappedRefreshRate] returns.
+        supportedRates.isEmpty() -> RefreshRequest.Default
+        batterySaver -> RefreshRequest.Default
+        lowPerformance -> RefreshRequest(supportedRates.cappedRefreshRate(LOW_POWER_REFRESH_RATE_CAP), false)
+        highPerformance -> RefreshRequest(supportedRates.nearestRefreshRate(preferredRate), false)
+        else -> RefreshRequest(supportedRates.max(), false)
+    }
+    return refreshRequestWithCpuLimit(request, cpuLimitPercent, supportedRates)
 }

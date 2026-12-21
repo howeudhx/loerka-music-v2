@@ -404,18 +404,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             videoId, sources, AppSettings.lyricsSourceOrder.value, AppSettings.prioritizeSyllableSync.value,
         )
         if (lyricsFor == key) return
-        // The duration lands a beat after the track, and a database match needs
-        // it. Turned away here rather than inside the job below: claiming the
-        // lookup first and giving it up asynchronously means the very re-trigger
-        // that carries the duration can arrive while the claim still stands, be
-        // dropped as a duplicate, and leave the track marked as being looked up
-        // by nobody — which is what left a paused track loading for ever, since
-        // pausing is when the duration is most likely to arrive a frame late.
-        if (localUri == null && durationMs <= 0L) return
-        lyricsFor = key
+        // Drop the previous track's lines the moment the track changes, before
+        // any gate below can return: while the new track is still loading its
+        // duration, showing the old song's lyrics is simply wrong.
         lyricsGeneration += 1
         val generation = lyricsGeneration
-        currentLyricsRequest = LyricsRequest(videoId, title, artist, durationMs, album)
         selectedLyricsSource = null
         manualLyricsJobs.values.forEach(Job::cancel)
         manualLyricsJobs.clear()
@@ -425,6 +418,20 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         _lyrics.value = null
         _lyricsSource.value = null
         lyricsJob?.cancel()
+        // The duration lands a beat after the track, and a database match needs
+        // it. Turned away here rather than inside the job below: claiming the
+        // lookup first and giving it up asynchronously means the very re-trigger
+        // that carries the duration can arrive while the claim still stands, be
+        // dropped as a duplicate, and leave the track marked as being looked up
+        // by nobody — which is what left a paused track loading for ever, since
+        // pausing is when the duration is most likely to arrive a frame late.
+        if (localUri == null && durationMs <= 0L) {
+            lyricsFor = null
+            _lyricsChecked.value = false
+            return
+        }
+        lyricsFor = key
+        currentLyricsRequest = LyricsRequest(videoId, title, artist, durationMs, album)
         if (sources.isEmpty()) {
             // Switched off, or every source unticked. Nothing to look up, and
             // nothing to say about it — the player drops the lyric strip
@@ -469,6 +476,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 },
                 onSourceCancelled = { source -> providerCancelled(generation, source) },
             )
+            if (generation != lyricsGeneration) return@launch
             val picked = selectedLyricsSource?.let(lyricsProviderResults::get)
             // The file's own words beat a stranger's untimed copy; only timing,
             // or a provider the listener picked by hand, displaces them.

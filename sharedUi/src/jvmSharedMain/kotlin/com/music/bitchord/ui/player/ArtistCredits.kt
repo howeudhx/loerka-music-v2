@@ -4,6 +4,7 @@ import com.music.bitchord.data.model.ArtistCredit
 import com.music.bitchord.data.model.ArtistNameIndex
 import com.music.bitchord.data.model.ArtistRef
 import com.music.bitchord.data.model.CreditJoiner
+import com.music.bitchord.data.model.normalizedArtistName
 
 /**
  * The credits to draw for a track, and how the line is cut into the stretches
@@ -47,6 +48,57 @@ fun artistPickerChoices(credits: List<ArtistCredit>): List<ArtistCredit>? =
     credits.takeIf { it.size > 2 }
 
 /**
+ * The same question asked for a byline that may name more people than YouTube
+ * linked. A collaboration's watch queue can link only two of the three names the
+ * line carries; opening the lead alone puts the whole line in the page title
+ * and, with no id, searches for the line as one name — which finds nobody.
+ * Everyone written on the line is therefore offered, in reading order, and the
+ * names without a link stay search-only so nothing pretends to have a page.
+ */
+fun artistPickerChoices(
+    artist: String,
+    artists: List<ArtistRef>,
+    primaryArtistId: String?,
+): List<ArtistCredit>? =
+    artistPickerChoices(bylineCredits(artist, artists, primaryArtistId))
+
+/** [artistCredits] plus every other name the line itself carries, in reading order. */
+fun bylineCredits(
+    artist: String,
+    artists: List<ArtistRef>,
+    primaryArtistId: String?,
+): List<ArtistCredit> =
+    withLineNames(artist, artistCredits(artist, artists, primaryArtistId), primaryArtistId)
+
+private fun withLineNames(
+    line: String,
+    credits: List<ArtistCredit>,
+    primaryArtistId: String?,
+): List<ArtistCredit> {
+    val names = line.trim().split(CREDIT_SEPARATOR).map { it.trim() }.filter { it.isNotEmpty() }
+    if (names.size < 2) return credits
+    val unplaced = credits.toMutableList()
+    val out = mutableListOf<ArtistCredit>()
+    names.forEach { name ->
+        val hit = unplaced.firstOrNull {
+            normalizedArtistName(it.name) == normalizedArtistName(name)
+        }
+        if (hit != null) {
+            unplaced.remove(hit)
+            out += hit
+        } else {
+            out += ArtistCredit(
+                name = name,
+                // The track's own id belongs to the lead, and to nobody else.
+                browseId = if (out.isEmpty()) primaryArtistId else null,
+            )
+        }
+    }
+    out += unplaced
+    return out
+}
+
+/**
  * A credit line split into the people it credits, for rows that state no
  * per-artist links and that nothing else in the session has linked either.
  *
@@ -55,7 +107,7 @@ fun artistPickerChoices(credits: List<ArtistCredit>): List<ArtistCredit>? =
  * each fragment. Every credit it produces is marked as having no page of its own,
  * so nothing pretends otherwise and the reader's own search decides.
  *
- * The split is taken by exactly the rule BprimaryArtist()B uses — the same
+ * The split is taken by exactly the rule `primaryArtist()` uses — the same
  * separators, the same order, the same trim — so the browse id a track carries
  * for its main artist is never handed to a different name. The first credit is
  * that name and keeps the id; the rest have none.

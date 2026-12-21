@@ -895,6 +895,7 @@
 
     <string name="liquid_glass_subtitle">浮动导航栏上的折射玻璃效果。仅限 Android 12+；会占用更多 GPU。</string>
 
+    <string name="liquid_glass_desktop">桌面模式（Samsung DeX）下暂停 — 断开连接后自动恢复</string>
     <string name="liquid_glass_unavailable">需要 Android 12 或更高版本</string>
 
     <string name="listen_as">以该身份收听</string>
@@ -1431,6 +1432,16 @@
     <string name="glass_optimize_beta">Beta</string>
     <string name="glass_optimize_subtitle">屏幕静止时使用缓存的渲染快照</string>
     <string name="glass_optimize_active">已启用 · 静止时使用快照</string>
+    <string name="beta_resource_limits">CPU / GPU / 内存限制</string>
+    <string name="beta_resource_limits_off">关闭（默认）— 点击分别限制 CPU、GPU 和内存</string>
+    <string name="beta_resource_limits_on">开启 — 限制应用于整个应用</string>
+    <string name="beta_resource_cpu">CPU 限制</string>
+    <string name="beta_resource_cpu_subtitle">降低刷新率和分析线程数</string>
+    <string name="beta_resource_gpu">GPU 限制</string>
+    <string name="beta_resource_gpu_subtitle">降低玻璃分辨率、网格效果和模糊</string>
+    <string name="beta_resource_gpu_subtitle_glass">开启 Liquid Glass 时下限为 60% — 玻璃外观保持不变</string>
+    <string name="beta_resource_ram">内存限制</string>
+    <string name="beta_resource_ram_subtitle">缩小封面缓存和玻璃快照缓存</string>
     <string name="glass_optimize_accept">接受并启用</string>
     <string name="remove_from_history">从历史记录中移除</string>
     <string name="remove_from_history_failed">无法从历史记录中移除</string>

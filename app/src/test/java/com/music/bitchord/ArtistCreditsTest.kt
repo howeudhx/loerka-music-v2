@@ -8,6 +8,7 @@ import com.music.bitchord.data.model.creditSegments
 import com.music.bitchord.data.scrobbling.primaryArtist
 import com.music.bitchord.ui.player.artistCredits
 import com.music.bitchord.ui.player.artistPickerChoices
+import com.music.bitchord.ui.player.bylineCredits
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Assert.assertNull
@@ -266,5 +267,47 @@ class ArtistCreditsTest {
             listOf("Anitta", "Shakira", "Cardi B"),
             artistPickerChoices(credits)?.map { it.name },
         )
+    }
+
+    @Test
+    fun `a byline naming three with only two linked still offers all three`() {
+        val choices = artistPickerChoices(
+            artist = "BedeoSa, 2115, Flexxy",
+            artists = listOf(ArtistRef("BedeoSa", "UC_a"), ArtistRef("2115", "UC_b")),
+            primaryArtistId = "UC_a",
+        )
+        assertEquals(listOf("BedeoSa", "2115", "Flexxy"), choices?.map { it.name })
+        assertEquals(listOf("UC_a", "UC_b", null), choices?.map { it.browseId })
+    }
+
+    @Test
+    fun `an unlinked third name is search-only and the track id stays with the lead`() {
+        val credits = bylineCredits(
+            artist = "BedeoSa, 2115, Flexxy",
+            artists = listOf(ArtistRef("2115", "UC_b")),
+            primaryArtistId = "UC_a",
+        )
+        assertEquals(listOf("BedeoSa", "2115", "Flexxy"), credits.map { it.name })
+        assertEquals("UC_a", credits[0].browseId)
+        assertEquals("UC_b", credits[1].browseId)
+        assertNull("a name nobody linked must not borrow a page", credits[2].browseId)
+    }
+
+    @Test
+    fun `a two-name line keeps the direct tap even when one name is unlinked`() {
+        assertNull(
+            artistPickerChoices(
+                artist = "Anitta & Shakira",
+                artists = listOf(ArtistRef("Anitta", "UC_anitta")),
+                primaryArtistId = "UC_anitta",
+            ),
+        )
+        val credits = bylineCredits(
+            artist = "Anitta & Shakira",
+            artists = listOf(ArtistRef("Anitta", "UC_anitta")),
+            primaryArtistId = "UC_anitta",
+        )
+        assertEquals(listOf("Anitta", "Shakira"), credits.map { it.name })
+        assertEquals("Anitta", credits.first().name)
     }
 }

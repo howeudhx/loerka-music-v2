@@ -518,20 +518,10 @@ object AppSettings {
     /**
      * The version of the pre-launch agreement the user accepted, 0 when none.
      *
-     * Stored as the document's version rather than a boolean so a rewritten
-     * document asks again instead of being accepted on an old read: the gate
-     * compares this against
-     * [com.music.bitchord.ui.screens.ServiceTerms.VERSION] on every launch.
+     * The gate is shown only on a fresh install, while this is still 0; an
+     * accepted value stays put across app updates.
      */
     val acceptedServiceTermsVersion = MutableStateFlow(0)
-
-    /**
-     * The app version code that agreement was accepted on, 0 when none.
-     *
-     * Kept beside the document version so every new build asks once more: the
-     * gate opens while this is below [BuildConfig.VERSION_CODE].
-     */
-    val acceptedServiceTermsBuild = MutableStateFlow(0)
 
     /** Requests a sustained high-refresh UI. Off keeps Android's automatic policy. */
     val highPerformanceMode = MutableStateFlow(false)
@@ -546,6 +536,30 @@ object AppSettings {
      * and applied live — nothing here needs a restart.
      */
     val lowPerformance = MutableStateFlow(false)
+
+    /**
+     * Beta CPU / GPU / RAM limit master switch, off by default. One slider per
+     * axis; the values are kept while off and read 100% until it is switched on.
+     */
+    val resourceLimitsEnabled = MutableStateFlow(false)
+
+    /** CPU budget percent while [resourceLimitsEnabled] is on. */
+    val resourceCpuLimit = MutableStateFlow(com.music.bitchord.ui.perf.DEFAULT_RESOURCE_LIMIT_PERCENT)
+
+    /** GPU budget percent while [resourceLimitsEnabled] is on. */
+    val resourceGpuLimit = MutableStateFlow(com.music.bitchord.ui.perf.DEFAULT_RESOURCE_LIMIT_PERCENT)
+
+    /** RAM budget percent while [resourceLimitsEnabled] is on. */
+    val resourceRamLimit = MutableStateFlow(com.music.bitchord.ui.perf.DEFAULT_RESOURCE_LIMIT_PERCENT)
+
+    /** The limiter's saved state read in one value; see [com.music.bitchord.ui.perf.ResourceBudget]. */
+    fun resourceBudget(): com.music.bitchord.ui.perf.ResourceBudget =
+        com.music.bitchord.ui.perf.ResourceBudget(
+            enabled = resourceLimitsEnabled.value,
+            cpuPercent = resourceCpuLimit.value,
+            gpuPercent = resourceGpuLimit.value,
+            ramPercent = resourceRamLimit.value,
+        )
 
     /** Stop playback when the app is swiped away from the recent apps screen. */
     val stopOnTaskRemoved = MutableStateFlow(true)
@@ -1241,11 +1255,20 @@ object AppSettings {
         reduceAnimation.value = reduceAnimationByUser || systemAnimationsOff
         onboardingComplete.value = prefs.getBoolean(KEY_ONBOARDING_COMPLETE, false)
         acceptedServiceTermsVersion.value = prefs.getInt(KEY_SERVICE_TERMS_VERSION, 0)
-        acceptedServiceTermsBuild.value = prefs.getInt(KEY_SERVICE_TERMS_BUILD, 0)
         highPerformanceMode.value = prefs.getBoolean(KEY_HIGH_PERFORMANCE_MODE, false)
         lowPerformance.value = prefs.getBoolean(KEY_LOW_PERFORMANCE, false)
         performanceRefreshRate.value = normalizePerformanceRefreshRate(
             prefs.getInt(KEY_PERFORMANCE_REFRESH_RATE, DEFAULT_PERFORMANCE_REFRESH_RATE),
+        )
+        resourceLimitsEnabled.value = prefs.getBoolean(KEY_RESOURCE_LIMITS_ENABLED, false)
+        resourceCpuLimit.value = com.music.bitchord.ui.perf.normalizeResourceLimitPercent(
+            prefs.getInt(KEY_RESOURCE_CPU_LIMIT, com.music.bitchord.ui.perf.DEFAULT_RESOURCE_LIMIT_PERCENT),
+        )
+        resourceGpuLimit.value = com.music.bitchord.ui.perf.normalizeResourceLimitPercent(
+            prefs.getInt(KEY_RESOURCE_GPU_LIMIT, com.music.bitchord.ui.perf.DEFAULT_RESOURCE_LIMIT_PERCENT),
+        )
+        resourceRamLimit.value = com.music.bitchord.ui.perf.normalizeResourceLimitPercent(
+            prefs.getInt(KEY_RESOURCE_RAM_LIMIT, com.music.bitchord.ui.perf.DEFAULT_RESOURCE_LIMIT_PERCENT),
         )
         stopOnTaskRemoved.value = prefs.getBoolean(KEY_STOP_ON_TASK_REMOVED, true)
         hideVolumeBar.value = prefs.getBoolean(KEY_HIDE_VOLUME_BAR, false)
@@ -1729,10 +1752,8 @@ object AppSettings {
 
     fun acceptServiceTerms(version: Int) {
         acceptedServiceTermsVersion.value = version
-        acceptedServiceTermsBuild.value = BuildConfig.VERSION_CODE
         prefs.edit()
             .putInt(KEY_SERVICE_TERMS_VERSION, version)
-            .putInt(KEY_SERVICE_TERMS_BUILD, BuildConfig.VERSION_CODE)
             .apply()
     }
 
@@ -1914,6 +1935,30 @@ object AppSettings {
     fun setPerformanceRefreshRate(value: Int) {        val normalized = normalizePerformanceRefreshRate(value)
         performanceRefreshRate.value = normalized
         prefs.edit().putInt(KEY_PERFORMANCE_REFRESH_RATE, normalized).apply()
+    }
+
+    /** Beta CPU / GPU / RAM limit master switch. Off restores the app exactly; sliders stay as set. */
+    fun setResourceLimitsEnabled(value: Boolean) {
+        resourceLimitsEnabled.value = value
+        prefs.edit().putBoolean(KEY_RESOURCE_LIMITS_ENABLED, value).apply()
+    }
+
+    fun setResourceCpuLimit(value: Int) {
+        val normalized = com.music.bitchord.ui.perf.normalizeResourceLimitPercent(value)
+        resourceCpuLimit.value = normalized
+        prefs.edit().putInt(KEY_RESOURCE_CPU_LIMIT, normalized).apply()
+    }
+
+    fun setResourceGpuLimit(value: Int) {
+        val normalized = com.music.bitchord.ui.perf.normalizeResourceLimitPercent(value)
+        resourceGpuLimit.value = normalized
+        prefs.edit().putInt(KEY_RESOURCE_GPU_LIMIT, normalized).apply()
+    }
+
+    fun setResourceRamLimit(value: Int) {
+        val normalized = com.music.bitchord.ui.perf.normalizeResourceLimitPercent(value)
+        resourceRamLimit.value = normalized
+        prefs.edit().putInt(KEY_RESOURCE_RAM_LIMIT, normalized).apply()
     }
 
     fun setLyricsBlur(value: Boolean) {
@@ -2810,10 +2855,13 @@ object AppSettings {
     private const val KEY_REDUCE_ANIMATION = "reduce_animation"
     private const val KEY_ONBOARDING_COMPLETE = "onboarding_complete"
     private const val KEY_SERVICE_TERMS_VERSION = "service_terms_version"
-    private const val KEY_SERVICE_TERMS_BUILD = "service_terms_build"
     private const val KEY_HIGH_PERFORMANCE_MODE = "high_performance_mode"
     private const val KEY_LOW_PERFORMANCE = "low_performance_mode"
     private const val KEY_PERFORMANCE_REFRESH_RATE = "performance_refresh_rate"
+    private const val KEY_RESOURCE_LIMITS_ENABLED = "resource_limits_enabled"
+    private const val KEY_RESOURCE_CPU_LIMIT = "resource_cpu_limit"
+    private const val KEY_RESOURCE_GPU_LIMIT = "resource_gpu_limit"
+    private const val KEY_RESOURCE_RAM_LIMIT = "resource_ram_limit"
     private const val KEY_STOP_ON_TASK_REMOVED = "stop_on_task_removed"
     private const val KEY_HIDE_VOLUME_BAR = "hide_volume_bar"
     private const val KEY_HIDE_STATUS_BAR_IN_PLAYER = "hide_status_bar_in_player"

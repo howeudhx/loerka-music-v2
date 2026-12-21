@@ -916,6 +916,7 @@
 
     <string name="liquid_glass_subtitle">नेविगेशन बार पर ग्लास प्रभाव। केवल Android 12+।</string>
 
+    <string name="liquid_glass_desktop">डेस्कटॉप मोड (Samsung DeX) में रुका हुआ — डिस्कनेक्ट करने पर अपने आप वापस चालू होगा</string>
     <string name="liquid_glass_unavailable">Android 12 या नए की आवश्यकता है</string>
 
     <string name="listen_as">इस रूप में सुनें</string>
@@ -1454,6 +1455,16 @@
     <string name="glass_optimize_beta">Beta</string>
     <string name="glass_optimize_subtitle">स्क्रीन स्थिर रहने पर कैश्ड रेंडर स्नैपशॉट का उपयोग करता है</string>
     <string name="glass_optimize_active">सक्रिय · स्थिर रहने पर स्नैपशॉट</string>
+    <string name="beta_resource_limits">CPU / GPU / RAM सीमा</string>
+    <string name="beta_resource_limits_off">बंद (डिफ़ॉल्ट) — CPU, GPU और RAM को अलग-अलग सीमित करने के लिए टैप करें</string>
+    <string name="beta_resource_limits_on">चालू — सीमाएँ पूरे ऐप में लागू</string>
+    <string name="beta_resource_cpu">CPU सीमा</string>
+    <string name="beta_resource_cpu_subtitle">रिफ़्रेश दर और विश्लेषण थ्रेड घटाता है</string>
+    <string name="beta_resource_gpu">GPU सीमा</string>
+    <string name="beta_resource_gpu_subtitle">ग्लास रिज़ॉल्यूशन, mesh इफ़ेक्ट और ब्लर घटाता है</string>
+    <string name="beta_resource_gpu_subtitle_glass">Liquid Glass चालू होने पर न्यूनतम 60% — ग्लास का रूप वही रहता है</string>
+    <string name="beta_resource_ram">RAM सीमा</string>
+    <string name="beta_resource_ram_subtitle">कवर कैश और ग्लास स्नैपशॉट छोटे करता है</string>
     <string name="glass_optimize_accept">स्वीकार करें और चालू करें</string>
     <string name="remove_from_history">इतिहास से हटाएँ</string>
     <string name="remove_from_history_failed">इतिहास से नहीं हटाया जा सका</string>

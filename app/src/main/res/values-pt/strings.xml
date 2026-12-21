@@ -921,6 +921,7 @@
 
     <string name="liquid_glass_subtitle">Efeito de vidro na barra de navegação. Requer Android 12+.</string>
 
+    <string name="liquid_glass_desktop">Pausado no modo desktop (Samsung DeX) — volta a ligar ao desconectar</string>
     <string name="liquid_glass_unavailable">Requer Android 12 ou superior</string>
 
     <string name="listen_as">Ouvir como</string>
@@ -1459,6 +1460,16 @@
     <string name="glass_optimize_beta">Beta</string>
     <string name="glass_optimize_subtitle">Usa um snapshot de renderização em cache quando a tela está parada</string>
     <string name="glass_optimize_active">Ativo · snapshot em cache quando parado</string>
+    <string name="beta_resource_limits">Limite de CPU / GPU / RAM</string>
+    <string name="beta_resource_limits_off">Desligado (padrão) — toque para limitar CPU, GPU e RAM separadamente</string>
+    <string name="beta_resource_limits_on">Ligado — os limites valem em todo o app</string>
+    <string name="beta_resource_cpu">Limite de CPU</string>
+    <string name="beta_resource_cpu_subtitle">Reduz a taxa de atualização e as threads de análise</string>
+    <string name="beta_resource_gpu">Limite de GPU</string>
+    <string name="beta_resource_gpu_subtitle">Reduz a resolução do vidro, efeitos mesh e desfoque</string>
+    <string name="beta_resource_gpu_subtitle_glass">Mínimo de 60% com Liquid Glass ligado — o vidro mantém o visual</string>
+    <string name="beta_resource_ram">Limite de RAM</string>
+    <string name="beta_resource_ram_subtitle">Reduz o cache de capas e os snapshots do vidro</string>
     <string name="glass_optimize_accept">Aceitar e ativar</string>
     <string name="remove_from_history">Remover do histórico</string>
     <string name="remove_from_history_failed">Não foi possível remover do histórico</string>
