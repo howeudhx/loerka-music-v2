@@ -167,7 +167,7 @@ export function TrackShelf({
   const strip = tracks.slice(0, STRIP_LIMIT);
   if (tracks.length === 0 && empty) {
     return (
-      <section className={`${shelfSection} hidden md:block`} aria-label={title}>
+      <section className={shelfSection} aria-label={title}>
         <ShelfTitle title={title} to={null} />
         <p className="mx-(--body-gutter) type-callout text-secondary">{empty}</p>
       </section>

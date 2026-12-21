@@ -61,15 +61,13 @@ export default function HomePage() {
         <div className="hidden md:block">
           <HomeHero recent={recent} shelves={[]} loading={false} missing />
         </div>
+        <TrackShelf
+          title={RECENT_TITLE}
+          tracks={[]}
+          source={RECENT_SOURCE}
+          empty="Install the BitChord extension to fill this from your YouTube Music history."
+        />
         <NeedsExtension />
-        <div className="hidden md:block">
-          <TrackShelf
-            title={RECENT_TITLE}
-            tracks={[]}
-            source={RECENT_SOURCE}
-            empty="Install the BitChord extension to fill this from your YouTube Music history."
-          />
-        </div>
       </>
     );
   } else if (home.isError && !home.data) {

@@ -75,11 +75,11 @@ export function HomeHero({ recent, shelves, loading, missing }: HomeHeroProps) {
             type="button"
             className={shuffleButton}
             disabled={!canPlay}
-            aria-label="Shuffle"
             title="Shuffle"
             onClick={() => shuffleList(tracks, context)}
           >
             <ShuffleIcon size={20} />
+            <span className="sr-only">Shuffle</span>
           </button>
         </div>
         {!loading && !canPlay && (
