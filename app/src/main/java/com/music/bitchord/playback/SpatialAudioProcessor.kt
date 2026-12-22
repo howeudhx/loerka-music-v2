@@ -35,6 +35,14 @@ class SpatialAudioProcessor : BaseAudioProcessor() {
     @Volatile
     var echoEnabled: Boolean = true
 
+    /**
+     * "Backing vocals only" preset: the spatial effect (widening and delayed
+     * cross-feed) runs only on the side/backing component, while the centre
+     * stays dry at unity — as if the effect were off for everything else.
+     */
+    @Volatile
+    var backingVocalsOnly: Boolean = false
+
     /** How much wider the stereo image gets. 1.0 = untouched. */
     private val widthGain = 2.5f
 
@@ -57,17 +65,26 @@ class SpatialAudioProcessor : BaseAudioProcessor() {
     private var lowpassRight = 0f
     private val limiter = PeakLimiter()
     private var echoActive = true
+    private var backingActive = false
 
-    /** Reads [echoEnabled] and clears the delay line when the mode flips. */
-    private fun echoRunning(): Boolean {
+    private fun clearDelay() {
+        delayLeft.fill(0f)
+        delayRight.fill(0f)
+        delayIndex = 0
+        lowpassLeft = 0f
+        lowpassRight = 0f
+    }
+
+    /** Reads the mode flags and clears the delay line when either flips. */
+    private fun echoRunning(backing: Boolean): Boolean {
+        if (backing != backingActive) {
+            backingActive = backing
+            clearDelay()
+        }
         val running = echoEnabled
         if (running != echoActive) {
             echoActive = running
-            delayLeft.fill(0f)
-            delayRight.fill(0f)
-            delayIndex = 0
-            lowpassLeft = 0f
-            lowpassRight = 0f
+            clearDelay()
         }
         return running
     }
@@ -107,7 +124,8 @@ class SpatialAudioProcessor : BaseAudioProcessor() {
 
         val delaySize = delayLeft.size
         if (delaySize == 0) return
-        val echo = echoRunning()
+        val backing = backingVocalsOnly
+        val echo = echoRunning(backing)
 
         val totalSamples = block.frameCount * 2
         var idx = 0
@@ -120,26 +138,53 @@ class SpatialAudioProcessor : BaseAudioProcessor() {
             val right = block.samples[idx + 1]
 
             val mid = (left + right) * 0.5f
-            val side = (left - right) * 0.5f * widthGain
-            var widenedLeft = mid + side
-            var widenedRight = mid - side
+            var outLeft: Float
+            var outRight: Float
 
-            if (echo) {
-                val delayedRight = delayRight[dIdx]
-                val delayedLeft = delayLeft[dIdx]
-                lpL += lowpassCoeff * (delayedRight - lpL)
-                lpR += lowpassCoeff * (delayedLeft - lpR)
-                widenedLeft += lpL * crossfeedGain
-                widenedRight += lpR * crossfeedGain
+            if (backing) {
+                val side = (left - right) * 0.5f
+                var sideLeft = side * widthGain
+                var sideRight = -side * widthGain
+                if (echo) {
+                    val delayedRight = delayRight[dIdx]
+                    val delayedLeft = delayLeft[dIdx]
+                    lpL += lowpassCoeff * (delayedRight - lpL)
+                    lpR += lowpassCoeff * (delayedLeft - lpR)
+                    sideLeft += lpL * crossfeedGain
+                    sideRight += lpR * crossfeedGain
 
-                delayLeft[dIdx] = left
-                delayRight[dIdx] = right
-                dIdx = (dIdx + 1) % delaySize
+                    delayLeft[dIdx] = side
+                    delayRight[dIdx] = -side
+                    dIdx = (dIdx + 1) % delaySize
+                }
+                // Centre dry at unity; only the backing/side component is spatial.
+                outLeft = mid + sideLeft
+                outRight = mid + sideRight
+            } else {
+                val side = (left - right) * 0.5f * widthGain
+                var widenedLeft = mid + side
+                var widenedRight = mid - side
+
+                if (echo) {
+                    val delayedRight = delayRight[dIdx]
+                    val delayedLeft = delayLeft[dIdx]
+                    lpL += lowpassCoeff * (delayedRight - lpL)
+                    lpR += lowpassCoeff * (delayedLeft - lpR)
+                    widenedLeft += lpL * crossfeedGain
+                    widenedRight += lpR * crossfeedGain
+
+                    delayLeft[dIdx] = left
+                    delayRight[dIdx] = right
+                    dIdx = (dIdx + 1) % delaySize
+                }
+
+                outLeft = widenedLeft * outputGain
+                outRight = widenedRight * outputGain
             }
 
             // Headroom is preserved: no clamping to [-1.0f, +1.0f]
-            block.samples[idx] = widenedLeft * outputGain
-            block.samples[idx + 1] = widenedRight * outputGain
+            block.samples[idx] = outLeft
+            block.samples[idx + 1] = outRight
             idx += 2
         }
 
@@ -216,7 +261,8 @@ class SpatialAudioProcessor : BaseAudioProcessor() {
             outputBuffer.flip()
             return
         }
-        val echo = echoRunning()
+        val backing = backingVocalsOnly
+        val echo = echoRunning(backing)
 
         var dIdx = delayIndex
         var lpL = lowpassLeft
@@ -228,25 +274,52 @@ class SpatialAudioProcessor : BaseAudioProcessor() {
             val right = inputBuffer.short.toFloat() * invScale
 
             val mid = (left + right) * 0.5f
-            val side = (left - right) * 0.5f * widthGain
-            var widenedLeft = mid + side
-            var widenedRight = mid - side
+            var outLeft: Float
+            var outRight: Float
 
-            if (echo) {
-                val delayedRight = delayRight[dIdx]
-                val delayedLeft = delayLeft[dIdx]
-                lpL += lowpassCoeff * (delayedRight - lpL)
-                lpR += lowpassCoeff * (delayedLeft - lpR)
-                widenedLeft += lpL * crossfeedGain
-                widenedRight += lpR * crossfeedGain
+            if (backing) {
+                val side = (left - right) * 0.5f
+                var sideLeft = side * widthGain
+                var sideRight = -side * widthGain
+                if (echo) {
+                    val delayedRight = delayRight[dIdx]
+                    val delayedLeft = delayLeft[dIdx]
+                    lpL += lowpassCoeff * (delayedRight - lpL)
+                    lpR += lowpassCoeff * (delayedLeft - lpR)
+                    sideLeft += lpL * crossfeedGain
+                    sideRight += lpR * crossfeedGain
 
-                delayLeft[dIdx] = left
-                delayRight[dIdx] = right
-                dIdx = (dIdx + 1) % delaySize
+                    delayLeft[dIdx] = side
+                    delayRight[dIdx] = -side
+                    dIdx = (dIdx + 1) % delaySize
+                }
+                // Centre dry at unity; only the backing/side component is spatial.
+                outLeft = mid + sideLeft
+                outRight = mid + sideRight
+            } else {
+                val side = (left - right) * 0.5f * widthGain
+                var widenedLeft = mid + side
+                var widenedRight = mid - side
+
+                if (echo) {
+                    val delayedRight = delayRight[dIdx]
+                    val delayedLeft = delayLeft[dIdx]
+                    lpL += lowpassCoeff * (delayedRight - lpL)
+                    lpR += lowpassCoeff * (delayedLeft - lpR)
+                    widenedLeft += lpL * crossfeedGain
+                    widenedRight += lpR * crossfeedGain
+
+                    delayLeft[dIdx] = left
+                    delayRight[dIdx] = right
+                    dIdx = (dIdx + 1) % delaySize
+                }
+
+                outLeft = widenedLeft * outputGain
+                outRight = widenedRight * outputGain
             }
 
-            val scaledLeft = widenedLeft * outputGain
-            val scaledRight = widenedRight * outputGain
+            val scaledLeft = outLeft
+            val scaledRight = outRight
             val peak = maxOf(abs(scaledLeft), abs(scaledRight))
             val limiterGain = limiter.gainFor(peak)
 

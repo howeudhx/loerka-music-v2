@@ -154,6 +154,8 @@
     <string name="spatial_audio_preset_default_detail">Áudio espacial original: estéreo mais amplo com crossfeed atrasado</string>
     <string name="spatial_audio_preset_no_echo">Desligar eco/reverb</string>
     <string name="spatial_audio_preset_no_echo_detail">Estéreo mais amplo sem o crossfeed atrasado que soa como eco</string>
+    <string name="spatial_audio_preset_backing_vocals">Apenas backing vocals</string>
+    <string name="spatial_audio_preset_backing_vocals_detail">Soa como áudio espacial desligado, só os backing vocals se destacam; o resto permanece igual</string>
     <string name="spatial_audio_preset_footer">Padrão mantém o efeito original. Desligar eco/reverb remove o eco de crossfeed de 15 ms e mantém a ampliação estéreo.</string>
     <string name="spatial_audio_subtitle">Amplia as faixas estéreo para uma experiência mais imersiva</string>
     <string name="spatial_audio_atmos_subtitle">Pausado nesta faixa: o Dolby Atmos já é espacial</string>

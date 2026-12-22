@@ -162,6 +162,8 @@
     <string name="spatial_audio_preset_default_detail">Оригинальный пространственный звук: более широкое стерео с задержанной перекрёстной подачей</string>
     <string name="spatial_audio_preset_no_echo">Выкл. эхо/реверберацию</string>
     <string name="spatial_audio_preset_no_echo_detail">Более широкое стерео без задержанной перекрёстной подачи, звучащей как эхо</string>
+    <string name="spatial_audio_preset_backing_vocals">Только бэк-вокал</string>
+    <string name="spatial_audio_preset_backing_vocals_detail">Звучит как при выключенном пространственном звуке, бэк-вокал заметнее, остальное без изменений</string>
     <string name="spatial_audio_preset_footer">По умолчанию сохраняет оригинальный эффект. Выкл. эхо/реверберацию убирает 15-мс эхо перекрёстной подачи, сохраняя расширение стерео.</string>
     <string name="spatial_audio_subtitle">Расширяет стереодорожки для более глубокого погружения</string>
     <string name="spatial_audio_atmos_subtitle">Приостановлено для этого трека — Dolby Atmos уже пространственный</string>

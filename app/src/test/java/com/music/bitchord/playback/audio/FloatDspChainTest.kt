@@ -310,6 +310,99 @@ class FloatDspChainTest {
         }
     }
 
+    @Test
+    fun `backing vocals only leaves the centre untouched and widens only the side`() {
+        val spatial = SpatialAudioProcessor()
+        spatial.configure(sampleRate, 2)
+        spatial.enabled = true
+        spatial.echoEnabled = false
+        spatial.backingVocalsOnly = true
+
+        val frames = 4
+        val block = AudioBlock(channelCount = 2, capacityFrames = frames)
+        // Frames 0-1: identical channels (centre only) must pass through untouched.
+        // Frames 2-3: side/backing content gets the 2.5x spatial widening at unity mid.
+        block.samples[0] = 0.25f
+        block.samples[1] = 0.25f
+        block.samples[2] = -0.3f
+        block.samples[3] = -0.3f
+        block.samples[4] = 0.5f
+        block.samples[5] = 0.0f
+        block.samples[6] = 0.2f
+        block.samples[7] = -0.1f
+        block.reset(frames)
+
+        spatial.process(block)
+
+        assertEquals("centre-only left must stay untouched", 0.25f, block.samples[0], 1e-5f)
+        assertEquals("centre-only right must stay untouched", 0.25f, block.samples[1], 1e-5f)
+        assertEquals("centre-only left must stay untouched", -0.3f, block.samples[2], 1e-5f)
+        assertEquals("centre-only right must stay untouched", -0.3f, block.samples[3], 1e-5f)
+        // mid = 0.25, side = 0.25 * 2.5 = 0.625 -> left 0.875, right -0.375
+        assertEquals("side channel must be widened", 0.875f, block.samples[4], 1e-5f)
+        assertEquals("side channel must be widened", -0.375f, block.samples[5], 1e-5f)
+        // mid = 0.05, side = 0.15 * 2.5 = 0.375 -> left 0.425, right -0.325
+        assertEquals("side channel must be widened", 0.425f, block.samples[6], 1e-5f)
+        assertEquals("side channel must be widened", -0.325f, block.samples[7], 1e-5f)
+    }
+
+    @Test
+    fun `backing vocals only adds the echo tail to the side only`() {
+        val spatial = SpatialAudioProcessor()
+        spatial.configure(sampleRate, 2)
+        spatial.enabled = true
+        spatial.echoEnabled = true
+        spatial.backingVocalsOnly = true
+
+        val frames = 900
+        val block = AudioBlock(channelCount = 2, capacityFrames = frames)
+        block.samples[0] = 0.5f
+        block.samples[1] = 0.0f
+        for (i in 2 until frames * 2) block.samples[i] = 0.0f
+        block.reset(frames)
+
+        spatial.process(block)
+
+        assertEquals(0.875f, block.samples[0], 1e-5f)
+        assertEquals(-0.375f, block.samples[1], 1e-5f)
+        // Before the 15 ms delay wraps, the tail is silent.
+        for (f in 1 until 662) {
+            assertEquals("no early tail at frame $f", 0.0f, block.samples[f * 2], 0.0f)
+            assertEquals("no early tail at frame $f", 0.0f, block.samples[f * 2 + 1], 0.0f)
+        }
+        // At frame 662 the delayed side pair cross-feeds with opposite signs:
+        // pure side, so left + right is still zero (no centre echo).
+        val left = block.samples[662 * 2]
+        val right = block.samples[662 * 2 + 1]
+        assertEquals(-0.015f, left, 1e-5f)
+        assertEquals(0.015f, right, 1e-5f)
+        assertEquals("echo must stay on the side only", 0.0f, left + right, 1e-6f)
+    }
+
+    @Test
+    fun `backing vocals only adds no echo to centre-only audio`() {
+        val spatial = SpatialAudioProcessor()
+        spatial.configure(sampleRate, 2)
+        spatial.enabled = true
+        spatial.echoEnabled = true
+        spatial.backingVocalsOnly = true
+
+        val frames = 900
+        val block = AudioBlock(channelCount = 2, capacityFrames = frames)
+        block.samples[0] = 0.4f
+        block.samples[1] = 0.4f
+        for (i in 2 until frames * 2) block.samples[i] = 0.0f
+        block.reset(frames)
+
+        spatial.process(block)
+
+        assertEquals(0.4f, block.samples[0], 1e-5f)
+        assertEquals(0.4f, block.samples[1], 1e-5f)
+        for (i in 2 until frames * 2) {
+            assertEquals("centre must stay dry with no spatial tail at sample $i", 0.0f, block.samples[i], 0.0f)
+        }
+    }
+
     // ── TransitionFilterProcessor Float32 Tests ─────────────────────────────
 
     @Test

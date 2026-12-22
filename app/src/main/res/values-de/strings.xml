@@ -152,6 +152,8 @@
     <string name="spatial_audio_preset_default_detail">Original-Raumklang: breiteres Stereo mit verzögertem Crossfeed</string>
     <string name="spatial_audio_preset_no_echo">Echo/Hall aus</string>
     <string name="spatial_audio_preset_no_echo_detail">Breiteres Stereo ohne den verzögerten Crossfeed, der wie Echo klingt</string>
+    <string name="spatial_audio_preset_backing_vocals">Nur Backgroundgesang</string>
+    <string name="spatial_audio_preset_backing_vocals_detail">Klingt wie bei ausgeschaltetem Raumklang, nur der Backgroundgesang wird hervorgehoben, der Rest bleibt unverändert</string>
     <string name="spatial_audio_preset_footer">Standard behält den Originaleffekt. Echo/Hall aus entfernt das 15-ms-Crossfeed-Echo und behält die Stereoerweiterung bei.</string>
     <string name="spatial_audio_subtitle">Verbreitert Stereo-Tracks für ein intensiveres Klangerlebnis</string>
     <string name="spatial_audio_atmos_subtitle">Für diesen Titel pausiert – Dolby Atmos ist bereits räumlich</string>

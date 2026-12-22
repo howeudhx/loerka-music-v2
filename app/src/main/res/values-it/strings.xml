@@ -183,6 +183,8 @@
     <string name="spatial_audio_preset_default_detail">Audio spaziale originale: stereo più ampio con crossfeed ritardato</string>
     <string name="spatial_audio_preset_no_echo">Disattiva eco/riverbero</string>
     <string name="spatial_audio_preset_no_echo_detail">Stereo più ampio senza il crossfeed ritardato che suona come eco</string>
+    <string name="spatial_audio_preset_backing_vocals">Solo cori</string>
+    <string name="spatial_audio_preset_backing_vocals_detail">Come con l\'audio spaziale spento, solo i cori risaltano di più, il resto resta invariato</string>
     <string name="spatial_audio_preset_footer">Predefinito mantiene l’effetto originale. Disattiva eco/riverbero rimuove l’eco crossfeed da 15 ms mantenendo l’ampliamento stereo.</string>
     <string name="spatial_audio_subtitle">Amplia le tracce stereo per un ascolto più immersivo</string>
     <string name="spatial_audio_atmos_subtitle">In pausa per questo brano: il Dolby Atmos è già spaziale</string>

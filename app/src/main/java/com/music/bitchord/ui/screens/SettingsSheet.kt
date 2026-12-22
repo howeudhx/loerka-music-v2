@@ -1747,7 +1747,7 @@ fun SettingsScreen(
                 val betaDesign by AppSettings.betaDesign.collectAsStateWithLifecycle()
                 var showBetaDesignNotice by rememberSaveable { mutableStateOf(false) }
                 val restartForBetaDesign = {
-                    context.findActivityOrNull()?.recreate()
+                    context.restartApp()
                 }
                 SettingsRow(
                     icon = SfIcons.AutoAwesome,
@@ -1755,7 +1755,7 @@ fun SettingsScreen(
                     subtitle = if (betaDesign) {
                         "เปิดใช้งานอยู่ — แตะเพื่อปิดและรีสตาร์ท"
                     } else {
-                        "UI แบบ Nebula สำหรับมือถือ — ต้องรีสตาร์ทแอป"
+                        "UI แบบ Nebula สำหรับมือถือ — เปิดแล้วแอปจะรีสตาร์ทเอง"
                     },
                     trailing = {
                         IosSwitch(
@@ -2661,6 +2661,7 @@ private fun SpatialAudioPreset.localizedLabel(): String = stringResource(
     when (this) {
         SpatialAudioPreset.DEFAULT -> R.string.spatial_audio_preset_default
         SpatialAudioPreset.NO_ECHO -> R.string.spatial_audio_preset_no_echo
+        SpatialAudioPreset.BACKING_VOCALS_ONLY -> R.string.spatial_audio_preset_backing_vocals
     },
 )
 
@@ -2669,6 +2670,7 @@ private fun SpatialAudioPreset.description(): String = stringResource(
     when (this) {
         SpatialAudioPreset.DEFAULT -> R.string.spatial_audio_preset_default_detail
         SpatialAudioPreset.NO_ECHO -> R.string.spatial_audio_preset_no_echo_detail
+        SpatialAudioPreset.BACKING_VOCALS_ONLY -> R.string.spatial_audio_preset_backing_vocals_detail
     },
 )
 

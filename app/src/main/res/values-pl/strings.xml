@@ -155,6 +155,8 @@
     <string name="spatial_audio_preset_default_detail">Oryginalny dźwięk przestrzenny: szersze stereo z opóźnionym crossfeedem</string>
     <string name="spatial_audio_preset_no_echo">Wyłącz echo/pogłos</string>
     <string name="spatial_audio_preset_no_echo_detail">Szersze stereo bez opóźnionego crossfeedu brzmiącego jak echo</string>
+    <string name="spatial_audio_preset_backing_vocals">Tylko chórki</string>
+    <string name="spatial_audio_preset_backing_vocals_detail">Brzmi jak wyłączony dźwięk przestrzenny, tylko chórki są wyraźniejsze, reszta bez zmian</string>
     <string name="spatial_audio_preset_footer">Domyślny zachowuje oryginalny efekt. Wyłącz echo/pogłos usuwa 15-ms echo crossfeedu, zachowując poszerzenie stereo.</string>
     <string name="spatial_audio_subtitle">Większa immersja dzięki poszerzeniu utworów stereo</string>
     <string name="spatial_audio_atmos_subtitle">Wstrzymane dla tego utworu – Dolby Atmos już jest przestrzenny</string>

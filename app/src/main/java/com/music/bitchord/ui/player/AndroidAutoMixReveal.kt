@@ -54,8 +54,10 @@ internal fun androidAutoMixIncomingReveal(
             renderEffect = if (reducedMotion() || revealFailed) null else blur.at(e)
         }
     }
-    val mask = remember(generation) { createMask(generation) } ?: return plain
-    val reveal = mask.modifier(eased, reducedMotion)
+    // Reuse one shader and Paint across cover changes; a new generation only
+    // rewrites the seedOffset uniform instead of compiling AGSL on the UI thread.
+    val mask = remember { createMask() } ?: return plain
+    val reveal = mask.modifier(eased, reducedMotion, generation)
     if (blur == null) return reveal
     return reveal.graphicsLayer {
         renderEffect = if (reducedMotion() || revealFailed) null else blur.at(eased())
@@ -81,12 +83,12 @@ private class BlurSteps(val density: Float) {
 }
 
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-private fun createMask(generation: Long): IncomingMask? = runCatching { IncomingMask(generation) }
+private fun createMask(): IncomingMask? = runCatching { IncomingMask() }
     .onFailure { revealFailed = true }.getOrNull()
 
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-private class IncomingMask(generation: Long) {
-    private val mask = RuntimeShader(MOTTLED_MASK).apply { setPattern(generation) }
+private class IncomingMask {
+    private val mask = RuntimeShader(MOTTLED_MASK)
     private val paint = Paint().apply {
         shader = mask
         blendMode = BlendMode.DST_IN
@@ -94,8 +96,9 @@ private class IncomingMask(generation: Long) {
     private var appliedWidth = 0f
     private var appliedHeight = 0f
     private var appliedProgress = -1f
+    private var appliedGeneration = Long.MIN_VALUE
 
-    fun modifier(eased: () -> Float, reducedMotion: () -> Boolean): Modifier = Modifier.drawWithContent {
+    fun modifier(eased: () -> Float, reducedMotion: () -> Boolean, generation: Long): Modifier = Modifier.drawWithContent {
         val e = eased()
         if (e <= 0f) return@drawWithContent
         if (e >= 1f) {
@@ -114,6 +117,10 @@ private class IncomingMask(generation: Long) {
                     mask.setFloatUniform("bounds", width, height)
                     appliedWidth = width
                     appliedHeight = height
+                }
+                if (generation != appliedGeneration) {
+                    mask.setPattern(generation)
+                    appliedGeneration = generation
                 }
                 if (e != appliedProgress) {
                     mask.setFloatUniform("progress", e)

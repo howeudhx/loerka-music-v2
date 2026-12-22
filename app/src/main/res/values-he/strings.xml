@@ -154,6 +154,8 @@
     <string name="spatial_audio_preset_default_detail">אודיו מרחבי מקורי: סטריאו רחב יותר עם הזנה צולבת מושהית</string>
     <string name="spatial_audio_preset_no_echo">כיבוי הד/ריוורב</string>
     <string name="spatial_audio_preset_no_echo_detail">סטריאו רחב יותר ללא ההזנה הצולבת המושהית שנשמעת כמו הד</string>
+    <string name="spatial_audio_preset_backing_vocals">קולות רקע בלבד</string>
+    <string name="spatial_audio_preset_backing_vocals_detail">נשמע כמו סאונד מרחבי כבוי, רק קולות הרקע בולטים יותר והשאר נשאר כפי שהוא</string>
     <string name="spatial_audio_preset_footer">ברירת מחדל שומרת על האפקט המקורי. כיבוי הד/ריוורב מסיר את הד ההזנה הצולבת של 15 מ״ש ושומר על הרחבת הסטריאו.</string>
     <string name="spatial_audio_subtitle">מרחיב רצועות סטריאו לתחושה סוחפת יותר</string>
     <string name="spatial_audio_atmos_subtitle">מושהה עבור הרצועה הזו — Dolby Atmos כבר מרחבי</string>

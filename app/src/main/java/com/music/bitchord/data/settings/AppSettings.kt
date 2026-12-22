@@ -426,7 +426,8 @@ object AppSettings {
 
     /**
      * Which spatial audio preset runs while [spatialAudio] is on: the original
-     * effect or the echo/reverb-free widening — see [SpatialAudioPreset].
+     * effect, the echo/reverb-free widening, or backing-vocals-only — see
+     * [SpatialAudioPreset].
      */
     val spatialAudioPreset = MutableStateFlow(SpatialAudioPreset.DEFAULT)
 

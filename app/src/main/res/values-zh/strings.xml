@@ -147,6 +147,8 @@
     <string name="spatial_audio_preset_default_detail">原版空间音频：更宽的立体声并带延迟交叉馈送</string>
     <string name="spatial_audio_preset_no_echo">关闭回声/混响</string>
     <string name="spatial_audio_preset_no_echo_detail">更宽的立体声，不含听起来像回声的延迟交叉馈送</string>
+    <string name="spatial_audio_preset_backing_vocals">仅和声</string>
+    <string name="spatial_audio_preset_backing_vocals_detail">如同关闭空间音效，只让背景和声更突出，其余保持不变</string>
     <string name="spatial_audio_preset_footer">默认保留原有效果。“关闭回声/混响”会移除 15 毫秒的交叉馈送回声，同时保留立体声扩展。</string>
     <string name="spatial_audio_subtitle">拓宽立体声音轨，带来更沉浸的体验</string>
     <string name="spatial_audio_atmos_subtitle">此曲目已暂停 — Dolby Atmos 本身就是空间音频</string>

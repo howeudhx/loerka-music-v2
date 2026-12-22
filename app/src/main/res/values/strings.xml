@@ -232,6 +232,8 @@
     <string name="spatial_audio_preset_default_detail">Original spatial audio: wider stereo with the delayed cross-feed</string>
     <string name="spatial_audio_preset_no_echo">Echo/reverb off</string>
     <string name="spatial_audio_preset_no_echo_detail">Wider stereo without the delayed cross-feed that sounds like echo</string>
+    <string name="spatial_audio_preset_backing_vocals">Backing Vocals only</string>
+    <string name="spatial_audio_preset_backing_vocals_detail">Sounds like spatial audio off, with backing vocals lifted; everything else stays unchanged</string>
     <string name="spatial_audio_preset_footer">Default keeps the original effect. Echo/reverb off removes the 15 ms cross-feed echo while keeping the stereo widening.</string>
     <string name="spatial_audio_subtitle">Widens stereo tracks for a more immersive feel</string>
     <string name="spatial_audio_atmos_subtitle">Paused for this track — Dolby Atmos is already spatial</string>

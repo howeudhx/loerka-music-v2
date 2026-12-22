@@ -28,6 +28,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 import kotlin.system.measureTimeMillis
 
 /**
@@ -2171,5 +2172,18 @@ class SourcesTest {
         assertNull(cache.get(key))
         assertEquals("b", cache.get(key.copy(backdropRevision = 4L)))
         assertFalse(cache.put(key.copy(backdropRevision = 9L), "too-big", 101L))
+    }
+
+    @Test
+    fun `accessory bar pins title and artist line heights for tall scripts`() {
+        val root = File(".").canonicalFile
+        val file = File(root, "app/src/main/java/com/music/bitchord/ui/components/GlassNavBar.kt")
+            .takeIf { it.exists() }
+            ?: File(root, "src/main/java/com/music/bitchord/ui/components/GlassNavBar.kt")
+        val source = file.readText()
+        assertTrue(source.contains("lineHeight = ACCESSORY_TITLE_LINE_HEIGHT"))
+        assertTrue(source.contains("lineHeight = ACCESSORY_ARTIST_LINE_HEIGHT"))
+        assertTrue(source.contains("private val ACCESSORY_TITLE_LINE_HEIGHT = 16.sp"))
+        assertTrue(source.contains("private val ACCESSORY_ARTIST_LINE_HEIGHT = 15.sp"))
     }
 }

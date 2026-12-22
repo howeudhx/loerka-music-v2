@@ -147,6 +147,8 @@
     <string name="spatial_audio_preset_default_detail">元の空間オーディオ：遅延クロスフィード付きの広いステレオ</string>
     <string name="spatial_audio_preset_no_echo">エコー/リバーブをオフ</string>
     <string name="spatial_audio_preset_no_echo_detail">エコーのように聞こえる遅延クロスフィードなしの広いステレオ</string>
+    <string name="spatial_audio_preset_backing_vocals">バックコーラスのみ</string>
+    <string name="spatial_audio_preset_backing_vocals_detail">空間オーディオをオフにしたような音で、バックコーラスだけが際立ち、それ以外は変わりません</string>
     <string name="spatial_audio_preset_footer">デフォルトは元の効果を維持します。「エコー/リバーブをオフ」は 15 ms のクロスフィードエコーを除去し、ステレオの広がりは残します。</string>
     <string name="spatial_audio_subtitle">よりイマーシブな体験のためにステレオトラックを広げます</string>
     <string name="spatial_audio_atmos_subtitle">この曲では一時停止中 — Dolby Atmosはすでに空間オーディオです</string>

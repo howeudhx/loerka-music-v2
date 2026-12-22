@@ -3,6 +3,8 @@ package com.music.bitchord.ui.screens
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
+import android.content.Intent
+import com.music.bitchord.MainActivity
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -31,11 +33,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Radio
@@ -49,6 +54,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -56,8 +65,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -65,6 +76,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.music.bitchord.data.model.HomeShelf
 import com.music.bitchord.data.model.ShelfItem
+import com.music.bitchord.data.model.ShelfLayout
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.model.UiState
 import com.music.bitchord.data.settings.AppSettings
@@ -86,6 +98,22 @@ internal tailrec fun Context.findActivityOrNull(): Activity? = when (this) {
     is Activity -> this
     is ContextWrapper -> baseContext.findActivityOrNull()
     else -> null
+}
+
+/**
+ * Relaunches the app in a fresh task: the old task is cleared first, so the
+ * Settings sheet, the navigation stack and any saved composer state are gone
+ * and the new theme starts on the home screen.
+ */
+internal fun Context.restartApp() {
+    val activity = findActivityOrNull() ?: return
+    val intent = Intent(activity, MainActivity::class.java).apply {
+        action = Intent.ACTION_MAIN
+        addCategory(Intent.CATEGORY_LAUNCHER)
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+    }
+    activity.startActivity(intent)
+    activity.finish()
 }
 
 @Composable
@@ -477,28 +505,11 @@ fun BetaDesignHome(
                 is UiState.Success -> shelves.forEachIndexed { shelfIndex, shelf ->
                     if (shelf.items.isNotEmpty()) {
                         item(key = "beta-shelf-$shelfIndex") {
-                            Column {
-                                Text(
-                                    text = shelf.title,
-                                    color = Color(0xFFF7F3FF),
-                                    fontSize = 20.sp,
-                                    lineHeight = 28.sp,
-                                    letterSpacing = (-0.2).sp,
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                                Spacer(Modifier.height(12.dp))
-                                LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                    items(shelf.items, key = { it.videoId ?: it.browseId ?: it.title }) { item ->
-                                        BetaShelfCard(
-                                            item = item,
-                                            onClick = { onItemClick(item, shelf.title) },
-                                            onLongClick = onItemLongPress?.let { { it(item) } },
-                                        )
-                                    }
-                                }
-                            }
+                            BetaShelfSection(
+                                shelf = shelf,
+                                onItemClick = onItemClick,
+                                onItemLongPress = onItemLongPress,
+                            )
                         }
                     }
                 }
@@ -551,43 +562,269 @@ private fun BetaActionTile(
     }
 }
 
+private val betaArtPalettes = listOf(
+    listOf(Color(0xFF3B2A7A), Color(0xFF7A2FA0), Color(0xFF2A1B5E)),
+    listOf(Color(0xFF16346B), Color(0xFF5B2EFF), Color(0xFF1B1642)),
+    listOf(Color(0xFF6E1B5A), Color(0xFFC13BFF), Color(0xFF2A1B5E)),
+    listOf(Color(0xFF114A52), Color(0xFF3E6BFF), Color(0xFF17123A)),
+)
+
+private fun betaArtBrush(seed: Int): Brush {
+    val palette = betaArtPalettes[seed.mod(betaArtPalettes.size)]
+    return Brush.linearGradient(palette)
+}
+
+@Composable
+private fun BetaShelfSection(
+    shelf: HomeShelf,
+    onItemClick: (ShelfItem, String) -> Unit,
+    onItemLongPress: ((ShelfItem) -> Unit)?,
+) {
+    val lower = shelf.title.lowercase()
+    val isMix = lower.contains("mix") || lower.contains("replay") || lower.contains("radio")
+    val isArtist = lower.contains("artist")
+    Column {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier
+                    .width(18.dp)
+                    .height(3.dp)
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(
+                        Brush.horizontalGradient(listOf(Color(0xFF9D7BFF), Color(0xFFFF7BE0))),
+                    ),
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = shelf.title,
+                color = Color(0xFFF7F3FF),
+                fontSize = 20.sp,
+                lineHeight = 28.sp,
+                letterSpacing = (-0.2).sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+        }
+        if (shelf.subtitle.isNotBlank()) {
+            Spacer(Modifier.height(3.dp))
+            Text(
+                text = shelf.subtitle,
+                color = Color(0xFF9C8FC7),
+                fontSize = 13.sp,
+                lineHeight = 18.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(start = 26.dp),
+            )
+        }
+        Spacer(Modifier.height(12.dp))
+        when (shelf.layout) {
+            ShelfLayout.LIST -> BetaTrackPanel(shelf, onItemClick, onItemLongPress)
+            ShelfLayout.VIDEO -> LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                itemsIndexed(
+                    shelf.items,
+                    key = { i, it -> "${it.videoId ?: it.browseId ?: it.title}#$i" },
+                ) { index, item ->
+                    BetaVideoCard(
+                        item = item,
+                        index = index,
+                        onClick = { onItemClick(item, shelf.title) },
+                        onLongClick = onItemLongPress?.let { { it(item) } },
+                    )
+                }
+            }
+            ShelfLayout.CARDS -> LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                itemsIndexed(
+                    shelf.items,
+                    key = { i, it -> "${it.videoId ?: it.browseId ?: it.title}#$i" },
+                ) { index, item ->
+                    val click = { onItemClick(item, shelf.title) }
+                    val longClick = onItemLongPress?.let { { it(item) } }
+                    when {
+                        isMix -> BetaMixCard(item, index, click, longClick)
+                        isArtist -> BetaArtistCard(item, index, click, longClick)
+                        else -> BetaAlbumCard(item, index, click, longClick)
+                    }
+                }
+            }
+        }
+    }
+}
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun BetaShelfCard(
+private fun BetaTrackPanel(
+    shelf: HomeShelf,
+    onItemClick: (ShelfItem, String) -> Unit,
+    onItemLongPress: ((ShelfItem) -> Unit)?,
+) {
+    var expanded by rememberSaveable(shelf.title) { mutableStateOf(false) }
+    val shown = if (expanded) shelf.items else shelf.items.take(4)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(26.dp))
+            .background(
+                Brush.verticalGradient(listOf(Color(0xB815102E), Color(0x99100B24))),
+            )
+            .border(1.dp, Color(0x26C9B6FF), RoundedCornerShape(26.dp)),
+    ) {
+        shown.forEachIndexed { index, item ->
+            if (index > 0) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                        .height(1.dp)
+                        .background(Color(0x1AC9B6FF)),
+                )
+            }
+            BetaTrackRow(
+                item = item,
+                index = index,
+                onClick = { onItemClick(item, shelf.title) },
+                onLongClick = onItemLongPress?.let { { it(item) } },
+            )
+        }
+        if (shelf.items.size > 4) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .height(1.dp)
+                    .background(Color(0x1AC9B6FF)),
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { expanded = !expanded }
+                    .padding(horizontal = 16.dp, vertical = 11.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = if (expanded) "ย่อรายการ" else "ดูทั้งหมด ${shelf.items.size} เพลง",
+                    color = Color(0xFFCDB8FF),
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f),
+                )
+                Icon(
+                    imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                    contentDescription = null,
+                    tint = Color(0xFFCDB8FF),
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun BetaTrackRow(
     item: ShelfItem,
+    index: Int,
     onClick: () -> Unit,
     onLongClick: (() -> Unit)?,
 ) {
-    Column(
+    Row(
         modifier = Modifier
-            .width(156.dp)
-            .clip(RoundedCornerShape(24.dp))
-            .background(Color(0xA615102E))
-            .border(1.dp, Color(0x26C9B6FF), RoundedCornerShape(24.dp))
+            .fillMaxWidth()
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-            .padding(8.dp),
+            .padding(horizontal = 12.dp, vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .height(140.dp)
-                .clip(RoundedCornerShape(18.dp))
-                .background(
-                    Brush.linearGradient(
-                        listOf(Color(0xFF3B2A7A), Color(0xFF7A2FA0), Color(0xFF2A1B5E)),
-                    ),
-                ),
+                .size(50.dp)
+                .clip(RoundedCornerShape(15.dp))
+                .background(betaArtBrush(index)),
         ) {
             if (item.thumbnailUrl != null) {
                 AsyncImage(
                     model = item.thumbnailUrl,
                     contentDescription = item.title,
                     modifier = Modifier.fillMaxSize(),
-                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                    contentScale = ContentScale.Crop,
                 )
             }
         }
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = item.title,
+                color = Color(0xFFF7F3FF),
+                fontSize = 14.sp,
+                lineHeight = 20.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (item.subtitle.isNotBlank()) {
+                Text(
+                    text = item.subtitle,
+                    color = Color(0xFFB0A3D9),
+                    fontSize = 12.sp,
+                    lineHeight = 18.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        Spacer(Modifier.width(8.dp))
+        Box(
+            modifier = Modifier
+                .size(32.dp)
+                .clip(CircleShape)
+                .background(Color(0x266D3BFF))
+                .border(1.dp, Color(0x33C9B6FF), CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.PlayArrow,
+                contentDescription = "Play",
+                tint = Color(0xFFEDE6FF),
+                modifier = Modifier.size(18.dp),
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun BetaAlbumCard(
+    item: ShelfItem,
+    index: Int,
+    onClick: () -> Unit,
+    onLongClick: (() -> Unit)?,
+) {
+    Column(
+        modifier = Modifier
+            .width(150.dp)
+            .clip(RoundedCornerShape(22.dp))
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick),
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(150.dp)
+                .clip(RoundedCornerShape(22.dp))
+                .background(betaArtBrush(index))
+                .border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(22.dp)),
+        ) {
+            if (item.thumbnailUrl != null) {
+                AsyncImage(
+                    model = item.thumbnailUrl,
+                    contentDescription = item.title,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop,
+                )
+            }
+        }
+        Spacer(Modifier.height(9.dp))
         Text(
             text = item.title,
             color = Color(0xFFF7F3FF),
@@ -596,17 +833,228 @@ private fun BetaShelfCard(
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 4.dp),
+            modifier = Modifier.padding(horizontal = 2.dp),
         )
+        if (item.subtitle.isNotBlank()) {
+            Text(
+                text = item.subtitle,
+                color = Color(0xFFA99BD4),
+                fontSize = 12.sp,
+                lineHeight = 17.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(horizontal = 2.dp),
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun BetaMixCard(
+    item: ShelfItem,
+    index: Int,
+    onClick: () -> Unit,
+    onLongClick: (() -> Unit)?,
+) {
+    Box(
+        modifier = Modifier
+            .width(174.dp)
+            .height(198.dp)
+            .clip(RoundedCornerShape(28.dp))
+            .background(betaArtBrush(index))
+            .border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(28.dp))
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick),
+    ) {
+        if (item.thumbnailUrl != null) {
+            AsyncImage(
+                model = item.thumbnailUrl,
+                contentDescription = item.title,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop,
+            )
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        0f to Color(0x00000000),
+                        0.45f to Color(0x33120C2E),
+                        1f to Color(0xF20C0820),
+                    ),
+                ),
+        )
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(14.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(Color(0x40FFFFFF))
+                    .padding(horizontal = 8.dp, vertical = 3.dp),
+            ) {
+                Text(
+                    text = "MIX",
+                    color = Color.White,
+                    fontSize = 9.sp,
+                    lineHeight = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.4.sp,
+                )
+            }
+            Spacer(Modifier.height(7.dp))
+            Text(
+                text = item.title,
+                color = Color.White,
+                fontSize = 15.sp,
+                lineHeight = 20.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (item.subtitle.isNotBlank()) {
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = item.subtitle,
+                    color = Color(0xFFE4D9FF),
+                    fontSize = 12.sp,
+                    lineHeight = 16.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun BetaArtistCard(
+    item: ShelfItem,
+    index: Int,
+    onClick: () -> Unit,
+    onLongClick: (() -> Unit)?,
+) {
+    Column(
+        modifier = Modifier
+            .width(118.dp)
+            .clip(RoundedCornerShape(26.dp))
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .padding(vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(108.dp)
+                .clip(CircleShape)
+                .background(betaArtBrush(index))
+                .border(2.dp, Color(0x40C9B6FF), CircleShape),
+        ) {
+            if (item.thumbnailUrl != null) {
+                AsyncImage(
+                    model = item.thumbnailUrl,
+                    contentDescription = item.title,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop,
+                )
+            }
+        }
+        Spacer(Modifier.height(9.dp))
         Text(
-            text = item.subtitle,
-            color = Color(0xFFB0A3D9),
-            fontSize = 12.sp,
+            text = item.title,
+            color = Color(0xFFF7F3FF),
+            fontSize = 13.sp,
             lineHeight = 18.sp,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 4.dp, vertical = 0.dp),
         )
-        Spacer(Modifier.height(6.dp))
+        if (item.subtitle.isNotBlank()) {
+            Text(
+                text = item.subtitle,
+                color = Color(0xFFA99BD4),
+                fontSize = 12.sp,
+                lineHeight = 16.sp,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun BetaVideoCard(
+    item: ShelfItem,
+    index: Int,
+    onClick: () -> Unit,
+    onLongClick: (() -> Unit)?,
+) {
+    Column(
+        modifier = Modifier
+            .width(236.dp)
+            .clip(RoundedCornerShape(22.dp))
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick),
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(133.dp)
+                .clip(RoundedCornerShape(22.dp))
+                .background(betaArtBrush(index))
+                .border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(22.dp)),
+        ) {
+            if (item.thumbnailUrl != null) {
+                AsyncImage(
+                    model = item.thumbnailUrl,
+                    contentDescription = item.title,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop,
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(10.dp)
+                    .size(34.dp)
+                    .clip(CircleShape)
+                    .background(Color(0x8C0C0820)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.PlayArrow,
+                    contentDescription = "Play",
+                    tint = Color.White,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = item.title,
+            color = Color(0xFFF7F3FF),
+            fontSize = 14.sp,
+            lineHeight = 20.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(horizontal = 2.dp),
+        )
+        if (item.subtitle.isNotBlank()) {
+            Text(
+                text = item.subtitle,
+                color = Color(0xFFA99BD4),
+                fontSize = 12.sp,
+                lineHeight = 17.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(horizontal = 2.dp),
+            )
+        }
     }
 }

@@ -147,6 +147,8 @@
     <string name="spatial_audio_preset_default_detail">Audio spasial asli: stereo lebih lebar dengan crossfeed tertunda</string>
     <string name="spatial_audio_preset_no_echo">Matikan gema/reverb</string>
     <string name="spatial_audio_preset_no_echo_detail">Stereo lebih lebar tanpa crossfeed tertunda yang terdengar seperti gema</string>
+    <string name="spatial_audio_preset_backing_vocals">Hanya Vokal Latar</string>
+    <string name="spatial_audio_preset_backing_vocals_detail">Seperti audio spasial mati, hanya vokal latar yang lebih menonjol, sisanya tetap</string>
     <string name="spatial_audio_preset_footer">Default mempertahankan efek asli. Matikan gema/reverb menghapus gema crossfeed 15 ms sambil mempertahankan pelebaran stereo.</string>
     <string name="spatial_audio_subtitle">Melebarkan trek stereo untuk pengalaman yang lebih imersif</string>
     <string name="spatial_audio_atmos_subtitle">Dijeda untuk lagu ini — Dolby Atmos sudah spasial</string>

@@ -8396,11 +8396,15 @@ class PlaybackService : MediaLibraryService() {
      */
     private fun applySpatialAudioEnabled() {
         val enabled = AppSettings.spatialAudio.value && !activeTrackIsDolbyAtmos
-        val echo = AppSettings.spatialAudioPreset.value != SpatialAudioPreset.NO_ECHO
+        val preset = AppSettings.spatialAudioPreset.value
+        val backingOnly = preset == SpatialAudioPreset.BACKING_VOCALS_ONLY
+        val echo = preset != SpatialAudioPreset.NO_ECHO
         spatialAudioProcessorA.enabled = enabled
         spatialAudioProcessorB.enabled = enabled
         spatialAudioProcessorA.echoEnabled = echo
         spatialAudioProcessorB.echoEnabled = echo
+        spatialAudioProcessorA.backingVocalsOnly = backingOnly
+        spatialAudioProcessorB.backingVocalsOnly = backingOnly
     }
 
     /**

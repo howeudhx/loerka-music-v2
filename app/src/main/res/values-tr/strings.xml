@@ -165,6 +165,8 @@
     <string name="spatial_audio_preset_default_detail">Orijinal uzamsal ses: gecikmeli çapraz beslemeli daha geniş stereo</string>
     <string name="spatial_audio_preset_no_echo">Yankı/reverb kapalı</string>
     <string name="spatial_audio_preset_no_echo_detail">Yankı gibi duyulan gecikmeli çapraz besleme olmadan daha geniş stereo</string>
+    <string name="spatial_audio_preset_backing_vocals">Yalnızca geri vokal</string>
+    <string name="spatial_audio_preset_backing_vocals_detail">Uzamsal ses kapalıymış gibi duyulur, yalnızca geri vokaller öne çıkar, gerisi aynı kalır</string>
     <string name="spatial_audio_preset_footer">Varsayılan orijinal efekti korur. Yankı/reverb kapalı, stereo genişlemeyi koruyarak 15 ms çapraz besleme yankısını kaldırır.</string>
     <string name="spatial_audio_subtitle">Daha sürükleyici bir dinleme için stereo parçaları genişletir</string>
     <string name="spatial_audio_atmos_subtitle">Bu parça için duraklatıldı — Dolby Atmos zaten uzamsal</string>

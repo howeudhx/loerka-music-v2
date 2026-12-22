@@ -169,6 +169,8 @@
     <string name="spatial_audio_preset_default_detail">Âm thanh không gian gốc: âm thanh nổi rộng hơn với nguồn cấp chéo trễ</string>
     <string name="spatial_audio_preset_no_echo">Tắt tiếng vọng/reverb</string>
     <string name="spatial_audio_preset_no_echo_detail">Âm thanh nổi rộng hơn không có nguồn cấp chéo trễ nghe như tiếng vọng</string>
+    <string name="spatial_audio_preset_backing_vocals">Chỉ hát bè</string>
+    <string name="spatial_audio_preset_backing_vocals_detail">Nghe như khi tắt âm thanh không gian, chỉ giọng hát bè nổi hơn, phần còn lại như cũ</string>
     <string name="spatial_audio_preset_footer">Mặc định giữ hiệu ứng gốc. Tắt tiếng vọng/reverb loại bỏ tiếng vọng cấp chéo 15 ms mà vẫn giữ độ rộng âm thanh nổi.</string>
     <string name="spatial_audio_subtitle">Mở rộng âm trường stereo cho cảm giác đắm chìm hơn</string>
     <string name="spatial_audio_atmos_subtitle">Tạm dừng ở bản nhạc này — Dolby Atmos vốn đã có âm thanh không gian</string>

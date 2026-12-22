@@ -153,6 +153,8 @@
     <string name="spatial_audio_preset_default_detail">Audio espacial original: estéreo más amplio con alimentación cruzada retardada</string>
     <string name="spatial_audio_preset_no_echo">Desactivar eco/reverb</string>
     <string name="spatial_audio_preset_no_echo_detail">Estéreo más amplio sin la alimentación cruzada retardada que suena a eco</string>
+    <string name="spatial_audio_preset_backing_vocals">Solo coros</string>
+    <string name="spatial_audio_preset_backing_vocals_detail">Suena como con el audio espacial desactivado, solo los coros resaltan más; el resto queda igual</string>
     <string name="spatial_audio_preset_footer">Predeterminado mantiene el efecto original. Desactivar eco/reverb elimina el eco de alimentación cruzada de 15 ms y conserva la ampliación estéreo.</string>
     <string name="spatial_audio_subtitle">Amplía las pistas estéreo para una experiencia más inmersiva</string>
     <string name="spatial_audio_atmos_subtitle">En pausa para esta pista: Dolby Atmos ya es espacial</string>

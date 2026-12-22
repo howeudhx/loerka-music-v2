@@ -332,14 +332,20 @@ private fun GlassNowPlaying(
         label = "accessoryPressScale",
     )
 
+    // Line heights are pinned: without them the fallback font for Thai (and
+    // other tall scripts) reports taller line metrics than the Latin face, and
+    // its two lines pushed the inline row's IntrinsicSize.Max height — and the
+    // circles sharing that height — bigger for Thai tracks than for English.
     val titleStyle = MaterialTheme.typography.titleMedium.copy(
         fontSize = ACCESSORY_TITLE_SIZE,
         fontWeight = ACCESSORY_TITLE_WEIGHT,
         letterSpacing = ACCESSORY_TITLE_TRACKING,
+        lineHeight = ACCESSORY_TITLE_LINE_HEIGHT,
     )
     val artistStyle = MaterialTheme.typography.bodyMedium.copy(
         fontSize = ACCESSORY_ARTIST_SIZE,
         letterSpacing = ACCESSORY_ARTIST_TRACKING,
+        lineHeight = ACCESSORY_ARTIST_LINE_HEIGHT,
     )
     val glyphSlot = if (isInline) 32.dp else 40.dp
     val glyphSize = if (isInline) 24.dp else EXPANDED_GLYPH_SIZE
@@ -517,6 +523,8 @@ private val INLINE_LIFT = 7.dp
  * Semibold +0.4 read loose and the cut's own spacing tight.
  */
 private val ACCESSORY_TITLE_SIZE = 13.sp
+private val ACCESSORY_TITLE_LINE_HEIGHT = 16.sp
+private val ACCESSORY_ARTIST_LINE_HEIGHT = 15.sp
 
 /**
  * W700, which in this app's family draws the Semibold cut (see SFProDisplay):

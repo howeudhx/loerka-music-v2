@@ -153,6 +153,8 @@
     <string name="spatial_audio_preset_default_detail">Audio spatial original : stéréo plus large avec alimentation croisée retardée</string>
     <string name="spatial_audio_preset_no_echo">Couper l’écho/la réverbération</string>
     <string name="spatial_audio_preset_no_echo_detail">Stéréo plus large sans l’alimentation croisée retardée qui ressemble à un écho</string>
+    <string name="spatial_audio_preset_backing_vocals">Voix de fond uniquement</string>
+    <string name="spatial_audio_preset_backing_vocals_detail">Comme avec l’audio spatial désactivé, seules les voix de fond ressortent, le reste reste inchangé</string>
     <string name="spatial_audio_preset_footer">Par défaut conserve l’effet d’origine. Couper l’écho/la réverbération supprime l’écho d’alimentation croisée de 15 ms tout en conservant l’élargissement stéréo.</string>
     <string name="spatial_audio_subtitle">Élargit les pistes stéréo pour une expérience plus immersive</string>
     <string name="spatial_audio_atmos_subtitle">En pause pour ce titre : le Dolby Atmos est déjà spatial</string>
