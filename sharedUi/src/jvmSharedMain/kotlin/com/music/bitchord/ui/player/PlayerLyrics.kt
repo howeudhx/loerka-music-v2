@@ -2093,6 +2093,32 @@ internal fun LyricsPanel(
         onHide = onHideControls,
     )
 
+    // Mouse wheel, trackpad and accessibility scrolls move the list without a
+    // DragInteraction, so a desktop/large-screen reader stayed in follow mode:
+    // rows outside the sung window kept alpha 0 and the panel snapped back to
+    // the playing line. Any user-driven scroll starts browsing.
+    val browseOnUserScroll = remember {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                if (source == NestedScrollSource.UserInput && available.y != 0f) {
+                    browsingByDrag = true
+                }
+                return Offset.Zero
+            }
+
+            override fun onPostScroll(
+                consumed: Offset,
+                available: Offset,
+                source: NestedScrollSource,
+            ): Offset {
+                if (source == NestedScrollSource.UserInput && consumed.y != 0f) {
+                    browsingByDrag = true
+                }
+                return Offset.Zero
+            }
+        }
+    }
+
     val currentLine by rememberUpdatedState(focusLine)
     val activeOnScreen by remember(listState) {
         derivedStateOf {
@@ -2262,6 +2288,7 @@ internal fun LyricsPanel(
         state = listState,
         modifier = modifier
             .bleedHorizontally(PLAYER_GUTTER)
+            .nestedScroll(browseOnUserScroll)
             .nestedScroll(controlsOnScroll)
             .nestedScroll(keepScroll)
             // Browsing leaves taps to each lyric row's seek action throughout
