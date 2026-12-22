@@ -465,6 +465,8 @@ private fun SharedTransitionScope.InlineBar(
                 animatedVisibilityScope = animatedVisibilityScope,
                 tabBarContentModifier = tabBarContentModifier,
                 modifier = Modifier
+                    .fillMaxHeight()
+                    .aspectRatio(1f)
             )
         }
 

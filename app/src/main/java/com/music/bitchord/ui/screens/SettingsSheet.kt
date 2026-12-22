@@ -159,7 +159,7 @@ import com.music.bitchord.ui.components.languageDisplayNameRes
 import com.music.bitchord.ui.components.MessageState
 import com.music.bitchord.ui.components.SearchField
 import com.music.bitchord.ui.components.thumbnailBorder
-import com.music.bitchord.ui.perf.DesktopMode
+import com.music.bitchord.ui.perf.LocalDesktopConservation
 import com.music.bitchord.ui.perf.RESOURCE_LIMIT_MAX_PERCENT
 import com.music.bitchord.ui.perf.RESOURCE_LIMIT_MIN_PERCENT
 import com.music.bitchord.ui.perf.RESOURCE_LIMIT_STEP_PERCENT
@@ -275,7 +275,7 @@ fun SettingsScreen(
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     val disableBlendEffects by AppSettings.disableBlendEffects.collectAsStateWithLifecycle()
     val liquidGlass by AppSettings.liquidGlass.collectAsStateWithLifecycle()
-    val desktopMode by DesktopMode.active.collectAsStateWithLifecycle()
+    val desktopMode = LocalDesktopConservation.current
     val glassPerformance by AppSettings.glassPerformance.collectAsStateWithLifecycle()
     val progressiveBlur by AppSettings.progressiveBlur.collectAsStateWithLifecycle()
     val liquidGlassSupported = isGlassSupported()
@@ -283,6 +283,7 @@ fun SettingsScreen(
     val lyricsBlur by AppSettings.lyricsBlur.collectAsStateWithLifecycle()
     val scrollMotionBlur by AppSettings.scrollMotionBlur.collectAsStateWithLifecycle()
     val scrollMotionBlurStrength by AppSettings.scrollMotionBlurStrength.collectAsStateWithLifecycle()
+    val barSizePercent by AppSettings.barSizePercent.collectAsStateWithLifecycle()
     val lyricsLineCount by AppSettings.lyricsLineCount.collectAsStateWithLifecycle()
     val thaiFont by AppSettings.thaiFont.collectAsStateWithLifecycle()
     val latinFont by AppSettings.latinFont.collectAsStateWithLifecycle()
@@ -1479,6 +1480,19 @@ fun SettingsScreen(
                         onClick = onTranslationLanguage,
                     )
                 }
+                val barSizeTitle = stringResource(R.string.bottom_bar_size)
+                row(barSizeTitle, "bottom", "bar", "size", "navigation", "player") {
+                    SliderRow(
+                        icon = SfIcons.Tune,
+                        title = barSizeTitle,
+                        value = "$barSizePercent%",
+                        sliderValue = barSizePercent.toFloat(),
+                        onSliderValue = { AppSettings.setBarSizePercent(it.roundToInt()) },
+                        valueRange = AppSettings.MIN_BAR_SIZE_PERCENT.toFloat()..AppSettings.MAX_BAR_SIZE_PERCENT.toFloat(),
+                        steps = 7,
+                        subtitle = stringResource(R.string.bottom_bar_size_subtitle),
+                    )
+                }
             }
         }
 
@@ -1669,7 +1683,7 @@ fun SettingsScreen(
             row(resourceLimitsTitle, "cpu", "gpu", "ram", "limit", "resource", "beta", "performance") {
                 val limitsEnabled by AppSettings.resourceLimitsEnabled.collectAsStateWithLifecycle()
                 val liquidGlassOn by AppSettings.liquidGlass.collectAsStateWithLifecycle()
-                val desktopActive by DesktopMode.active.collectAsStateWithLifecycle()
+                val desktopActive = LocalDesktopConservation.current
                 val glassEffectivelyOn = liquidGlassOn && !desktopActive
                 val cpuLimit by AppSettings.resourceCpuLimit.collectAsStateWithLifecycle()
                 val gpuLimit by AppSettings.resourceGpuLimit.collectAsStateWithLifecycle()

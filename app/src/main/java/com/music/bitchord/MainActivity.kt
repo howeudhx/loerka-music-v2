@@ -520,11 +520,12 @@ class MainActivity : AppCompatActivity() {
             val resourceCpuLimit by AppSettings.resourceCpuLimit.collectAsStateWithLifecycle()
             val resourceGpuLimit by AppSettings.resourceGpuLimit.collectAsStateWithLifecycle()
             val resourceRamLimit by AppSettings.resourceRamLimit.collectAsStateWithLifecycle()
-            // A DeX session holds the glass off for as long as it lasts; the
-            // saved switch itself is never touched, so it returns on disconnect.
+            // A DeX session holds the glass off on the phone display for as long
+            // as it lasts; the saved switch itself is never touched, so it
+            // returns on disconnect. The DeX display keeps the glass fully on.
             val liquidGlassRequested by AppSettings.liquidGlass.collectAsStateWithLifecycle()
-            val desktopMode = com.music.bitchord.ui.perf.rememberDesktopMode(this@MainActivity)
-            val liquidGlassEnabled = liquidGlassRequested && !desktopMode
+            val desktopSession = com.music.bitchord.ui.perf.rememberDesktopMode(this@MainActivity)
+            val liquidGlassEnabled = liquidGlassRequested && !desktopSession.conserves
             val resourceBudget = com.music.bitchord.ui.perf.ResourceBudget(
                 enabled = resourceLimitsEnabled,
                 cpuPercent = resourceCpuLimit,
@@ -655,7 +656,7 @@ class MainActivity : AppCompatActivity() {
                 // the certificate page's secret code opens. Both are dialogs, so
                 // they sit over whatever page is up.
                 com.music.bitchord.ui.screens.ThermalGuardNotice()
-                com.music.bitchord.ui.screens.DevicePerformanceNoticeHost()
+                com.music.bitchord.ui.screens.DevicePerformanceNoticeHost(desktopSession)
                 com.music.bitchord.ui.screens.UiLabHost()
                 // The glass stays on under the full player. It was switched off
                 // there to save the blur a page nobody can see is not paying for,
@@ -687,6 +688,8 @@ class MainActivity : AppCompatActivity() {
                         com.music.bitchord.ui.perf.FeedClock.state,
                     com.music.bitchord.ui.perf.LocalDetailLevel provides drawnLevel,
                     com.music.bitchord.ui.perf.LocalThermalPerformance provides thermalMode,
+                    com.music.bitchord.ui.perf.LocalDesktopConservation provides
+                        desktopSession.conserves,
                 ) {
                 // The window's width, measured rather than asked for.
                 //
@@ -4719,6 +4722,12 @@ private fun BitChordApp(
                     }
                 }
 
+                val barSizePercent by AppSettings.barSizePercent.collectAsStateWithLifecycle()
+                val barDensity = LocalDensity.current
+                val barDensityScaled = Density(
+                    density = barDensity.density * (barSizePercent / 100f),
+                    fontScale = barDensity.fontScale,
+                )
                 val miniArtwork = rememberMiniAutoMixArtwork(player.song, player.queue, player.queueIndex)
                 // The bar is on screen long before the sheet is: build the clip's
                 // player here, so opening the sheet finds one instead of making
@@ -4731,6 +4740,7 @@ private fun BitChordApp(
                         .fillMaxWidth()
                         .onSizeChanged { floatingBarsHeight.intValue = it.height },
                 ) {
+                    CompositionLocalProvider(LocalDensity provides barDensityScaled) {
                     QueueActionNoticeHost(queueNotice)
                     // Liquid glass replaces the two stacked bars with the single
                     // component they are stacked to imitate: the now playing
@@ -4763,6 +4773,7 @@ private fun BitChordApp(
                         onActiveTabTap = onActiveTabTap,
                         autoMixArtwork = miniArtwork,
                     )
+                    }
                 } else Column(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
@@ -4778,6 +4789,7 @@ private fun BitChordApp(
                         .onSizeChanged { floatingBarsHeight.intValue = it.height },
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
+                    CompositionLocalProvider(LocalDensity provides barDensityScaled) {
                     QueueActionNoticeHost(queueNotice)
                     player.song?.let { song ->
                         MiniPlayer(
@@ -4813,6 +4825,7 @@ private fun BitChordApp(
                             onTabSelected = onTabSelected,
                             onActiveTabTap = onActiveTabTap,
                         )
+                    }
                     }
                 }
             }

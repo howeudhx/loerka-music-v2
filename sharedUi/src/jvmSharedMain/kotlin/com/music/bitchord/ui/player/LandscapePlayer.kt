@@ -56,8 +56,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.music.bitchord.ui.components.ExplicitBadge
 import com.music.bitchord.ui.components.PlayerMenuAnchor
 import com.music.bitchord.ui.components.menuAnchor
@@ -498,10 +500,18 @@ internal fun LandscapeCredits(
             Column {
                 var titleOverflowing by remember { mutableStateOf(false) }
                 val artistColor = chromeWhite(0.55f)
+                val creditLineHeight = LineHeightStyle(
+                    alignment = LineHeightStyle.Alignment.Center,
+                    trim = LineHeightStyle.Trim.None,
+                )
                 MarqueeText(
                     text = song.title,
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        lineHeight = 24.sp,
+                        lineHeightStyle = creditLineHeight,
+                    ),
                     color = Color.White,
+                    verticalBleed = 3.dp,
                     onOverflowChange = { titleOverflowing = it },
                     // Before the title, in the artist line's colour.
                     leading = if (song.isExplicit == true) {
@@ -517,11 +527,16 @@ internal fun LandscapeCredits(
                     credits = remember(song.artist, song.artists, song.artistId) {
                         bylineCredits(song.artist, song.artists, song.artistId)
                     },
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.W500),
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontWeight = FontWeight.W500,
+                        lineHeight = 20.sp,
+                        lineHeightStyle = creditLineHeight,
+                    ),
                     color = artistColor,
                     // A title that's also scrolling gets to go first — starting
                     // together reads as clutter, so the artist waits a beat.
                     startDelayMillis = if (titleOverflowing) MARQUEE_ARTIST_STAGGER_MS else 0L,
+                    verticalBleed = 3.dp,
                     onOpenArtist = onOpenArtist,
                 )
             }

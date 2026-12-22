@@ -163,6 +163,21 @@ class ThermalGuardPolicyTest {
     }
 
     @Test
+    fun `the phone display conserves liquid glass while the DeX display keeps it`() {
+        val normal = android.content.res.Configuration.UI_MODE_TYPE_NORMAL
+        val desk = android.content.res.Configuration.UI_MODE_TYPE_DESK
+        // Phone display, DeX connected elsewhere: Liquid Glass off + notice.
+        assertTrue(com.music.bitchord.ui.perf.conservesLiquidGlass(normal, desk, 0, true))
+        assertTrue(com.music.bitchord.ui.perf.conservesLiquidGlass(normal, normal, 0, true))
+        // Phone display with no desktop session: normal glass.
+        assertFalse(com.music.bitchord.ui.perf.conservesLiquidGlass(normal, normal, 0, false))
+        // DeX display (second display or built-in desk mode): full Liquid Glass.
+        assertFalse(com.music.bitchord.ui.perf.conservesLiquidGlass(normal, desk, 2, true))
+        assertFalse(com.music.bitchord.ui.perf.conservesLiquidGlass(normal, normal, 2, true))
+        assertFalse(com.music.bitchord.ui.perf.conservesLiquidGlass(desk, desk, 0, false))
+    }
+
+    @Test
     fun `the desktop notice names DeX, the mode and the automatic restore`() {
         val copy = com.music.bitchord.ui.screens.DevicePerformanceNoticeCopy
         assertEquals("Device Performance Notice", copy.EYEBROW)

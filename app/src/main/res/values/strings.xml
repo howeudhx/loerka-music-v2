@@ -1234,6 +1234,8 @@
     <string name="glass_custom_auto_hint">Auto-tuned for this device, its memory class and heat level.</string>
     <string name="scroll_motion_blur_subtitle">Light blur on lists while they scroll</string>
     <string name="scroll_motion_blur_strength">Motion blur strength</string>
+    <string name="bottom_bar_size" translatable="false">Bottom bar size</string>
+    <string name="bottom_bar_size_subtitle" translatable="false">Changes the navigation and player bars below</string>
     <string name="lyrics_line_limit">Visible lyric lines</string>
     <string name="lyrics_line_limit_subtitle">Lines shown at once in the lyrics panel</string>
     <string name="lyrics_line_limit_all">All</string>

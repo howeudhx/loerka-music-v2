@@ -671,6 +671,12 @@ object AppSettings {
      */
     val scrollMotionBlurStrength = MutableStateFlow(DEFAULT_SCROLL_MOTION_BLUR_STRENGTH)
 
+    /**
+     * Size of the bottom bars (glass nav bar, mini player and plain tab bar),
+     * 80..120 percent of their designed size; 100 is the original size.
+     */
+    val barSizePercent = MutableStateFlow(DEFAULT_BAR_SIZE_PERCENT)
+
     /** How many lyric lines the panel shows at once, 2..30 (default 7; 30 means all). */
     val lyricsLineCount = MutableStateFlow(7)
 
@@ -1309,6 +1315,8 @@ object AppSettings {
             DEFAULT_SCROLL_MOTION_BLUR_STRENGTH,
         )
             .coerceIn(MIN_SCROLL_MOTION_BLUR_STRENGTH, MAX_SCROLL_MOTION_BLUR_STRENGTH)
+        barSizePercent.value = prefs.getInt(KEY_BAR_SIZE_PERCENT, DEFAULT_BAR_SIZE_PERCENT)
+            .coerceIn(MIN_BAR_SIZE_PERCENT, MAX_BAR_SIZE_PERCENT)
         lyricsLineCount.value = prefs.getInt(KEY_LYRICS_LINE_COUNT, DEFAULT_LYRICS_LINE_COUNT)
             .coerceIn(MIN_LYRICS_LINE_COUNT, MAX_LYRICS_LINE_COUNT)
         thaiFont.value = prefs.getString(KEY_THAI_FONT, PlayerFontId.NOTO_SANS_THAI)
@@ -1977,6 +1985,12 @@ object AppSettings {
         val clamped = value.coerceIn(MIN_SCROLL_MOTION_BLUR_STRENGTH, MAX_SCROLL_MOTION_BLUR_STRENGTH)
         scrollMotionBlurStrength.value = clamped
         prefs.edit().putInt(KEY_SCROLL_MOTION_BLUR_STRENGTH, clamped).apply()
+    }
+
+    fun setBarSizePercent(value: Int) {
+        val clamped = value.coerceIn(MIN_BAR_SIZE_PERCENT, MAX_BAR_SIZE_PERCENT)
+        barSizePercent.value = clamped
+        prefs.edit().putInt(KEY_BAR_SIZE_PERCENT, clamped).apply()
     }
 
     /**
@@ -2887,6 +2901,10 @@ object AppSettings {
     private const val KEY_GLASS_IDLE_OPTIMIZE = "glass_idle_optimize"
     private const val KEY_PROGRESSIVE_BLUR = "progressive_blur"
     private const val KEY_LYRICS_BLUR = "lyrics_blur"
+    private const val KEY_BAR_SIZE_PERCENT = "bar_size_percent"
+    const val MIN_BAR_SIZE_PERCENT = 80
+    const val MAX_BAR_SIZE_PERCENT = 120
+    const val DEFAULT_BAR_SIZE_PERCENT = 100
     private const val KEY_SCROLL_MOTION_BLUR = "scroll_motion_blur"
     private const val KEY_SCROLL_MOTION_BLUR_STRENGTH = "scroll_motion_blur_strength"
     private const val KEY_SCROLL_MOTION_BLUR_USER_SET = "scroll_motion_blur_user_set"

@@ -1849,6 +1849,7 @@ internal fun MarqueeText(
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
     onOverflowChange: (Boolean) -> Unit = {},
+    verticalBleed: Dp = 0.dp,
 ) {
     val density = LocalDensity.current
     val textMeasurer = rememberTextMeasurer()
@@ -1862,7 +1863,9 @@ internal fun MarqueeText(
             leading()
             Spacer(Modifier.width(6.dp))
         }
-        BoxWithConstraints(Modifier.weight(1f, fill = false).clipToBounds()) {
+        BoxWithConstraints(
+            Modifier.weight(1f, fill = false).clipToBounds().padding(vertical = verticalBleed),
+        ) {
             val maxWidthPx = constraints.maxWidth
             val layout = remember(shown, style, maxWidthPx) {
                 textMeasurer.measure(text = shown, style = style, maxLines = 1, softWrap = false)
@@ -1995,6 +1998,7 @@ internal fun ArtistCreditsMarquee(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     startDelayMillis: Long = 0L,
+    verticalBleed: Dp = 0.dp,
 ) {
     val density = LocalDensity.current
     val textMeasurer = rememberTextMeasurer()
@@ -2002,7 +2006,9 @@ internal fun ArtistCreditsMarquee(
     val fonts = LocalPlayerTextFonts.current
 
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
-        BoxWithConstraints(Modifier.weight(1f, fill = false).clipToBounds()) {
+        BoxWithConstraints(
+            Modifier.weight(1f, fill = false).clipToBounds().padding(vertical = verticalBleed),
+        ) {
             val maxWidthPx = constraints.maxWidth
             // Measured as one string, exactly as the single-line version measured
             // it, so the line starts crawling at the same moment and travels the

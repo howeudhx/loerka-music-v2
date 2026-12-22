@@ -1159,6 +1159,8 @@
     <string name="glass_custom_auto_hint">ปรับอัตโนมัติตามอุปกรณ์ หน่วยความจำ และระดับความร้อน</string>
     <string name="scroll_motion_blur_subtitle">เบลอรายการเบา ๆ ระหว่างเลื่อนหน้าจอ</string>
     <string name="scroll_motion_blur_strength">ความแรงของ motion blur</string>
+    <string name="bottom_bar_size" translatable="false">ขนาดแถบด้านล่าง</string>
+    <string name="bottom_bar_size_subtitle" translatable="false">ปรับขนาดแถบนำทางและแถบเครื่องเล่นด้านล่าง</string>
     <string name="lyrics_line_limit">จำนวนบรรทัดเนื้อเพลงที่แสดง</string>
     <string name="lyrics_line_limit_subtitle">จำนวนบรรทัดที่แสดงพร้อมกันในหน้าเนื้อเพลง</string>
     <string name="lyrics_line_limit_all">ทั้งหมด</string>

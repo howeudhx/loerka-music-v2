@@ -54,7 +54,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.ui.components.Motion
 import com.music.bitchord.ui.icons.SfIcons
-import com.music.bitchord.ui.perf.DesktopMode
+import com.music.bitchord.ui.perf.DesktopSession
 import kotlinx.coroutines.delay
 
 /** The notice's copy, shown verbatim with its headings and emphasis. */
@@ -350,10 +350,9 @@ private fun emphasizedBody(text: String): AnnotatedString = buildAnnotatedString
     }
 }
 
-/** Mounted once above the app: shows the notice when a DeX session starts. */
+/** Mounted once above the app: shows the notice on the phone display when a DeX session starts. */
 @Composable
-fun DevicePerformanceNoticeHost() {
-    val show by DesktopMode.notice.collectAsStateWithLifecycle()
-    if (!show) return
-    DevicePerformanceNotice(onAcknowledge = { DesktopMode.acknowledge() })
+fun DevicePerformanceNoticeHost(session: DesktopSession) {
+    if (!session.showNotice) return
+    DevicePerformanceNotice(onAcknowledge = { session.acknowledge() })
 }

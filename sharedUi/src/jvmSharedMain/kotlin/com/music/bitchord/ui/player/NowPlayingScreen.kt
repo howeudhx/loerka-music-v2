@@ -55,6 +55,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
@@ -140,6 +141,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -242,6 +244,14 @@ internal const val SEEK_SETTLE_TIMEOUT_MS = 4_000L
 
 private val THUMB_SIZE = 54.dp
 private val HEADER_HEIGHT = 60.dp
+// Thai vowels and tone marks rise above and drop below the Latin line box, so
+// the credit lines set their own height and keep room to draw outside it.
+private val CREDIT_LINE_HEIGHT = 24.sp
+private val CREDIT_VERTICAL_BLEED = 3.dp
+private val CreditLineHeightStyle = LineHeightStyle(
+    alignment = LineHeightStyle.Alignment.Center,
+    trim = LineHeightStyle.Trim.None,
+)
 private val ART_TITLE_GAP = 12.dp
 /**
  * Air held above the sleeve, between it and the strip that carries "Playing
@@ -4472,7 +4482,7 @@ fun NowPlayingScreen(
                                         constraints.constrainHeight(placeable.height),
                                     ) { placeable.placeRelative(start, 0) }
                                 }
-                                .height(HEADER_HEIGHT)
+                                .heightIn(min = HEADER_HEIGHT)
                                 // Where the dismiss band ends — see its top on the
                                 // artwork above. Taken from the row rather than added up
                                 // from the sleeve so the gap between the two is inside
@@ -4521,9 +4531,12 @@ fun NowPlayingScreen(
                                             text = song.title,
                                             style = MaterialTheme.typography.titleLarge.copy(
                                                 fontSize = 20.sp,
+                                                lineHeight = CREDIT_LINE_HEIGHT,
+                                                lineHeightStyle = CreditLineHeightStyle,
                                             ),
                                             color = Color.White,
                                             enabled = scrolling,
+                                            verticalBleed = CREDIT_VERTICAL_BLEED,
                                             // Before the title, in the artist line's
                                             // colour.
                                             leading = if (song.isExplicit == true) {
@@ -4544,11 +4557,14 @@ fun NowPlayingScreen(
                                             style = MaterialTheme.typography.titleLarge.copy(
                                                 fontWeight = FontWeight.W500,
                                                 fontSize = 20.sp,
+                                                lineHeight = CREDIT_LINE_HEIGHT,
+                                                lineHeightStyle = CreditLineHeightStyle,
                                             ),
                                             color = artistColor,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
                                             modifier = Modifier
+                                                .padding(vertical = CREDIT_VERTICAL_BLEED)
                                                 .clickable {
                                                     val credits = artistCredits(
                                                         song.artist,

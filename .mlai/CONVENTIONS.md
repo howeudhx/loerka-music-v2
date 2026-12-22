@@ -59,6 +59,17 @@
   it off there as the opt-out. The episode never writes the switch, the animated
   covers or the blur settings — `setLowPerformance` would overwrite them silently.
 
+## Desktop mode (Samsung DeX)
+- `DesktopMode` (`ui/perf/DesktopMode.kt`) treats a desk UI mode or a
+  non-default display as a desktop session. The session holds Liquid Glass off
+  and overlays `DevicePerformanceNoticeHost` once; it never writes the saved
+  switch, and the Settings row reads off with `liquid_glass_desktop` while
+  disconnected, then restores the user's choice. Any new string key must go
+  into all 20 `values*/strings.xml` files (LocaleStringsTest).
+- With the screen off, the lyrics ticker stops (`PlaybackService` screen
+  receiver) and the crossfade ticker backs off to `IDLE_FAR_SCREEN_OFF_STEP_MS`
+  (5 s) far from an arm point; SCREEN_ON restarts both.
+
 ## The hidden environment page (`Kawnew ui`)
 - `UiLabHost` in `ui/screens/ThermalNotice.kt` lis
 - Make the final message self-contained: what changed, how it was checked and what is open; do not point to earlier messages.
