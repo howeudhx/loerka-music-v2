@@ -138,6 +138,7 @@ class ThermalGuardPolicyTest {
         assertTrue(trades.all { it.effect.isNotBlank() })
         assertTrue(ThermalNoticeCopy.RATE_NOTE.contains("85Hz"))
         assertTrue(ThermalNoticeCopy.RATE_NOTE.contains("60Hz"))
+        assertTrue(ThermalNoticeCopy.RATE_NOTE.contains("LOD"))
         assertTrue(ThermalNoticeCopy.RESTORE_NOTE.contains("เพิกเฉย"))
         assertTrue(ThermalNoticeCopy.BATTERY_RATE_NOTE.contains("60Hz"))
         assertEquals("กำลังอ่านอุณหภูมิ…", ThermalNoticeCopy.READING)

@@ -362,15 +362,16 @@ private fun PosterLyricBlock(
             )
         }
         lines.isNotEmpty() -> {
+            val visible = lines.filter { it.text.isNotBlank() }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 PosterExpressiveTitle(
-                    text = lines.first { it.text.isNotBlank() }.text,
+                    text = posterLeadLine(visible, song.title),
                     baseSize = baseSize,
                     color = PosterInk.copy(alpha = 0.92f),
                     fontFamily = fontFamily,
                     reduceMotion = reduceMotion,
                 )
-                lines.filter { it.text.isNotBlank() }.drop(1).take(3).forEach { line ->
+                visible.drop(1).take(3).forEach { line ->
                     Text(
                         text = line.text,
                         color = PosterInk.copy(alpha = 0.42f),
@@ -888,3 +889,7 @@ private fun posterFormatLine(snapshot: NerdStats.Snapshot?): String {
 }
 
 private fun posterQualityLabel(quality: AudioQuality): String = "${quality.label} quality"
+
+/** The first lyric line with words, or the track title when every line is blank. */
+fun posterLeadLine(lines: List<LyricLine>, fallback: String): String =
+    lines.firstOrNull { it.text.isNotBlank() }?.text ?: fallback

@@ -2183,24 +2183,27 @@ class SourcesTest {
         val source = file.readText()
         assertTrue(source.contains("lineHeight = ACCESSORY_TITLE_LINE_HEIGHT"))
         assertTrue(source.contains("lineHeight = ACCESSORY_ARTIST_LINE_HEIGHT"))
-        assertTrue(source.contains("private val ACCESSORY_TITLE_LINE_HEIGHT = 16.sp"))
-        assertTrue(source.contains("private val ACCESSORY_ARTIST_LINE_HEIGHT = 15.sp"))
+        assertTrue(source.contains("private val ACCESSORY_TITLE_LINE_HEIGHT = 20.sp"))
+        assertTrue(source.contains("private val ACCESSORY_ARTIST_LINE_HEIGHT = 18.sp"))
     }
 
     @Test
-    fun `accessory bar trims tall-script line boxes to the pinned heights`() {
+    fun `accessory bar keeps full tall-script metrics in a fixed-height column`() {
         val root = File(".").canonicalFile
         val file = File(root, "app/src/main/java/com/music/bitchord/ui/components/GlassNavBar.kt")
             .takeIf { it.exists() }
             ?: File(root, "src/main/java/com/music/bitchord/ui/components/GlassNavBar.kt")
         val source = file.readText()
-        // A pinned lineHeight alone leaves the default Trim.None, which grows
-        // the line box to fit the Thai fallback font's metrics and stretches
-        // the inline bar.
-        assertTrue(source.contains("trim = LineHeightStyle.Trim.Both"))
+        // Trim.Both cut Thai tone marks and descenders off in the fade layer
+        // (it clips to the text bounds); full metrics plus a fixed column height
+        // keep Thai and English the same size without clipping.
+        assertTrue(source.contains("trim = LineHeightStyle.Trim.None"))
+        assertFalse(source.contains("trim = LineHeightStyle.Trim.Both"))
         assertEquals(2, Regex("lineHeightStyle = ACCESSORY_LINE_HEIGHT_STYLE").findAll(source).count())
-        assertTrue(source.contains("(ACCESSORY_TITLE_LINE_HEIGHT.value + ACCESSORY_ARTIST_LINE_HEIGHT.value).sp.toDp()"))
+        assertTrue(source.contains("private val ACCESSORY_TEXT_HEIGHT = 40.sp"))
+        assertTrue(source.contains("with(LocalDensity.current) { ACCESSORY_TEXT_HEIGHT.toDp() }"))
         assertTrue(source.contains(".weight(1f)"))
         assertTrue(source.contains(".height(textHeight)"))
+        assertTrue(source.contains("verticalArrangement = Arrangement.Center"))
     }
 }

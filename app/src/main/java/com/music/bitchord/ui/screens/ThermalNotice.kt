@@ -121,7 +121,7 @@ object ThermalNoticeCopy {
     const val TRADE_HEADING = "ผลกระทบ เรียงตามลำดับ"
 
     const val RATE_NOTE =
-        "จอถูกล็อกที่ 85Hz เมื่อจอ 120Hz · 60Hz เมื่อจอ 60Hz หรือแบตเตอรี่ต่ำ"
+        "จอถูกล็อกที่ 85Hz เมื่อจอ 120Hz · 60Hz เมื่อจอ 60Hz หรือแบตเตอรี่ต่ำ พร้อม LOD แถบเบลอ"
     const val BATTERY_RATE_NOTE = "ล็อกอัตรารีเฟรชที่ 60Hz ตลอดเวลาที่โหมดเปิดอยู่"
 
     const val RESTORE_NOTE = "เพิกเฉยได้ทุกเมื่อ ระบบคืนสภาพปกติเมื่อจบการใช้งานแอพ"

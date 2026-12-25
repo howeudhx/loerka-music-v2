@@ -21,6 +21,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -343,14 +344,12 @@ private fun GlassNowPlaying(
         label = "accessoryPressScale",
     )
 
-    // Line heights are pinned and trimmed: the fallback font for Thai (and
-    // other tall scripts) reports taller line metrics than the Latin face, and
-    // a pinned lineHeight alone (Trim.None, the default) still grows the line
-    // box to fit those metrics — its two lines pushed the inline row's
-    // IntrinsicSize.Max height, and the circles sharing that height, bigger
-    // for Thai tracks than for English. Trim.Both makes each line box exactly
-    // its lineHeight; glyph marks still draw past the box, and the pill has
-    // room for them.
+    // Line heights are pinned with full metrics (Trim.None): the fallback font
+    // for Thai (and other tall scripts) reports taller line metrics than the
+    // Latin face, and trimming the line boxes to the Latin heights (Trim.Both)
+    // cut Thai tone marks and descenders off in the fade layer, which clips to
+    // the text bounds. The column is a fixed height with both lines centred,
+    // so Thai and English tracks still set the same bar height.
     val titleStyle = MaterialTheme.typography.titleMedium.copy(
         fontSize = ACCESSORY_TITLE_SIZE,
         fontWeight = ACCESSORY_TITLE_WEIGHT,
@@ -364,9 +363,7 @@ private fun GlassNowPlaying(
         lineHeight = ACCESSORY_ARTIST_LINE_HEIGHT,
         lineHeightStyle = ACCESSORY_LINE_HEIGHT_STYLE,
     )
-    val textHeight = with(LocalDensity.current) {
-        (ACCESSORY_TITLE_LINE_HEIGHT.value + ACCESSORY_ARTIST_LINE_HEIGHT.value).sp.toDp()
-    }
+    val textHeight = with(LocalDensity.current) { ACCESSORY_TEXT_HEIGHT.toDp() }
     val glyphSlot = if (isInline) 32.dp else 40.dp
     val glyphSize = if (isInline) 24.dp else EXPANDED_GLYPH_SIZE
 
@@ -469,6 +466,7 @@ private fun GlassNowPlaying(
                 Modifier
                     .weight(1f)
                     .height(textHeight),
+                verticalArrangement = Arrangement.Center,
             ) {
                 val secondary = contentColor.copy(alpha = 0.7f)
                 ExplicitSongTitle(
@@ -556,17 +554,25 @@ private val INLINE_LIFT = 7.dp
  * Semibold +0.4 read loose and the cut's own spacing tight.
  */
 private val ACCESSORY_TITLE_SIZE = 13.sp
-private val ACCESSORY_TITLE_LINE_HEIGHT = 16.sp
-private val ACCESSORY_ARTIST_LINE_HEIGHT = 15.sp
+private val ACCESSORY_TITLE_LINE_HEIGHT = 20.sp
+private val ACCESSORY_ARTIST_LINE_HEIGHT = 18.sp
 
 /**
- * Trims the first line's top and the last line's bottom to the pinned line
- * heights, so a tall-script fallback font cannot make the line box taller
- * than the type it sets (see [GlassNowPlaying]).
+ * Room for both lines at full metrics: tall-script marks above the title and
+ * descenders below the artist stay inside the fade layer's bounds, while the
+ * fixed column height keeps Thai and English tracks the same size
+ * (see [GlassNowPlaying]).
+ */
+private val ACCESSORY_TEXT_HEIGHT = 40.sp
+
+/**
+ * Keeps the glyphs' full ascent and descent (no trim), so a tall-script
+ * fallback font is not clipped to the Latin line box; the lines are centred
+ * in the pinned heights instead.
  */
 private val ACCESSORY_LINE_HEIGHT_STYLE = LineHeightStyle(
     alignment = LineHeightStyle.Alignment.Center,
-    trim = LineHeightStyle.Trim.Both,
+    trim = LineHeightStyle.Trim.None,
 )
 
 /**

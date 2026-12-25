@@ -1,7 +1,10 @@
 package com.music.bitchord
 
+import com.music.bitchord.data.lyrics.LyricLine
 import com.music.bitchord.ui.player.SHARE_CARD_CHAR_BUDGET
 import com.music.bitchord.ui.player.fitsOnCard
+import com.music.bitchord.ui.player.posterLeadLine
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -39,5 +42,15 @@ class LyricsShareCardTest {
 
     @Test fun aLineThePanelHasNoWordsForCostsNothing() {
         assertTrue(fitsOnCard(SHARE_CARD_CHAR_BUDGET, null))
+    }
+
+    @Test fun posterLeadLineFallsBackToTheTitleWhenEveryLyricLineIsBlank() {
+        val blank = listOf(LyricLine(0L, ""), LyricLine(0L, "   "))
+        assertEquals("obsessed", posterLeadLine(blank, "obsessed"))
+    }
+
+    @Test fun posterLeadLineSkipsBlankLinesToTheFirstWithWords() {
+        val lines = listOf(LyricLine(0L, ""), LyricLine(0L, "  "), LyricLine(0L, "first words"))
+        assertEquals("first words", posterLeadLine(lines, "title"))
     }
 }
