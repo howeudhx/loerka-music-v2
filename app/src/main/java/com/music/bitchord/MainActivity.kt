@@ -499,11 +499,20 @@ class MainActivity : AppCompatActivity() {
             val appFont by AppSettings.appFont.collectAsStateWithLifecycle()
             val highPerformance by AppSettings.highPerformanceMode.collectAsStateWithLifecycle()
             val lowPerformance by AppSettings.lowPerformance.collectAsStateWithLifecycle()
+            val lodEnabled by AppSettings.lodEnabled.collectAsStateWithLifecycle()
+            val lodLevel by AppSettings.lodLevel.collectAsStateWithLifecycle()
+            val lowRam = remember {
+                (applicationContext.getSystemService(android.content.Context.ACTIVITY_SERVICE) as? android.app.ActivityManager)
+                    ?.isLowRamDevice == true
+            }
             val batterySaver = rememberBatterySaverState()
             // One answer for the whole app, decided here: the Low Performance
             // switch or the system's battery saver. See
             // [com.music.bitchord.ui.perf.rememberDetailLevel].
-            val detailLevel = rememberDetailLevel(lowPerformance, batterySaver)
+            val detailLevel = com.music.bitchord.ui.perf.lowerDetail(
+                rememberDetailLevel(lowPerformance, batterySaver),
+                com.music.bitchord.ui.perf.lodDetailFor(lodEnabled, lodLevel, lowRam),
+            )
             // The heat/battery mode is a temporary answer to a temporary
             // condition, so it wins over the user's own level while it lasts:
             // the dialog promised no effects, and Default effects are what it

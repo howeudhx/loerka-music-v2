@@ -174,9 +174,6 @@ import com.music.bitchord.data.NerdStats
 import com.music.bitchord.data.scrobbling.LastFM
 import com.music.bitchord.data.listentogether.ListenTogether
 import com.music.bitchord.data.settings.AppSettings
-import com.music.bitchord.ui.christmas.ChristmasGate
-import com.music.bitchord.ui.christmas.ChristmasQualityChoice
-import com.music.bitchord.ui.christmas.ChristmasQualityRuntime
 import com.music.bitchord.data.settings.OutputPcmMode
 import com.music.bitchord.data.settings.BitPerfectMode
 import com.music.bitchord.playback.AudioOutputStatus
@@ -1792,129 +1789,71 @@ fun SettingsScreen(
                         onDismiss = { showBetaDesignNotice = false },
                     )
                 }
-                if (betaDesign) {
-                    val posterNowPlaying by AppSettings.posterNowPlaying.collectAsStateWithLifecycle()
-                    SettingsRow(
-                        icon = SfIcons.MusicNote,
-                        title = stringResource(R.string.beta_now_playing_style),
-                        subtitle = stringResource(
-                            if (posterNowPlaying) R.string.beta_now_playing_style_poster
-                            else R.string.beta_now_playing_style_classic,
-                        ),
-                        trailing = {
-                            IosSwitch(
-                                checked = posterNowPlaying,
-                                onCheckedChange = { AppSettings.setPosterNowPlaying(it) },
-                            )
-                        },
-                        onClick = { AppSettings.setPosterNowPlaying(!posterNowPlaying) },
-                    )
-                }
-                // Christmas Beta is remote-gated by Christmas.json: the API
-                // answers true or false; false hides this whole block and
-                // every Christmas effect in the app.
-                val christmasGateOpen by ChristmasGate.available.collectAsStateWithLifecycle()
-                LaunchedEffect(Unit) { ChristmasGate.refresh(minIntervalMillis = 3_000L) }
-                if (christmasGateOpen) {
-                    val christmasTheme by AppSettings.christmasTheme.collectAsStateWithLifecycle()
-                    val christmasThemeTitle = stringResource(R.string.christmas_theme)
-                    row(christmasThemeTitle, "christmas", "snow", "santa", "holiday") {
-                        SettingsRow(
-                            icon = SfIcons.Star,
-                            title = christmasThemeTitle,
-                            subtitle = stringResource(R.string.christmas_theme_subtitle),
-                            trailing = {
-                                IosSwitch(
-                                    checked = christmasTheme,
-                                    onCheckedChange = { AppSettings.setChristmasTheme(it) },
-                                )
-                            },
-                            onClick = { AppSettings.setChristmasTheme(!christmasTheme) },
+            }
+            val posterBeta by AppSettings.betaDesign.collectAsStateWithLifecycle()
+            if (posterBeta) {
+                val posterNowPlaying by AppSettings.posterNowPlaying.collectAsStateWithLifecycle()
+                SettingsRow(
+                    icon = SfIcons.MusicNote,
+                    title = stringResource(R.string.beta_now_playing_style),
+                    subtitle = stringResource(
+                        if (posterNowPlaying) R.string.beta_now_playing_style_poster
+                        else R.string.beta_now_playing_style_classic,
+                    ),
+                    trailing = {
+                        IosSwitch(
+                            checked = posterNowPlaying,
+                            onCheckedChange = { AppSettings.setPosterNowPlaying(it) },
                         )
-                    }
-                    if (christmasTheme) {
-                        val christmasAdaptive by AppSettings.christmasAdaptive.collectAsStateWithLifecycle()
-                        val christmasQuality by AppSettings.christmasQuality.collectAsStateWithLifecycle()
-                        val christmasReduceMotion by AppSettings.christmasReduceMotion.collectAsStateWithLifecycle()
-                        LaunchedEffect(christmasAdaptive, christmasQuality) {
-                            ChristmasQualityRuntime.shared.configure(
-                                christmasQuality,
-                                adaptiveEnabled = christmasAdaptive,
-                            )
-                        }
-                        val adaptiveTitle = stringResource(R.string.christmas_adaptive)
-                        row(adaptiveTitle, "christmas", "adaptive", "smooth", "performance") {
-                            SettingsRow(
-                                icon = SfIcons.Performance,
-                                title = adaptiveTitle,
-                                subtitle = stringResource(R.string.christmas_adaptive_subtitle),
-                                trailing = {
-                                    IosSwitch(
-                                        checked = christmasAdaptive,
-                                        onCheckedChange = { AppSettings.setChristmasAdaptive(it) },
-                                    )
-                                },
-                                onClick = { AppSettings.setChristmasAdaptive(!christmasAdaptive) },
-                            )
-                        }
-                        val qualityTitle = stringResource(R.string.christmas_quality)
-                        row(qualityTitle, "christmas", "quality", "effects", "snow") {
-                            SettingsRow(
-                                icon = SfIcons.Tune,
-                                title = qualityTitle,
-                                value = stringResource(
-                                    when (christmasQuality) {
-                                        ChristmasQualityChoice.AUTO -> R.string.christmas_quality_auto
-                                        ChristmasQualityChoice.QUALITY -> R.string.christmas_quality_quality
-                                        ChristmasQualityChoice.BALANCED -> R.string.christmas_quality_balanced
-                                        ChristmasQualityChoice.PERFORMANCE -> R.string.christmas_quality_performance
-                                        ChristmasQualityChoice.MINIMAL -> R.string.christmas_quality_minimal
-                                    },
-                                ),
-                                trailing = {},
-                            )
-                            SegmentedControl(
-                                options = listOf(
-                                    stringResource(R.string.christmas_quality_auto),
-                                    stringResource(R.string.christmas_quality_quality),
-                                    stringResource(R.string.christmas_quality_balanced),
-                                    stringResource(R.string.christmas_quality_performance),
-                                    stringResource(R.string.christmas_quality_minimal),
-                                ),
-                                selectedIndex = christmasQuality.ordinal,
-                                onSelect = { index ->
-                                    AppSettings.setChristmasQuality(ChristmasQualityChoice.entries[index])
-                                },
-                                modifier = Modifier.padding(start = TEXT_INSET, end = ROW_INSET, bottom = 14.dp),
-                            )
-                        }
-                        val reduceMotionTitle = stringResource(R.string.christmas_reduce_motion)
-                        row(reduceMotionTitle, "christmas", "motion", "animation", "accessibility") {
-                            SettingsRow(
-                                icon = SfIcons.MotionPhotosOff,
-                                title = reduceMotionTitle,
-                                subtitle = stringResource(R.string.christmas_reduce_motion_subtitle),
-                                trailing = {
-                                    IosSwitch(
-                                        checked = christmasReduceMotion,
-                                        onCheckedChange = { AppSettings.setChristmasReduceMotion(it) },
-                                    )
-                                },
-                                onClick = { AppSettings.setChristmasReduceMotion(!christmasReduceMotion) },
-                            )
-                        }
-                    }
-                }
-                val resetBetaTitle = stringResource(R.string.christmas_reset)
-                row(resetBetaTitle, "reset", "beta", "defaults", "christmas") {
+                    },
+                    onClick = { AppSettings.setPosterNowPlaying(!posterNowPlaying) },
+                )
+            }
+            val lodEnabled by AppSettings.lodEnabled.collectAsStateWithLifecycle()
+            val lodTitle = stringResource(R.string.lod_setting)
+            row(lodTitle, "lod", "detail", "level", "performance") {
+                SettingsRow(
+                    icon = SfIcons.Performance,
+                    title = lodTitle,
+                    subtitle = stringResource(R.string.lod_setting_subtitle),
+                    trailing = {
+                        IosSwitch(
+                            checked = lodEnabled,
+                            onCheckedChange = { AppSettings.setLodEnabled(it) },
+                        )
+                    },
+                    onClick = { AppSettings.setLodEnabled(!lodEnabled) },
+                )
+            }
+            if (lodEnabled) {
+                val lodLevel by AppSettings.lodLevel.collectAsStateWithLifecycle()
+                val lodLevelTitle = stringResource(R.string.lod_level)
+                row(lodLevelTitle, "lod", "level", "detail") {
                     SettingsRow(
-                        icon = SfIcons.Revert,
-                        title = resetBetaTitle,
-                        subtitle = stringResource(R.string.christmas_reset_subtitle),
-                        onClick = {
-                            AppSettings.resetBetaSettings()
-                            restartForBetaDesign()
+                        icon = SfIcons.Tune,
+                        title = lodLevelTitle,
+                        value = stringResource(
+                            when (lodLevel) {
+                                com.music.bitchord.ui.perf.LodLevel.Auto -> R.string.lod_level_auto
+                                com.music.bitchord.ui.perf.LodLevel.Full -> R.string.lod_level_full
+                                com.music.bitchord.ui.perf.LodLevel.Reduced -> R.string.lod_level_reduced
+                                com.music.bitchord.ui.perf.LodLevel.Minimal -> R.string.lod_level_minimal
+                            },
+                        ),
+                        trailing = {},
+                    )
+                    SegmentedControl(
+                        options = listOf(
+                            stringResource(R.string.lod_level_auto),
+                            stringResource(R.string.lod_level_full),
+                            stringResource(R.string.lod_level_reduced),
+                            stringResource(R.string.lod_level_minimal),
+                        ),
+                        selectedIndex = lodLevel.ordinal,
+                        onSelect = { index ->
+                            AppSettings.setLodLevel(com.music.bitchord.ui.perf.LodLevel.entries[index])
                         },
+                        modifier = Modifier.padding(start = TEXT_INSET, end = ROW_INSET, bottom = 14.dp),
                     )
                 }
             }

@@ -70,14 +70,6 @@
   receiver) and the crossfade ticker backs off to `IDLE_FAR_SCREEN_OFF_STEP_MS`
   (5 s) far from an arm point; SCREEN_ON restarts both.
 
-## Typography
-- A text column in a fixed-height bar (the `GlassNavBar` accessory title and
-  artist lines) sets `lineHeightStyle` with `trim = LineHeightStyle.Trim.Both`
-  and pins the column height to the sum of the line heights. `Trim.None` keeps
-  the fallback font's natural metrics, so a Thai title stretches its line box
-  past the pinned `lineHeight` and grows the bar and the circles sharing its
-  `IntrinsicSize.Max` row. `SourcesTest` pins the accessory constants and trim.
-
 ## The hidden environment page (`Kawnew ui`)
 - `UiLabHost` in `ui/screens/ThermalNotice.kt` lis
 - Make the final message self-contained: what changed, how it was checked and what is open; do not point to earlier messages.
