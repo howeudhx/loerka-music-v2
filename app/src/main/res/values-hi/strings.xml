@@ -1466,6 +1466,9 @@
     <string name="beta_resource_gpu_subtitle">ग्लास रिज़ॉल्यूशन, mesh इफ़ेक्ट और ब्लर घटाता है</string>
     <string name="beta_resource_gpu_subtitle_glass">Liquid Glass चालू होने पर न्यूनतम 60% — ग्लास का रूप वही रहता है</string>
     <string name="beta_resource_ram">RAM सीमा</string>
+    <string name="beta_now_playing_style">अभी चल रहा स्क्रीन</string>
+    <string name="beta_now_playing_style_poster">Poster — पूरा आर्टवर्क, आर्क प्रगति और बड़े सिंक लिरिक्स</string>
+    <string name="beta_now_playing_style_classic">Classic — मूल प्लेयर स्क्रीन</string>
     <string name="beta_resource_ram_subtitle">कवर कैश और ग्लास स्नैपशॉट छोटे करता है</string>
     <string name="glass_optimize_accept">स्वीकार करें और चालू करें</string>
     <string name="remove_from_history">इतिहास से हटाएँ</string>
@@ -1783,4 +1786,19 @@
     <string name="beta_settings">BETA</string>
     <string name="search_liquid_glass">खोज में Liquid glass</string>
     <string name="search_liquid_glass_subtitle">मुख्य Liquid glass स्विच से अलग। डिफ़ॉल्ट रूप से बंद।</string>
+    <string name="christmas_theme">क्रिसमस थीम</string>
+    <string name="christmas_theme_subtitle">Beta Design में उत्सवपूर्ण Liquid Glass इफ़ेक्ट</string>
+    <string name="christmas_adaptive">अनुकूली ऑप्टिमाइज़</string>
+    <string name="christmas_adaptive_subtitle">UI को सुगम रखने के लिए इफ़ेक्ट गुणवत्ता समायोजित करता है</string>
+    <string name="christmas_quality">इफ़ेक्ट गुणवत्ता</string>
+    <string name="christmas_quality_auto">ऑटो</string>
+    <string name="christmas_quality_quality">उच्च गुणवत्ता</string>
+    <string name="christmas_quality_balanced">संतुलित</string>
+    <string name="christmas_quality_performance">प्रदर्शन</string>
+    <string name="christmas_quality_minimal">न्यूनतम</string>
+    <string name="christmas_reduce_motion">गति कम करें</string>
+    <string name="christmas_reduce_motion_subtitle">क्रिसमस सजावट स्थिर रखें</string>
+    <string name="christmas_reset">Beta सेटिंग्स रीसेट करें</string>
+    <string name="christmas_reset_subtitle">Beta सुविधाओं को डिफ़ॉल्ट पर लौटाएँ</string>
+    <string name="christmas_badge">क्रिसमस संस्करण</string>
 </resources>

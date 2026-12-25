@@ -51,6 +51,9 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.music.bitchord.ui.christmas.GiftBadge
+import com.music.bitchord.ui.christmas.SantaHatBadge
+import com.music.bitchord.ui.christmas.rememberChristmasUi
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.music.bitchord.data.model.ROW_ART_PX
@@ -461,6 +464,15 @@ fun MiniPlayer(
                         modifier = Modifier.fillMaxSize(),
                         priority = 0,
                     )
+                }
+                val christmasUi = rememberChristmasUi()
+                if (christmasUi.enabled) {
+                    if (christmasUi.budget.santaBadge) {
+                        SantaHatBadge(Modifier.align(Alignment.TopEnd).padding(1.dp), size = 14.dp)
+                    }
+                    if (christmasUi.budget.giftBadge) {
+                        GiftBadge(Modifier.align(Alignment.BottomStart).padding(1.dp), size = 12.dp)
+                    }
                 }
             }
             Spacer(Modifier.width(10.dp))

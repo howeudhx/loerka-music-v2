@@ -290,6 +290,8 @@ interface PlayerSettingsSource {
     val hideSongStatus: StateFlow<Boolean>
     /** Hides the lyrics preview strip on the main and mini player screens. */
     val hideLyricsPreview: StateFlow<Boolean>
+    /** Phone player uses the Beta Design Poster screen; false keeps the Classic player. */
+    val posterNowPlaying: StateFlow<Boolean>
     val showQueueHistory: StateFlow<Boolean>
     val hideVolumeBar: StateFlow<Boolean>
     /** Hide the device status bar while the player is up. Always false where there is none. */

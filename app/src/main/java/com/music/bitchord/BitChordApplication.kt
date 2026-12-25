@@ -73,6 +73,9 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
         AndroidStreamHooks.installEarly()
         PlayerPlatform.install(AndroidPlayerHost(this))
         com.music.bitchord.ui.AppUi.install(com.music.bitchord.ui.AndroidAppUiHost)
+        // The Christmas Beta is remote-gated: check Christmas.json at startup
+        // (off the main thread); until it answers true the Beta stays hidden.
+        com.music.bitchord.ui.christmas.ChristmasGate.refresh()
         // Moving an install forward (new folders, a library index, a first-run
         // licence copy) runs here, off the main thread, and shows nothing: the
         // app opens straight into itself on every launch, update or install.

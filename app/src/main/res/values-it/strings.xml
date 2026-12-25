@@ -1727,4 +1727,22 @@
     <string name="beta_settings">BETA</string>
     <string name="search_liquid_glass">Liquid glass in Cerca</string>
     <string name="search_liquid_glass_subtitle">Separato dall\'interruttore Liquid glass principale. Disattivato per impostazione predefinita.</string>
+    <string name="beta_now_playing_style">Schermata in riproduzione</string>
+    <string name="beta_now_playing_style_poster">Poster — copertina intera, avanzamento ad arco e testi sincronizzati grandi</string>
+    <string name="beta_now_playing_style_classic">Classic — schermata originale del riproduttore</string>
+    <string name="christmas_theme">Tema natalizio</string>
+    <string name="christmas_theme_subtitle">Effetti festivi Liquid Glass in Beta Design</string>
+    <string name="christmas_adaptive">Ottimizzazione adattiva</string>
+    <string name="christmas_adaptive_subtitle">Regola la qualità degli effetti per mantenere l’interfaccia fluida</string>
+    <string name="christmas_quality">Qualità degli effetti</string>
+    <string name="christmas_quality_auto">Automatica</string>
+    <string name="christmas_quality_quality">Qualità</string>
+    <string name="christmas_quality_balanced">Bilanciata</string>
+    <string name="christmas_quality_performance">Prestazioni</string>
+    <string name="christmas_quality_minimal">Minima</string>
+    <string name="christmas_reduce_motion">Riduci movimento</string>
+    <string name="christmas_reduce_motion_subtitle">Mantieni ferme le decorazioni natalizie</string>
+    <string name="christmas_reset">Reimposta impostazioni Beta</string>
+    <string name="christmas_reset_subtitle">Ripristina i valori predefiniti delle funzioni Beta</string>
+    <string name="christmas_badge">Edizione natalizia</string>
 </resources>

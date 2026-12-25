@@ -1458,6 +1458,9 @@
     <string name="beta_resource_gpu_subtitle">ลดความละเอียด Liquid Glass เอฟเฟกต์ mesh และ blur</string>
     <string name="beta_resource_gpu_subtitle_glass">ต่ำสุด 60% ขณะเปิด Liquid Glass — หน้าตาแก้วไม่เปลี่ยน</string>
     <string name="beta_resource_ram">จำกัด RAM</string>
+    <string name="beta_now_playing_style">รูปแบบหน้ากำลังเล่น</string>
+    <string name="beta_now_playing_style_poster">Poster — ภาพปกเต็มจอ แถบความคืบหน้าโค้ง และเนื้อเพลงซิงก์ตัวใหญ่</string>
+    <string name="beta_now_playing_style_classic">Classic — หน้าเครื่องเล่นแบบเดิม</string>
     <string name="beta_resource_ram_subtitle">ลดขนาดแคชรูปปกและภาพ Liquid Glass</string>
     <string name="glass_optimize_accept">ยอมรับและเปิดใช้งาน</string>
     <string name="remove_from_history">นำออกจากประวัติ</string>
@@ -1769,4 +1772,19 @@
     <string name="beta_settings">BETA</string>
     <string name="search_liquid_glass">Liquid glass ในหน้าค้นหา</string>
     <string name="search_liquid_glass_subtitle">แยกจากสวิตช์ Liquid glass หลัก ค่าเริ่มต้นคือปิด</string>
+    <string name="christmas_theme">ธีมคริสต์มาส</string>
+    <string name="christmas_theme_subtitle">เอฟเฟกต์ Liquid Glass เทศกาลคริสต์มาสใน Beta Design</string>
+    <string name="christmas_adaptive">ปรับคุณภาพอัตโนมัติ</string>
+    <string name="christmas_adaptive_subtitle">ปรับระดับเอฟเฟกต์ให้ UI ลื่นไหลอยู่เสมอ</string>
+    <string name="christmas_quality">คุณภาพเอฟเฟกต์</string>
+    <string name="christmas_quality_auto">อัตโนมัติ</string>
+    <string name="christmas_quality_quality">คุณภาพสูง</string>
+    <string name="christmas_quality_balanced">สมดุล</string>
+    <string name="christmas_quality_performance">ประหยัดทรัพยากร</string>
+    <string name="christmas_quality_minimal">ประหยัดสุด</string>
+    <string name="christmas_reduce_motion">ลดการเคลื่อนไหว</string>
+    <string name="christmas_reduce_motion_subtitle">หยุดการเคลื่อนไหวของของตกแต่งคริสต์มาส</string>
+    <string name="christmas_reset">รีเซ็ตการตั้งค่า Beta</string>
+    <string name="christmas_reset_subtitle">คืนค่าเริ่มต้นของฟีเจอร์ Beta ทั้งหมด</string>
+    <string name="christmas_badge">ฉบับคริสต์มาส</string>
 </resources>

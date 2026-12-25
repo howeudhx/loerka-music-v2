@@ -8,7 +8,9 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -42,7 +44,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Brush
+import kotlin.math.roundToInt
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -303,6 +308,18 @@ fun AudioPipelineDialog(
                 null -> "—"
                 else -> "${nerdStats?.channels} (Surround)"
             }
+
+            val fidelity = remember(nerdStats, outputStatus, bitPerfect, eqEnabled, spatialAudio, loudnessNormalization) {
+                assessAudioFidelity(
+                    nerdStats = nerdStats,
+                    outputStatus = outputStatus,
+                    bitPerfect = bitPerfect,
+                    equalizerActive = eqEnabled,
+                    spatialActive = spatialAudio,
+                    loudnessActive = loudnessNormalization,
+                )
+            }
+            FidelitySummaryCard(fidelity, reduceAnimation = isReducedMotion)
 
             PipelineRule()
             PipelineSection(

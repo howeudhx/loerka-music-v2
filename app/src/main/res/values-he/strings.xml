@@ -1475,6 +1475,9 @@
     <string name="beta_resource_gpu_subtitle">מפחית רזולוציית זכוכית, אפקטי mesh וטשטוש</string>
     <string name="beta_resource_gpu_subtitle_glass">רצפה 60% כשהזכוכית פעילה — הזכוכית שומרת על המראה</string>
     <string name="beta_resource_ram">הגבלת RAM</string>
+    <string name="beta_now_playing_style">מסך הנגן</string>
+    <string name="beta_now_playing_style_poster">Poster — עטיפה מלאה, התקדמות קשתית ומילים מסונכרנות גדולות</string>
+    <string name="beta_now_playing_style_classic">Classic — מסך הנגן המקורי</string>
     <string name="beta_resource_ram_subtitle">מפחית את מטמון העטיפות ותמונות הזכוכית</string>
     <string name="glass_optimize_accept">קבל והפעל</string>
     <string name="remove_from_history">הסרה מההיסטוריה</string>
@@ -1793,4 +1796,19 @@
     <string name="beta_settings">BETA</string>
     <string name="search_liquid_glass">Liquid glass בחיפוש</string>
     <string name="search_liquid_glass_subtitle">נפרד ממתג ה-Liquid glass הראשי. כבוי כברירת מחדל.</string>
+    <string name="christmas_theme">ערכת חג המולד</string>
+    <string name="christmas_theme_subtitle">אפקטי Liquid Glass חגיגיים ב-Beta Design</string>
+    <string name="christmas_adaptive">אופטימיזציה אדפטיבית</string>
+    <string name="christmas_adaptive_subtitle">מתאים את איכות האפקטים כדי לשמור על ממשק חלק</string>
+    <string name="christmas_quality">איכות אפקטים</string>
+    <string name="christmas_quality_auto">אוטומטי</string>
+    <string name="christmas_quality_quality">איכות</string>
+    <string name="christmas_quality_balanced">מאוזן</string>
+    <string name="christmas_quality_performance">ביצועים</string>
+    <string name="christmas_quality_minimal">מינימלי</string>
+    <string name="christmas_reduce_motion">הקטנת תנועה</string>
+    <string name="christmas_reduce_motion_subtitle">השארת קישוטי חג המולד נייחים</string>
+    <string name="christmas_reset">איפוס הגדרות Beta</string>
+    <string name="christmas_reset_subtitle">שחזור ברירת המחדל של תכונות Beta</string>
+    <string name="christmas_badge">מהדורת חג המולד</string>
 </resources>

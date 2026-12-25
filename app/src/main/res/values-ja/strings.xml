@@ -1444,6 +1444,9 @@
     <string name="beta_resource_gpu_subtitle">ガラス解像度・メッシュ効果・ブラーを抑制</string>
     <string name="beta_resource_gpu_subtitle_glass">Liquid Glass 有効時は最低 60% — ガラスの見た目は維持</string>
     <string name="beta_resource_ram">RAM 制限</string>
+    <string name="beta_now_playing_style">再生中画面</string>
+    <string name="beta_now_playing_style_poster">Poster — 全面アートワーク、弧の進行バー、大きな同期歌詞</string>
+    <string name="beta_now_playing_style_classic">Classic — 従来のプレーヤー画面</string>
     <string name="beta_resource_ram_subtitle">カバーキャッシュとガラースナップショットを縮小</string>
     <string name="glass_optimize_accept">同意して有効にする</string>
     <string name="remove_from_history">履歴から削除</string>
@@ -1755,4 +1758,19 @@
     <string name="beta_settings">BETA</string>
     <string name="search_liquid_glass">検索での Liquid glass</string>
     <string name="search_liquid_glass_subtitle">メインの Liquid glass スイッチとは別です。既定ではオフです。</string>
+    <string name="christmas_theme">クリスマス テーマ</string>
+    <string name="christmas_theme_subtitle">Beta Design のリキッドグラス クリスマス エフェクト</string>
+    <string name="christmas_adaptive">アダプティブ最適化</string>
+    <string name="christmas_adaptive_subtitle">UI を滑らかに保つためエフェクト品質を調整します</string>
+    <string name="christmas_quality">エフェクト品質</string>
+    <string name="christmas_quality_auto">自動</string>
+    <string name="christmas_quality_quality">高品質</string>
+    <string name="christmas_quality_balanced">バランス</string>
+    <string name="christmas_quality_performance">パフォーマンス</string>
+    <string name="christmas_quality_minimal">最小</string>
+    <string name="christmas_reduce_motion">動きを減らす</string>
+    <string name="christmas_reduce_motion_subtitle">クリスマスの装飾を静止する</string>
+    <string name="christmas_reset">Beta 設定をリセット</string>
+    <string name="christmas_reset_subtitle">Beta 機能を初期状態に戻す</string>
+    <string name="christmas_badge">クリスマス エディション</string>
 </resources>

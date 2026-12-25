@@ -1,10 +1,10 @@
-import { Menu, Search } from 'lucide-react';
+import { Menu, Search, Settings } from 'lucide-react';
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import { PrefetchLink } from '@/components/PrefetchLink';
+import { PrefetchLink, PrefetchNavLink } from '@/components/PrefetchLink';
 import { LogoMark } from '@/components/icons/LogoMark';
 import { useUi } from '@/state/ui';
-import { HOME_PATH, SEARCH_PATH } from './nav';
+import { HOME_PATH, SEARCH_PATH, SETTINGS_PATH } from './nav';
 
 /** Below 484px the sidebar folds into this bar and a drawer (report §11). */
 export function MobileTopBar() {
@@ -28,14 +28,14 @@ export function MobileTopBar() {
         <Menu size={22} strokeWidth={2} />
       </button>
       {onSearchPage ? (
-        <PrefetchLink to={HOME_PATH} className="col-span-2 inline-flex items-center gap-1.5 justify-self-center type-[700_16px/20px]" aria-label="Home" onClick={() => setDrawerOpen(false)}>
+        <PrefetchLink to={HOME_PATH} className="col-span-1 inline-flex items-center gap-1.5 justify-self-center type-[700_16px/20px]" aria-label="Home" onClick={() => setDrawerOpen(false)}>
           <LogoMark size={20} className="text-primary" />
           <span>BitChord</span>
         </PrefetchLink>
       ) : (
         <form
           role="search"
-          className="relative col-span-2 flex items-center"
+          className="relative col-span-1 flex min-w-0 items-center"
           onSubmit={(e) => {
             e.preventDefault();
             const q = query.trim();
@@ -63,6 +63,15 @@ export function MobileTopBar() {
           </button>
         </form>
       )}
+      <PrefetchNavLink
+        to={SETTINGS_PATH}
+        className="grid size-11 place-items-center rounded-full text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent aria-[current=page]:bg-quinary"
+        aria-label="Settings"
+        title="Settings"
+        onClick={() => setDrawerOpen(false)}
+      >
+        <Settings size={21} strokeWidth={1.9} aria-hidden="true" />
+      </PrefetchNavLink>
     </header>
   );
 }

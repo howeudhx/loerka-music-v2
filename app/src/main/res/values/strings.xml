@@ -440,6 +440,9 @@
     <string name="beta_resource_gpu_subtitle">Lowers glass resolution, mesh effects and blur</string>
     <string name="beta_resource_gpu_subtitle_glass">Floor 60% while Liquid Glass is on — glass keeps its look</string>
     <string name="beta_resource_ram">RAM limit</string>
+    <string name="beta_now_playing_style">Now Playing screen</string>
+    <string name="beta_now_playing_style_poster">Poster — full artwork, arc progress and big synced lyrics</string>
+    <string name="beta_now_playing_style_classic">Classic — original player screen</string>
     <string name="beta_resource_ram_subtitle">Shrinks the cover cache and glass snapshots</string>
     <string name="glass_optimize_accept">Accept and enable</string>
     <string name="liquid_glass_desktop">Off in desktop mode (Samsung DeX) — turns back on automatically when you disconnect</string>
@@ -1669,4 +1672,19 @@
     <string name="beta_settings">BETA</string>
     <string name="search_liquid_glass">Liquid glass on Search</string>
     <string name="search_liquid_glass_subtitle">Separate from the main Liquid glass switch. Off by default.</string>
+    <string name="christmas_theme">Christmas Theme</string>
+    <string name="christmas_theme_subtitle">Festive Liquid Glass effects in Beta Design</string>
+    <string name="christmas_adaptive">Adaptive Optimize</string>
+    <string name="christmas_adaptive_subtitle">Adjusts effect quality to keep the UI smooth</string>
+    <string name="christmas_quality">Effect Quality</string>
+    <string name="christmas_quality_auto">Auto</string>
+    <string name="christmas_quality_quality">Quality</string>
+    <string name="christmas_quality_balanced">Balanced</string>
+    <string name="christmas_quality_performance">Performance</string>
+    <string name="christmas_quality_minimal">Minimal</string>
+    <string name="christmas_reduce_motion">Reduce Motion</string>
+    <string name="christmas_reduce_motion_subtitle">Keep Christmas decorations still</string>
+    <string name="christmas_reset">Reset Beta Settings</string>
+    <string name="christmas_reset_subtitle">Restore Beta features to their defaults</string>
+    <string name="christmas_badge">Christmas Edition</string>
 </resources>

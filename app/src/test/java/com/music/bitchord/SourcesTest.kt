@@ -2186,4 +2186,21 @@ class SourcesTest {
         assertTrue(source.contains("private val ACCESSORY_TITLE_LINE_HEIGHT = 16.sp"))
         assertTrue(source.contains("private val ACCESSORY_ARTIST_LINE_HEIGHT = 15.sp"))
     }
+
+    @Test
+    fun `accessory bar trims tall-script line boxes to the pinned heights`() {
+        val root = File(".").canonicalFile
+        val file = File(root, "app/src/main/java/com/music/bitchord/ui/components/GlassNavBar.kt")
+            .takeIf { it.exists() }
+            ?: File(root, "src/main/java/com/music/bitchord/ui/components/GlassNavBar.kt")
+        val source = file.readText()
+        // A pinned lineHeight alone leaves the default Trim.None, which grows
+        // the line box to fit the Thai fallback font's metrics and stretches
+        // the inline bar.
+        assertTrue(source.contains("trim = LineHeightStyle.Trim.Both"))
+        assertEquals(2, Regex("lineHeightStyle = ACCESSORY_LINE_HEIGHT_STYLE").findAll(source).count())
+        assertTrue(source.contains("(ACCESSORY_TITLE_LINE_HEIGHT.value + ACCESSORY_ARTIST_LINE_HEIGHT.value).sp.toDp()"))
+        assertTrue(source.contains(".weight(1f)"))
+        assertTrue(source.contains(".height(textHeight)"))
+    }
 }

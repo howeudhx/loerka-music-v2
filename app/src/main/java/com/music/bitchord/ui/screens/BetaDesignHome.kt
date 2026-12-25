@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -53,6 +54,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -78,6 +80,12 @@ import com.music.bitchord.data.model.HomeShelf
 import com.music.bitchord.data.model.ShelfItem
 import com.music.bitchord.data.model.ShelfLayout
 import com.music.bitchord.data.model.Song
+import com.music.bitchord.ui.christmas.ChristmasColors
+import com.music.bitchord.ui.christmas.ChristmasEditionBadge
+import com.music.bitchord.ui.christmas.ChristmasHeader
+import com.music.bitchord.ui.christmas.SantaHatBadge
+import com.music.bitchord.ui.christmas.StarMark
+import com.music.bitchord.ui.christmas.rememberChristmasUi
 import com.music.bitchord.data.model.UiState
 import com.music.bitchord.data.settings.AppSettings
 import kotlin.math.PI
@@ -261,6 +269,10 @@ fun BetaDesignHome(
     val heroItem = shelves.firstOrNull()?.items?.firstOrNull()
     val heroTitle = currentSong?.title ?: heroItem?.title ?: "Your Daily Mix"
     val heroSubtitle = currentSong?.artist ?: heroItem?.subtitle ?: "Made for you"
+    val christmasUi = rememberChristmasUi()
+    val headerVisible by remember(listState) {
+        derivedStateOf { listState.layoutInfo.visibleItemsInfo.any { it.key == "beta-header" } }
+    }
 
     Box(modifier = Modifier.fillMaxSize()) {
         NebulaAmbientBackground(Modifier.fillMaxSize())
@@ -276,50 +288,78 @@ fun BetaDesignHome(
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             item(key = "beta-header") {
-                Row(
+                val christmas = christmasUi.enabled
+                ChristmasHeader(
+                    ui = christmasUi,
+                    visible = headerVisible,
                     modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            text = "NEBULA",
-                            color = Color(0xFFC9B6FF),
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 3.sp,
-                        )
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            text = "Good evening",
-                            color = Color(0xFFF7F3FF),
-                            fontSize = 30.sp,
-                            lineHeight = 38.sp,
-                            letterSpacing = (-0.6).sp,
-                            fontWeight = FontWeight.Bold,
-                        )
-                        Spacer(Modifier.height(2.dp))
-                        Text(
-                            text = "What do you want to hear?",
-                            color = Color(0xFFB9AEDB),
-                            fontSize = 15.sp,
-                            lineHeight = 22.sp,
-                        )
-                    }
-                    Box(
+                    Row(
                         modifier = Modifier
-                            .size(46.dp)
-                            .clip(CircleShape)
-                            .background(Color(0x4D231B45))
-                            .border(1.dp, Color(0x40C9B6FF), CircleShape)
-                            .clickable(onClick = onSettings),
-                        contentAlignment = Alignment.Center,
+                            .fillMaxWidth()
+                            .then(
+                                if (christmas) Modifier.padding(horizontal = 18.dp, vertical = 18.dp)
+                                else Modifier,
+                            ),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Settings,
-                            contentDescription = "Settings",
-                            tint = Color(0xFFE3D7FF),
-                            modifier = Modifier.size(22.dp),
-                        )
+                        Column(Modifier.weight(1f)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    text = "NEBULA",
+                                    color = if (christmas) ChristmasColors.gold else Color(0xFFC9B6FF),
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    letterSpacing = 3.sp,
+                                )
+                                if (christmas) {
+                                    Spacer(Modifier.width(8.dp))
+                                    ChristmasEditionBadge()
+                                }
+                            }
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                text = "Good evening",
+                                color = if (christmas) ChristmasColors.warmWhite else Color(0xFFF7F3FF),
+                                fontSize = 30.sp,
+                                lineHeight = 38.sp,
+                                letterSpacing = (-0.6).sp,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                text = "What do you want to hear?",
+                                color = if (christmas) Color(0xFFCBD9DF) else Color(0xFFB9AEDB),
+                                fontSize = 15.sp,
+                                lineHeight = 22.sp,
+                            )
+                        }
+                        Box {
+                            Box(
+                                modifier = Modifier
+                                    .size(46.dp)
+                                    .clip(CircleShape)
+                                    .background(if (christmas) Color(0x552A1418) else Color(0x4D231B45))
+                                    .border(1.dp, if (christmas) Color(0x66FFD58A) else Color(0x40C9B6FF), CircleShape)
+                                    .clickable(onClick = onSettings),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Settings,
+                                    contentDescription = "Settings",
+                                    tint = if (christmas) ChristmasColors.warmWhite else Color(0xFFE3D7FF),
+                                    modifier = Modifier.size(22.dp),
+                                )
+                            }
+                            if (christmas && christmasUi.budget.santaBadge) {
+                                SantaHatBadge(
+                                    modifier = Modifier
+                                        .align(Alignment.TopEnd)
+                                        .offset(x = 3.dp, y = (-8).dp),
+                                    size = 20.dp,
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -507,6 +547,7 @@ fun BetaDesignHome(
                         item(key = "beta-shelf-$shelfIndex") {
                             BetaShelfSection(
                                 shelf = shelf,
+                                christmasOn = christmasUi.enabled,
                                 onItemClick = onItemClick,
                                 onItemLongPress = onItemLongPress,
                             )
@@ -577,6 +618,7 @@ private fun betaArtBrush(seed: Int): Brush {
 @Composable
 private fun BetaShelfSection(
     shelf: HomeShelf,
+    christmasOn: Boolean,
     onItemClick: (ShelfItem, String) -> Unit,
     onItemLongPress: ((ShelfItem) -> Unit)?,
 ) {
@@ -591,13 +633,22 @@ private fun BetaShelfSection(
                     .height(3.dp)
                     .clip(RoundedCornerShape(2.dp))
                     .background(
-                        Brush.horizontalGradient(listOf(Color(0xFF9D7BFF), Color(0xFFFF7BE0))),
+                        if (christmasOn) {
+                            Brush.horizontalGradient(
+                                listOf(Color(0xFFE05252), ChristmasColors.gold, Color(0xFF41C98B)),
+                            )
+                        } else {
+                            Brush.horizontalGradient(listOf(Color(0xFF9D7BFF), Color(0xFFFF7BE0)))
+                        },
                     ),
             )
             Spacer(Modifier.width(8.dp))
+            if (christmasOn) {
+                StarMark(Modifier.padding(end = 6.dp))
+            }
             Text(
                 text = shelf.title,
-                color = Color(0xFFF7F3FF),
+                color = if (christmasOn) ChristmasColors.warmWhite else Color(0xFFF7F3FF),
                 fontSize = 20.sp,
                 lineHeight = 28.sp,
                 letterSpacing = (-0.2).sp,
@@ -611,12 +662,12 @@ private fun BetaShelfSection(
             Spacer(Modifier.height(3.dp))
             Text(
                 text = shelf.subtitle,
-                color = Color(0xFF9C8FC7),
+                color = if (christmasOn) Color(0xFFC6D4DA) else Color(0xFF9C8FC7),
                 fontSize = 13.sp,
                 lineHeight = 18.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(start = 26.dp),
+                modifier = Modifier.padding(start = if (christmasOn) 36.dp else 26.dp),
             )
         }
         Spacer(Modifier.height(12.dp))

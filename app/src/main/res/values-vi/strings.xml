@@ -1694,4 +1694,22 @@
     <string name="beta_settings">BETA</string>
     <string name="search_liquid_glass">Liquid glass ở Tìm kiếm</string>
     <string name="search_liquid_glass_subtitle">Tách biệt với công tắc Liquid glass chính. Mặc định tắt.</string>
+    <string name="beta_now_playing_style">Màn hình đang phát</string>
+    <string name="beta_now_playing_style_poster">Poster — ảnh bìa toàn màn hình, tiến độ dạng cung và lời đồng bộ cỡ lớn</string>
+    <string name="beta_now_playing_style_classic">Classic — màn hình trình phát gốc</string>
+    <string name="christmas_theme">Chủ đề Giáng sinh</string>
+    <string name="christmas_theme_subtitle">Hiệu ứng Liquid Glass lễ hội trong Beta Design</string>
+    <string name="christmas_adaptive">Tối ưu thích ứng</string>
+    <string name="christmas_adaptive_subtitle">Điều chỉnh chất lượng hiệu ứng để giao diện luôn mượt</string>
+    <string name="christmas_quality">Chất lượng hiệu ứng</string>
+    <string name="christmas_quality_auto">Tự động</string>
+    <string name="christmas_quality_quality">Cao</string>
+    <string name="christmas_quality_balanced">Cân bằng</string>
+    <string name="christmas_quality_performance">Tiết kiệm</string>
+    <string name="christmas_quality_minimal">Tối giản</string>
+    <string name="christmas_reduce_motion">Giảm chuyển động</string>
+    <string name="christmas_reduce_motion_subtitle">Đứng yên đồ trang trí Giáng sinh</string>
+    <string name="christmas_reset">Đặt lại cài đặt Beta</string>
+    <string name="christmas_reset_subtitle">Khôi phục cài đặt mặc định của tính năng Beta</string>
+    <string name="christmas_badge">Ấn bản Giáng sinh</string>
 </resources>

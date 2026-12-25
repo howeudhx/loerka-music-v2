@@ -615,6 +615,24 @@ object AppSettings {
     /** "Beta Design" — the mobile Nebula-style skin and home screen. */
     val betaDesign = MutableStateFlow(false)
 
+    /** Poster now-playing screen on phones. Only active while [betaDesign] is on. */
+    val posterNowPlaying = MutableStateFlow(false)
+
+    /** The remembered Poster / Classic choice, kept so turning Beta Design off and on restores it. */
+    private val posterStyle = MutableStateFlow(true)
+
+    /** Christmas Theme Beta: festive effects in Beta Design. Also needs the remote gate. */
+    val christmasTheme = MutableStateFlow(false)
+
+    /** Adaptive Optimize: Christmas effects follow measured frame pacing. */
+    val christmasAdaptive = MutableStateFlow(true)
+
+    /** Auto, or a level the user picked. */
+    val christmasQuality = MutableStateFlow(com.music.bitchord.ui.christmas.ChristmasQualityChoice.AUTO)
+
+    /** Christmas-only Reduce Motion; folded with the app-wide reduce animation. */
+    val christmasReduceMotion = MutableStateFlow(false)
+
     /**
      * Draws the player's glyphs and text, and the dark menus' rows, in plain white
      * over what is behind them instead of blending the artwork's colour into them.
@@ -1296,6 +1314,14 @@ object AppSettings {
         smartVersionAlignment.value = prefs.getBoolean(KEY_SMART_VERSION_ALIGNMENT, true)
         reduceDynamicBlur.value = prefs.getBoolean(KEY_REDUCE_BLUR, false)
         betaDesign.value = prefs.getBoolean(KEY_BETA_DESIGN, false)
+        posterStyle.value = prefs.getBoolean(KEY_POSTER_NOW_PLAYING_STYLE, true)
+        posterNowPlaying.value = betaDesign.value && posterStyle.value
+        christmasTheme.value = prefs.getBoolean(KEY_CHRISTMAS_THEME, false)
+        christmasAdaptive.value = prefs.getBoolean(KEY_CHRISTMAS_ADAPTIVE, true)
+        christmasQuality.value = com.music.bitchord.ui.christmas.ChristmasQualityChoice.fromStorage(
+            prefs.getString(KEY_CHRISTMAS_QUALITY, null),
+        )
+        christmasReduceMotion.value = prefs.getBoolean(KEY_CHRISTMAS_REDUCE_MOTION, false)
         disableBlendEffects.value = prefs.getBoolean(KEY_DISABLE_BLEND_EFFECTS, false)
         liquidGlass.value = prefs.getBoolean(KEY_LIQUID_GLASS, glassDefaultOn)
         searchLiquidGlass.value = prefs.getBoolean(KEY_SEARCH_LIQUID_GLASS, false)
@@ -1862,7 +1888,67 @@ object AppSettings {
 
     fun setBetaDesign(value: Boolean) {
         betaDesign.value = value
+        posterNowPlaying.value = value && posterStyle.value
         prefs.edit().putBoolean(KEY_BETA_DESIGN, value).apply()
+    }
+
+    fun setPosterNowPlaying(value: Boolean) {
+        posterStyle.value = value
+        posterNowPlaying.value = betaDesign.value && value
+        prefs.edit().putBoolean(KEY_POSTER_NOW_PLAYING_STYLE, value).apply()
+    }
+
+    fun setChristmasTheme(value: Boolean) {
+        christmasTheme.value = value
+        prefs.edit().putBoolean(KEY_CHRISTMAS_THEME, value).apply()
+    }
+
+    fun setChristmasAdaptive(value: Boolean) {
+        christmasAdaptive.value = value
+        prefs.edit().putBoolean(KEY_CHRISTMAS_ADAPTIVE, value).apply()
+    }
+
+    fun setChristmasQuality(value: com.music.bitchord.ui.christmas.ChristmasQualityChoice) {
+        christmasQuality.value = value
+        prefs.edit().putString(KEY_CHRISTMAS_QUALITY, value.storage).apply()
+    }
+
+    fun setChristmasReduceMotion(value: Boolean) {
+        christmasReduceMotion.value = value
+        prefs.edit().putBoolean(KEY_CHRISTMAS_REDUCE_MOTION, value).apply()
+    }
+
+    /**
+     * "Reset Beta Settings": every Beta switch back to its default. Beta Design
+     * is part of the group, so the caller restarts the app when it was on.
+     */
+    fun resetBetaSettings() {
+        betaDesign.value = false
+        posterNowPlaying.value = false
+        christmasTheme.value = false
+        christmasAdaptive.value = true
+        christmasQuality.value = com.music.bitchord.ui.christmas.ChristmasQualityChoice.AUTO
+        christmasReduceMotion.value = false
+        resourceLimitsEnabled.value = false
+        val defaultLimit = com.music.bitchord.ui.perf.DEFAULT_RESOURCE_LIMIT_PERCENT
+        resourceCpuLimit.value = defaultLimit
+        resourceGpuLimit.value = defaultLimit
+        resourceRamLimit.value = defaultLimit
+        glassIdleOptimize.value = false
+        com.music.bitchord.ui.christmas.ChristmasQualityRuntime.shared.reset()
+        prefs.edit()
+            .putBoolean(KEY_BETA_DESIGN, false)
+            .putBoolean(KEY_POSTER_NOW_PLAYING_STYLE, posterStyle.value)
+            .putBoolean(KEY_CHRISTMAS_THEME, false)
+            .putBoolean(KEY_CHRISTMAS_ADAPTIVE, true)
+            .putString(KEY_CHRISTMAS_QUALITY, com.music.bitchord.ui.christmas.ChristmasQualityChoice.AUTO.storage)
+            .putBoolean(KEY_CHRISTMAS_REDUCE_MOTION, false)
+            .putBoolean(KEY_RESOURCE_LIMITS_ENABLED, false)
+            .putInt(KEY_RESOURCE_CPU_LIMIT, defaultLimit)
+            .putInt(KEY_RESOURCE_GPU_LIMIT, defaultLimit)
+            .putInt(KEY_RESOURCE_RAM_LIMIT, defaultLimit)
+            .putBoolean(KEY_GLASS_IDLE_OPTIMIZE, false)
+            .apply()
     }
 
     fun setLiquidGlass(value: Boolean) {
@@ -2895,6 +2981,11 @@ object AppSettings {
     private const val KEY_SMART_VERSION_ALIGNMENT = "smart_version_alignment"
     private const val KEY_REDUCE_BLUR = "reduce_dynamic_blur"
     private const val KEY_BETA_DESIGN = "beta_design"
+    private const val KEY_POSTER_NOW_PLAYING_STYLE = "poster_now_playing_style"
+    private const val KEY_CHRISTMAS_THEME = "christmas_theme"
+    private const val KEY_CHRISTMAS_ADAPTIVE = "christmas_adaptive_optimize"
+    private const val KEY_CHRISTMAS_QUALITY = "christmas_effect_quality"
+    private const val KEY_CHRISTMAS_REDUCE_MOTION = "christmas_reduce_motion"
     private const val KEY_DISABLE_BLEND_EFFECTS = "disable_blend_effects"
     private const val KEY_LIQUID_GLASS = "liquid_glass"
     private const val KEY_SEARCH_LIQUID_GLASS = "search_liquid_glass"

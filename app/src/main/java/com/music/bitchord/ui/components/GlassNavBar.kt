@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -48,10 +49,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.music.bitchord.ui.christmas.GiftBadge
+import com.music.bitchord.ui.christmas.SantaHatBadge
+import com.music.bitchord.ui.christmas.christmasGlassRim
+import com.music.bitchord.ui.christmas.rememberChristmasUi
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.music.bitchord.R
@@ -141,7 +148,11 @@ fun GlassNavBar(
     // A factory, not a value — see the note in FloatingTabBar's header. Each of
     // the three surfaces gets its own glass modifier and so its own shape cache.
     // The theme's own glass tint, as the liquid top bar has it — no white wash.
-    val glassSurface: @Composable () -> Modifier = { Modifier.liquidGlass(shape = pillShape) }
+    val christmasUi = rememberChristmasUi()
+    val glassSurface: @Composable () -> Modifier = {
+        val glass = Modifier.liquidGlass(shape = pillShape)
+        if (christmasUi.enabled) glass.christmasGlassRim(christmasUi.budget) else glass
+    }
 
     FloatingTabBar(
         selectedTabKey = selectedIndex,
@@ -332,21 +343,30 @@ private fun GlassNowPlaying(
         label = "accessoryPressScale",
     )
 
-    // Line heights are pinned: without them the fallback font for Thai (and
+    // Line heights are pinned and trimmed: the fallback font for Thai (and
     // other tall scripts) reports taller line metrics than the Latin face, and
-    // its two lines pushed the inline row's IntrinsicSize.Max height — and the
-    // circles sharing that height — bigger for Thai tracks than for English.
+    // a pinned lineHeight alone (Trim.None, the default) still grows the line
+    // box to fit those metrics — its two lines pushed the inline row's
+    // IntrinsicSize.Max height, and the circles sharing that height, bigger
+    // for Thai tracks than for English. Trim.Both makes each line box exactly
+    // its lineHeight; glyph marks still draw past the box, and the pill has
+    // room for them.
     val titleStyle = MaterialTheme.typography.titleMedium.copy(
         fontSize = ACCESSORY_TITLE_SIZE,
         fontWeight = ACCESSORY_TITLE_WEIGHT,
         letterSpacing = ACCESSORY_TITLE_TRACKING,
         lineHeight = ACCESSORY_TITLE_LINE_HEIGHT,
+        lineHeightStyle = ACCESSORY_LINE_HEIGHT_STYLE,
     )
     val artistStyle = MaterialTheme.typography.bodyMedium.copy(
         fontSize = ACCESSORY_ARTIST_SIZE,
         letterSpacing = ACCESSORY_ARTIST_TRACKING,
         lineHeight = ACCESSORY_ARTIST_LINE_HEIGHT,
+        lineHeightStyle = ACCESSORY_LINE_HEIGHT_STYLE,
     )
+    val textHeight = with(LocalDensity.current) {
+        (ACCESSORY_TITLE_LINE_HEIGHT.value + ACCESSORY_ARTIST_LINE_HEIGHT.value).sp.toDp()
+    }
     val glyphSlot = if (isInline) 32.dp else 40.dp
     val glyphSize = if (isInline) 24.dp else EXPANDED_GLYPH_SIZE
 
@@ -430,13 +450,26 @@ private fun GlassNowPlaying(
                         priority = 0,
                     )
                 }
+                val christmasUi = rememberChristmasUi()
+                if (christmasUi.enabled) {
+                    if (christmasUi.budget.santaBadge) {
+                        SantaHatBadge(Modifier.align(Alignment.TopEnd).padding(1.dp), size = 14.dp)
+                    }
+                    if (christmasUi.budget.giftBadge) {
+                        GiftBadge(Modifier.align(Alignment.BottomStart).padding(1.dp), size = 12.dp)
+                    }
+                }
             }
             Spacer(Modifier.width(if (isInline) 8.dp else 9.dp))
             // Title and artist at both densities, as Apple Music has them, in its
             // small, openly spaced type (see [ACCESSORY_TITLE_SIZE]). The inline
             // row shares its width with the tab pill and the Search circle, so
             // a long line fades out at its end, as Apple's does.
-            Column(Modifier.weight(1f)) {
+            Column(
+                Modifier
+                    .weight(1f)
+                    .height(textHeight),
+            ) {
                 val secondary = contentColor.copy(alpha = 0.7f)
                 ExplicitSongTitle(
                     song = song,
@@ -525,6 +558,16 @@ private val INLINE_LIFT = 7.dp
 private val ACCESSORY_TITLE_SIZE = 13.sp
 private val ACCESSORY_TITLE_LINE_HEIGHT = 16.sp
 private val ACCESSORY_ARTIST_LINE_HEIGHT = 15.sp
+
+/**
+ * Trims the first line's top and the last line's bottom to the pinned line
+ * heights, so a tall-script fallback font cannot make the line box taller
+ * than the type it sets (see [GlassNowPlaying]).
+ */
+private val ACCESSORY_LINE_HEIGHT_STYLE = LineHeightStyle(
+    alignment = LineHeightStyle.Alignment.Center,
+    trim = LineHeightStyle.Trim.Both,
+)
 
 /**
  * W700, which in this app's family draws the Semibold cut (see SFProDisplay):

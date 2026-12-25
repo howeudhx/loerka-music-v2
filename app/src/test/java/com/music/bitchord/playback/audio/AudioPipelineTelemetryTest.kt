@@ -15,6 +15,7 @@ import com.music.bitchord.data.NerdStats
 import com.music.bitchord.data.TelemetryProvenance
 import com.music.bitchord.playback.AudioOutputStatus
 import com.music.bitchord.playback.AudioRouting
+import com.music.bitchord.ui.components.assessAudioFidelity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -354,5 +355,78 @@ class AudioPipelineTelemetryTest {
         assertEquals(AudioRouting.Kind.PHONE, evaluated.routeKind)
         assertNull(evaluated.bluetoothProfile)
         assertNull(evaluated.bluetoothTelemetry)
+    }
+
+    @Test
+    fun fidelityBluetoothRouteDeductsTwelvePointsForPcmReEncode() {
+        val stats = NerdStats.Snapshot(
+            mimeType = "audio/opus",
+            bitrateKbps = 286,
+            bitrateProvenance = TelemetryProvenance.AUTHORITATIVE,
+            pcmDataRateKbps = 1536,
+            sampleRateHz = 48000,
+            channels = 2,
+            bitDepth = 16,
+        )
+        val result = assessAudioFidelity(
+            nerdStats = stats,
+            outputStatus = AudioOutputStatus.Snapshot(
+                routeKind = AudioRouting.Kind.BLUETOOTH,
+                actualEncoding = AudioFormat.ENCODING_PCM_16BIT,
+                actualSampleRateHz = 48000,
+            ),
+            bitPerfect = null,
+            equalizerActive = false,
+            spatialActive = false,
+            loudnessActive = false,
+        )
+        assertEquals(88, result.score)
+        assertEquals("High fidelity", result.grade)
+        assertEquals("Bluetooth", result.outputLabel)
+        assertEquals(12, result.deductions.first().points)
+    }
+
+    @Test
+    fun fidelityResampledOutputLosesEightPoints() {
+        val stats = NerdStats.Snapshot(
+            mimeType = "audio/flac",
+            bitrateKbps = 785,
+            bitrateProvenance = TelemetryProvenance.AUTHORITATIVE,
+            pcmDataRateKbps = 1411,
+            sampleRateHz = 44100,
+            channels = 2,
+            bitDepth = 16,
+        )
+        val result = assessAudioFidelity(
+            nerdStats = stats,
+            outputStatus = AudioOutputStatus.Snapshot(
+                actualEncoding = AudioFormat.ENCODING_PCM_16BIT,
+                actualSampleRateHz = 48000,
+            ),
+            bitPerfect = null,
+            equalizerActive = false,
+            spatialActive = false,
+            loudnessActive = false,
+        )
+        assertEquals(92, result.score)
+        assertTrue(result.deductions.first().label.startsWith("Resampled"))
+    }
+
+    @Test
+    fun fidelityCleanPathHasNoDeductions() {
+        val result = assessAudioFidelity(
+            nerdStats = null,
+            outputStatus = AudioOutputStatus.Snapshot(
+                actualEncoding = AudioFormat.ENCODING_PCM_16BIT,
+                actualSampleRateHz = 48000,
+            ),
+            bitPerfect = null,
+            equalizerActive = false,
+            spatialActive = false,
+            loudnessActive = false,
+        )
+        assertEquals(100, result.score)
+        assertEquals("High fidelity", result.grade)
+        assertTrue(result.deductions.isEmpty())
     }
 }

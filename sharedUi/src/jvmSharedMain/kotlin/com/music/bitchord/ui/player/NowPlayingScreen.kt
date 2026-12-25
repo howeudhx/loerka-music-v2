@@ -1127,8 +1127,43 @@ fun NowPlayingScreen(
      * rather than a still of it.
      */
     onLiveCanvasChanged: (Boolean) -> Unit = {},
+    onDismissPlayer: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
+    val posterOn by PlayerSettings.posterNowPlaying.collectAsStateWithLifecycle()
+    if (posterOn &&
+        !tabletSizedPlayer(windowWidth) &&
+        !landscapePlayerAvailable(windowWidth, windowHeight)
+    ) {
+        PosterNowPlayingScreen(
+            song = song,
+            isPlaying = isPlaying,
+            isLoading = isLoading,
+            position = position,
+            durationMs = durationMs,
+            lyrics = lyrics,
+            lyricsUnavailable = lyricsUnavailable,
+            queue = queue,
+            queueIndex = queueIndex,
+            hasPrevious = hasPrevious,
+            hasNext = hasNext,
+            likeStatus = likeStatus,
+            repeatMode = repeatMode,
+            shuffleEnabled = shuffleEnabled,
+            onToggleLike = onToggleLike,
+            onPlayPause = onPlayPause,
+            onNext = onNext,
+            onPrevious = onPrevious,
+            onSeekFraction = onSeekFraction,
+            onToggleShuffle = onToggleShuffle,
+            onCycleRepeat = onCycleRepeat,
+            onOpenMenu = onOpenMenu,
+            onJumpTo = onJumpTo,
+            onDismissPlayer = onDismissPlayer,
+            modifier = modifier,
+        )
+        return
+    }
     val density = LocalDensity.current
     val haptics = rememberHaptics()
 
